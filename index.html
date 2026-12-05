@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS 4550 Computer Graphics: Study Hub</title>
+  <meta name="description" content="Interactive study app for CS 4550 Computer Graphics: notes, quizzes, practice exams.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%94%BA</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><span class="logo">&#9650;</span> CS 4550 Study</a>
+    <nav class="nav">
+      <a href="#/notes">Notes</a>
+      <a href="#/quizzes">Quizzes</a>
+      <a href="#/exams">Exams</a>
+      <a href="#/critical">&#11088; Midterm</a>
+      <a href="#/custom">Random exam</a>
+      <a href="#/topics">Progress</a>
+    </nav>
+    <span class="spacer"></span>
+    <input id="search" class="search" type="search" placeholder="Search (Enter)&hellip;" aria-label="Search notes and questions">
+    <button id="themeBtn" class="iconbtn" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
+  </header>
+  <main id="app" aria-live="polite"></main>
+
+  <!-- Classic scripts (not modules) so the app also works when opened directly via file:// -->
+  <script src="js/helpers.js"></script>
+  <script src="js/data/quizzes.js"></script>
+  <script src="js/data/exams.js"></script>
+  <script src="js/data/generated.js"></script>
+  <script src="js/data/notes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
