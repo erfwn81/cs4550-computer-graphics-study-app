@@ -29,7 +29,10 @@
     T().recent({ title: `Final exam: ${TABS.find((t) => t[0] === tab)[1]}`, hash: `#/final/${tab}`, kind: 'final', group: 'final' });
   }
 
+  // Coverage weights may be labels ('high'|'medium'|'low') or numbers.
+  const wnum = (w) => { const L = { high: 3, medium: 2, low: 1 }; return w in L ? L[w] : (+w || 0); };
   function fmtWeight(w, all) {
+    if (typeof w === 'string' && isNaN(+w)) return U.esc(w);
     const n = +w; if (isNaN(n)) return U.esc(w);
     if (all.every((x) => +x <= 1)) return `${Math.round(n * 100)}%`;
     const sum = all.reduce((a, b) => a + (+b || 0), 0);
@@ -38,12 +41,12 @@
 
   const RENDER = {
     overview(f) {
-      const cov = arr(f.coverage).slice().sort((a, b) => (+b.weight || 0) - (+a.weight || 0));
-      const weights = cov.map((c) => c.weight); const max = Math.max(...weights.map((w) => +w || 0), 1e-9);
+      const cov = arr(f.coverage).slice().sort((a, b) => wnum(b.weight) - wnum(a.weight));
+      const weights = cov.map((c) => c.weight); const max = Math.max(...weights.map(wnum), 1e-9);
       return `<div class="note"><b>Coverage is inferred, not known.</b> These weights are estimated from past quizzes, Exam 1 and Practice Exam 2. The real final may weigh topics differently, so study everything.</div>
         <div class="table-wrap"><table class="hub-table cov"><thead><tr><th scope="col">Topic</th><th scope="col">Chapter</th><th scope="col">Estimated weight</th><th scope="col">Evidence</th></tr></thead><tbody>
         ${cov.map((c) => `<tr><td><b>${U.rich(c.topic)}</b>${c.note ? `<div class="meta">${U.rich(c.note)}</div>` : ''}</td><td>${chLink(c.chapter)}</td>
-          <td><div class="wbar"><span style="width:${Math.round((100 * (+c.weight || 0)) / max)}%"></span></div><span class="meta">${fmtWeight(c.weight, weights)}</span></td><td>${U.rich(c.evidence || '')}</td></tr>`).join('')}
+          <td><div class="wbar"><span style="width:${Math.round((100 * wnum(c.weight)) / max)}%"></span></div><span class="meta">${fmtWeight(c.weight, weights)}</span></td><td>${U.rich(c.evidence || '')}</td></tr>`).join('')}
         </tbody></table></div>
         <h2>Where to go next</h2>
         <div class="grid">${TABS.slice(1).map(([k, n]) => `<a class="card" href="#/final/${k}"><h3>${n}</h3><div class="meta">${({ guide: 'Condensed notes per topic.', formulas: 'Printable formula sheet.', webgl: 'Searchable WebGL API table.', traps: 'Flashcards for tricky true/false statements.', strategies: 'How to approach the exam.', plan: 'Day-by-day review schedule.', practice: 'Course exams and generated finals.', weak: 'Based on your quiz answers.', media: 'Videos and audio for Ch. 5–7.' })[k]}</div></a>`).join('')}</div>`;

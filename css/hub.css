@@ -327,3 +327,8 @@ button.thumb { padding: 0; display: block; width: 100%; }
   .formula-sheet .fs-item { box-shadow: none; }
   main { max-width: none; padding: 0; }
 }
+
+/* KaTeX draws radicals/braces with small inline SVGs: keep them out of the slide diagram sizing rule. */
+.slide .sl-body .katex svg { height: inherit; max-width: none; max-height: none; }
+/* Lab matrices: the hub wrapper draws the brackets, so neutralize the older quiz-matrix table style. */
+.matrix-wrap table.matrix { border: 0; border-radius: 0; margin: 0; padding: 0; border-spacing: 0; font-family: var(--mono); font-size: 13px; }
