@@ -236,10 +236,12 @@
         return `<div class="opt ${cls}" style="cursor:default"><span class="key">${LETTERS[oi]}</span><span>${o}</span></div>`; }).join('');
       return `<div class="review-item ${ok ? 'good' : 'bad'}"><div class="qtop"><b>Q${i + 1}</b><span class="badge">${TOPICS[q.topic] || q.topic}</span><span>${esc(setById(q.setId).title)} #${q.num}</span>${it.chosen === null ? '<span class="badge bad">unanswered</span>' : ''}</div>
         <div class="qtext">${q.q}</div>${imgs(q)}${q.code ? `<pre class="code">${esc(q.code)}</pre>` : ''}<div class="opts">${opts}</div>
-        <div class="explain ${ok ? 'good' : 'bad'}">${q.exp}${hint(q)}</div></div>`;
+        <div class="explain ${ok ? 'good' : 'bad'}">${q.exp}${hint(q)}${ok ? '' : studyLinks(q, it.chosen)}</div></div>`;
     }
 
     const imgs = (q) => (q.imgs && q.imgs.length ? `<div class="qimgs">${q.imgs.map((s) => `<img src="${s}" alt="question figure" loading="lazy" data-zoom>`).join('')}</div>` : '');
+    // Hub extension point: links to the lecture, slide, video chapter and lab demo for a missed question.
+    const studyLinks = (q, chosen) => (window.HubLinks ? window.HubLinks.forQuestion(q, chosen) : '');
     function hint(q) {
       let h = '';
       if (q.pick !== undefined) h += `<div class="hint">On Canvas you picked "${stripTags(q.opts[q.pick])}" and it was marked wrong.</div>`;
@@ -273,7 +275,7 @@
             <span class="spacer"></span><button class="btn small ghost" id="flag">${state.flags[q.id] ? '★ Flagged' : '☆ Flag'}</button></div>
           <div class="qtext">${q.q}</div>${imgs(q)}${q.code ? `<pre class="code">${esc(q.code)}</pre>` : ''}
           <div class="opts">${opts}</div>
-          ${reveal ? `<div class="explain ${ok ? 'good' : 'bad'}"><div class="verdict">${ok ? '✓ Correct' : `✗ Not quite. Correct answer: ${LETTERS[it.order.indexOf(q.a)]}`}</div>${q.exp}${hint(q)}</div>` : ''}
+          ${reveal ? `<div class="explain ${ok ? 'good' : 'bad'}"><div class="verdict">${ok ? '✓ Correct' : `✗ Not quite. Correct answer: ${LETTERS[it.order.indexOf(q.a)]}`}</div>${q.exp}${hint(q)}${ok ? '' : studyLinks(q, it.chosen)}</div>` : ''}
         </div>
         <div class="runner-foot">
           <button class="btn" id="prev" ${idx === 0 ? 'disabled' : ''}>← Previous</button>
@@ -291,6 +293,7 @@
       $('#prev').onclick = () => { if (idx > 0) { idx--; render(); } };
       const sb = $('#submit'); if (sb) sb.onclick = () => { const un = items.filter((x) => x.chosen === null).length; if (!un || confirmInline(`${un} unanswered. Submit anyway?`)) finish(); };
       const dn = $('#done'); if (dn) dn.onclick = finish;
+      if (window.HubRender) window.HubRender.typeset(app);
     }
 
     // Avoid blocking native dialogs: a second click within 3 s confirms.
@@ -483,14 +486,18 @@
     [/^topic\/(\w+)$/, viewTopic],
     [/^search\/(.*)$/, (t) => viewSearch(decodeURIComponent(t))],
     [/^about$/, viewAbout],
+    ...(window.HUB_ROUTES || []),
   ];
   function route() {
     if (cleanup) { cleanup(); cleanup = null; }
     const path = location.hash.replace(/^#\/?/, '');
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#/' + path.split('/')[0]));
-    for (const [re, fn] of routes) { const m = path.match(re); if (m) { fn(...m.slice(1)); window.scrollTo(0, 0); return; } }
+    for (const [re, fn] of routes) { const m = path.match(re); if (m) { fn(...m.slice(1)); if (window.HubRender) window.HubRender.typeset(app); if (window.HubTrack) window.HubTrack.visit(path); window.scrollTo(0, 0); return; } }
     viewNotFound();
   }
+  // Public API for the Study Hub modules in js/hub/ (loaded before this file, called lazily).
+  window.HUB_API = { app, state, save, esc, pct, stripTags, setById, SETS, QINDEX, TOPICS, card, setCard, setProgress, runQuestions, recordAnswer,
+    setCleanup: (fn) => { cleanup = fn; } };
   window.addEventListener('hashchange', route);
   applyTheme();
   route();

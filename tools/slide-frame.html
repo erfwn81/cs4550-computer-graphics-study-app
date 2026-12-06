@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../vendor/hljs/atom-one-dark.min.css">
+<link rel="stylesheet" href="../css/hub.css">
+<style>html,body{margin:0;background:#000}#stage{width:1600px;height:900px;overflow:hidden}</style>
+<script src="../vendor/katex/katex.min.js"></script><script src="../vendor/katex/auto-render.min.js"></script>
+<script src="../vendor/hljs/highlight.min.js"></script><script src="../vendor/hljs/glsl.min.js"></script>
+<script src="../js/hub/render.js"></script>
+</head><body><div id="stage"></div>
+<script>
+// Offline renderer used by tools/render-slides.js. Loads js/data/slides/<deck>.js via ?deck=...
+window.SLIDES = {};
+const P = new URLSearchParams(location.search);
+const s = document.createElement('script'); s.src = '../js/data/slides/' + P.get('file') + '.js';
+s.onload = () => { window.__ready = true; };
+s.onerror = () => { window.__error = 'cannot load deck file'; };
+document.head.appendChild(s);
+window.show = (deckKey, kind, idx, reveal, theme) => {
+  const D = window.SLIDES[deckKey]; const deck = kind === 'main' ? D.slides : kind === 'review' ? D.review.slides : D.explainers.find(e => e.id === kind).slides;
+  const title = kind === 'main' ? D.title : kind === 'review' ? D.review.title : D.explainers.find(e => e.id === kind).title;
+  const st = document.getElementById('stage');
+  st.innerHTML = HubRender.slideHTML(deck[idx], { deckTitle: title, chapter: D.chapterLabel, index: idx, total: deck.length, theme, reveal });
+  HubRender.typeset(st);
+  const el = st.firstElementChild; const steps = HubRender.applyReveal(el, reveal);
+  const body = el.querySelector('.sl-body'); const over = body ? (body.scrollHeight > body.clientHeight + 2 || body.scrollWidth > body.clientWidth + 2) : false;
+  return { steps, overflow: over, count: deck.length };
+};
+</script></body></html>
