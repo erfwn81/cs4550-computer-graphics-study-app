@@ -25,7 +25,7 @@
     s.questions = set.questions.map((q0, i) => {
       let q = q0;
       // Generated questions were authored with the answer first; permute their options once, stably.
-      if (group === 'generated') {
+      if (group === 'generated' && !q0.fixed) {
         const rnd = seeded(hash(`${set.id}-${i}`));
         const order = q0.opts.map((_, k) => k);
         for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
@@ -134,7 +134,7 @@
         ${card({ href: '#/critical', title: '⭐ Midterm-critical drill', meta: `${crit.length} questions: Exam 1 (Oct 8) plus the Week 8, 9, 10 quizzes from the archive (Oct 19–31).`, critical: true })}
         ${card({ href: '#/notes', title: '📘 Study notes', meta: `${window.NOTES.length} slide decks covering Ch. 1–7, plus an exam cheat sheet.` })}
         ${card({ href: '#/quizzes', title: '📝 Weekly quizzes', meta: `${window.QUIZZES.length} quizzes rebuilt with the correct answers.` })}
-        ${card({ href: '#/exams', title: '🎓 Exams', meta: 'Exam 1, Practice Exam 1 (midterm), Practice Exam 2 (final), and 4 generated exams.' })}
+        ${card({ href: '#/exams', title: '🎓 Exams', meta: `Exam 1, Practice Exam 1 (midterm), Practice Exam 2 (final), and ${window.GENERATED.length} generated exams.` })}
         ${card({ href: '#/custom', title: '🎲 Build a random exam', meta: 'Pick topics, sources and length for unlimited practice.' })}
         ${card({ href: '#/topics', title: '📊 Progress by topic', meta: 'See your weak areas and drill them.' })}
       </div>
@@ -151,7 +151,8 @@
     const gen = SETS.filter((s) => s.group === 'generated');
     app.innerHTML = `<h1>Exams</h1><p class="lead">Each exam runs in <b>Practice mode</b> (instant feedback) or <b>Exam mode</b> (timed, graded at the end).</p>
       <h2>From your course</h2><div class="grid">${real.map(setCard).join('')}</div>
-      <h2>Generated practice exams</h2><p class="lead">New questions written in the style of the course to drill the same concepts.</p><div class="grid">${gen.map(setCard).join('')}</div>`;
+      <h2>Generated midterm practice</h2><p class="lead">New questions written in the style of the course to drill the same concepts.</p><div class="grid">${gen.filter((s) => s.kind !== 'final').map(setCard).join('')}</div>
+      <h2>Generated final practice</h2><p class="lead">Whole-course finals, weighted toward Ch. 5–7 like Practice Exam 2.</p><div class="grid">${gen.filter((s) => s.kind === 'final').map(setCard).join('')}</div>`;
   }
 
   /** Set landing page: choose mode, see per-question status. */

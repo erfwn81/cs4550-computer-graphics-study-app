@@ -2,7 +2,7 @@
 
 An offline, single-page study app built from the CS4550 course folder: slide-style notes, every weekly
 quiz rebuilt with the correct answers and explanations, the real Exam 1 (Oct 8), Practice Exam 1
-(midterm), Practice Exam 2 (final), four generated practice exams, a random-exam builder, mistake review,
+(midterm), Practice Exam 2 (final), nine generated practice exams (2 midterm, 7 final), a random-exam builder, mistake review,
 flags, per-topic progress and dark mode.
 
 ## Run locally
@@ -49,6 +49,7 @@ CS4550-Study-App/
 │       ├── quizzes.js    # Week 1–6, 8–11, 14 quizzes
 │       ├── exams.js      # Exam 1 (Oct 8), Practice Exam 1, Practice Exam 2
 │       ├── generated.js  # 4 generated exams (100 new questions)
+│       ├── finals.js     # 5 more generated finals C–G (150 new questions)
 │       └── notes.js      # 14 slide decks + cheat sheet
 └── assets/img/           # figures extracted from the quiz/exam PDFs
 ```
