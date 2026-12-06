@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CS 4550 Computer Graphics: Study Hub</title>
-  <meta name="description" content="Interactive study app for CS 4550 Computer Graphics: notes, quizzes, practice exams.">
+  <title>CS4550 Computer Graphics Study Hub</title>
+  <meta name="description" content="CS4550 Computer Graphics Study Hub: full lectures, slide decks, video and audio lessons, interactive WebGL demos, quizzes and practice exams.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CS4550 Computer Graphics Study Hub">
+  <meta property="og:description" content="Lectures, slides, video and audio lessons, interactive WebGL demos, quizzes and practice exams for CS4550 Computer Graphics.">
+  <meta name="theme-color" content="#4f46e5">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%94%BA</text></svg>">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
@@ -12,21 +16,37 @@
   <link rel="stylesheet" href="css/hub.css">
 </head>
 <body>
+  <a class="skip" href="#app">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="#/"><span class="logo">&#9650;</span> CS 4550 Study</a>
-    <nav class="nav">
-      <a href="#/notes">Notes</a>
-      <a href="#/quizzes">Quizzes</a>
-      <a href="#/exams">Exams</a>
-      <a href="#/critical">&#11088; Midterm</a>
-      <a href="#/custom">Random exam</a>
-      <a href="#/topics">Progress</a>
+    <a class="brand" href="#/" aria-label="CS4550 Computer Graphics Study Hub, dashboard"><span class="logo" aria-hidden="true">&#9650;</span><span class="brand-text">CS4550 <span class="brand-mid">Computer Graphics </span>Study Hub</span></a>
+    <button id="navToggle" class="iconbtn nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">&#9776;</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#/">Dashboard</a>
+      <a href="#/lectures">Lectures</a>
+      <a href="#/slides">Slides</a>
+      <a href="#/videos">Videos</a>
+      <a href="#/audio">Audio</a>
+      <a href="#/lab">Lab</a>
+      <a href="#/final">Final Exam</a>
+      <div class="nav-drop">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-controls="practiceMenu">Practice <span aria-hidden="true">&#9662;</span></button>
+        <div class="nav-menu" id="practiceMenu" hidden>
+          <a href="#/practice">All practice</a>
+          <a href="#/quizzes">Quizzes</a>
+          <a href="#/exams">Exams</a>
+          <a href="#/critical">&#11088; Midterm</a>
+          <a href="#/custom">Random exam</a>
+          <a href="#/mistakes">My mistakes</a>
+          <a href="#/notes">Notes</a>
+        </div>
+      </div>
+      <a href="#/progress">Progress</a>
     </nav>
     <span class="spacer"></span>
-    <input id="search" class="search" type="search" placeholder="Search (Enter)&hellip;" aria-label="Search notes and questions">
+    <input id="search" class="search" type="search" placeholder="Search (Enter)&hellip;" aria-label="Search lectures, slides, notes and questions">
     <button id="themeBtn" class="iconbtn" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
   </header>
-  <main id="app" aria-live="polite"></main>
+  <main id="app" aria-live="polite" tabindex="-1"></main>
 
   <!-- Classic scripts (not modules) so the app also works when opened directly via file:// -->
   <script src="js/helpers.js"></script>

@@ -40,6 +40,7 @@
   window.QUIZZES.forEach((s) => registerSet(s, 'quiz'));
   window.EXAMS.forEach((s) => registerSet(s, 'exam'));
   window.GENERATED.forEach((s) => registerSet(s, 'generated'));
+  (window.HUB_EXTRA_SETS || []).forEach((s) => registerSet(s, 'lecture')); // lecture practice (js/hub/track.js)
   const setById = (id) => SETS.find((s) => s.id === id);
 
   // ---------------------------------------------------------------- persistence
@@ -103,7 +104,8 @@
     return card({ href: `#/set/${s.id}`, title: esc(s.title), meta, badges, prog: p, critical: s.critical });
   }
 
-  function viewHome() {
+  function viewHome(classic) {
+    if (window.HUB_HOME && !classic) return window.HUB_HOME();
     const all = [...QINDEX.values()];
     const answered = all.filter((q) => state.answers[q.id]);
     const right = answered.filter((q) => state.answers[q.id].last);
@@ -445,7 +447,7 @@
     const t = term.trim().toLowerCase();
     const hits = t.length < 2 ? [] : [...QINDEX.values()].filter((q) => (stripTags(q.q) + ' ' + q.opts.map(stripTags).join(' ') + ' ' + stripTags(q.exp) + ' ' + (q.code || '')).toLowerCase().includes(t));
     const noteHits = t.length < 2 ? [] : window.NOTES.flatMap((d) => d.slides.map((s, i) => ({ d, s, i }))).filter(({ s }) => (stripTags(s.t) + ' ' + (s.b || []).map(stripTags).join(' ') + ' ' + (s.code || '')).toLowerCase().includes(t));
-    app.innerHTML = `<h1>Search: “${esc(term)}”</h1>
+    app.innerHTML = `<h1>Search: “${esc(term)}”</h1>${window.HubSearch ? window.HubSearch.html(term) : ''}
       <h2>Notes (${noteHits.length})</h2>${noteHits.slice(0, 30).map(({ d, s, i }) => `<div class="list-q"><a href="#/notes/${d.id}/${i}"><b>${esc(d.title)}</b>: ${stripTags(s.t)}</a></div>`).join('') || '<p class="meta">No matches.</p>'}
       <h2>Questions (${hits.length})</h2>
       ${hits.length ? `<button class="btn primary" id="practiceHits">Practice these ${hits.length}</button>` : ''}
@@ -464,7 +466,7 @@
       <li><b>Generated exams</b> are new questions written for practice. They are not from Canvas.</li></ul>
       <p>Everything runs offline in your browser. Progress is stored in this browser’s localStorage.</p>
       <div class="row"><button class="btn" id="export">Export progress</button><button class="btn" id="reset">Reset all progress</button><span class="meta" id="msg"></span></div>`;
-    $('#export').onclick = () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cs4550-progress.json'; a.click(); };
+    $('#export').onclick = () => { const blob = new Blob([JSON.stringify(window.HubTrack ? window.HubTrack.exportAll() : state, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cs4550-progress.json'; a.click(); };
     let armed = 0;
     $('#reset').onclick = (e) => { if (Date.now() - armed < 3000) { state = defaultState(); save(); applyTheme(); $('#msg').textContent = 'Progress cleared.'; } else { armed = Date.now(); e.target.textContent = 'Click again to confirm'; } };
   }
@@ -472,7 +474,8 @@
 
   // ---------------------------------------------------------------- router
   const routes = [
-    [/^$/, viewHome],
+    [/^$/, () => viewHome()],
+    [/^classic$/, () => viewHome(true)],
     [/^notes$/, viewNotes],
     [/^notes\/([\w-]+)\/(\d+)$/, (id, n) => viewDeck(id, +n)],
     [/^deckq\/([\w-]+)$/, viewDeckQuestions],
@@ -496,7 +499,7 @@
     viewNotFound();
   }
   // Public API for the Study Hub modules in js/hub/ (loaded before this file, called lazily).
-  window.HUB_API = { app, state, save, esc, pct, stripTags, setById, SETS, QINDEX, TOPICS, card, setCard, setProgress, runQuestions, recordAnswer,
+  window.HUB_API = { app, get state() { return state; }, save, esc, pct, stripTags, setById, SETS, QINDEX, TOPICS, card, setCard, setProgress, runQuestions, recordAnswer,
     setCleanup: (fn) => { cleanup = fn; } };
   window.addEventListener('hashchange', route);
   applyTheme();

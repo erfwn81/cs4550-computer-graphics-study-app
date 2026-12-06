@@ -1,4 +1,4 @@
-# CS 4550 Computer Graphics: Study Hub
+# CS4550 Computer Graphics Study Hub
 
 An offline, single-page study app built from the CS4550 course folder: slide-style notes, every weekly
 quiz rebuilt with the correct answers and explanations, the real Exam 1 (Oct 8), Practice Exam 1
@@ -18,6 +18,25 @@ No install or build step is needed.
   ```
 
 Progress is saved in your browser's localStorage. To move it to another browser, use About → Export progress.
+
+## Study Hub sections
+
+| Route | What it is |
+|---|---|
+| `#/` | Dashboard: continue learning, coverage, weak/strong topics, recommendations, recently viewed (old home: `#/classic`) |
+| `#/lectures`, `#/lectures/<id>[/<sectionId>]` | Lecture library and full lecture pages (`js/hub/lectures.js`) |
+| `#/slides`, `#/slides/<deckId>[/<n>]` | Slide library and viewer; `deckId` = `ch5`, `ch5-review` or an explainer id, `n` is 1-based (`js/hub/viewer.js`) |
+| `#/videos[/<id>?t=<sec>]`, `#/audio[/<id>]` | Video lectures and audio lessons listed in `media/manifest.js` (`js/hub/media.js`) |
+| `#/lab[/<id>]` | Graphics Lab WebGL demos (`js/hub/lab.js`) |
+| `#/final[/<tab>]` | Final Exam center from `js/data/final.js` (`js/hub/finalview.js`) |
+| `#/practice`, `#/progress` | Practice hub and the full progress page with export/import (`js/hub/dashboard.js`) |
+| `#/drill/<questionId>` | Up to 5 more questions on the same topic as a missed question (`js/hub/links.js`) |
+
+Hub progress (lectures, slides, bookmarks, media positions, lab demos, recently viewed) is stored under the
+localStorage key `cs4550-hub:v1`, separate from the quiz progress key `cs4550-study:v1`. Progress → Export
+saves both in one file; Import accepts that file or an older quiz-only export. Lecture practice questions are
+registered as question sets `lec-<chapterId>` so mistakes and topic progress include them.
+Video captions (`.vtt`) and transcript files only load when the site is served over http(s); browsers block them for `file://`.
 
 ## Deploy to GitHub Pages
 
