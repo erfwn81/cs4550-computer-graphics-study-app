@@ -1,0 +1,42 @@
+[
+ {
+  "deck": "ch2",
+  "pdf": "ch2-slides.pdf",
+  "pdfSize": 4688537,
+  "pptx": "ch2-slides.pptx",
+  "pptxSize": 3472188,
+  "notes": "media/notes/ch2.md"
+ },
+ {
+  "deck": "ch2-review",
+  "pdf": "ch2-review-slides.pdf",
+  "pdfSize": 1016883,
+  "pptx": "ch2-review-slides.pptx",
+  "pptxSize": 770110,
+  "notes": "media/notes/ch2-review.md"
+ },
+ {
+  "deck": "ch2-buffer-path",
+  "pdf": "ch2-buffer-path-slides.pdf",
+  "pdfSize": 759545,
+  "pptx": "ch2-buffer-path-slides.pptx",
+  "pptxSize": 563464,
+  "notes": "media/notes/ch2-buffer-path.md"
+ },
+ {
+  "deck": "ch2-strips-fans",
+  "pdf": "ch2-strips-fans-slides.pdf",
+  "pdfSize": 648485,
+  "pptx": "ch2-strips-fans-slides.pptx",
+  "pptxSize": 506870,
+  "notes": "media/notes/ch2-strips-fans.md"
+ },
+ {
+  "deck": "ch2-qualifiers",
+  "pdf": "ch2-qualifiers-slides.pdf",
+  "pdfSize": 547293,
+  "pptx": "ch2-qualifiers-slides.pptx",
+  "pptxSize": 413220,
+  "notes": "media/notes/ch2-qualifiers.md"
+ }
+]

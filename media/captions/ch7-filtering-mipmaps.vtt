@@ -1,0 +1,138 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:07.127
+Start with a texture of thin stripes, and suppose the stripes repeat at exactly the spacing of our pixel samples.
+
+2
+00:00:07.307 --> 00:00:09.697
+Point sampling looks at one spot per pixel.
+
+3
+00:00:09.877 --> 00:00:16.149
+If every spot happens to land in a light gap, every pixel comes out light, and the stripes vanish completely.
+
+4
+00:00:16.329 --> 00:00:23.923
+If the spacing is slightly different, the samples drift slowly across the stripes and we see broad false waves: a moire pattern.
+
+5
+00:00:24.103 --> 00:00:27.666
+The texture has detail finer than our samples can represent.
+
+6
+00:00:27.846 --> 00:00:32.326
+That is aliasing, and it gets worse the more texels fall inside each pixel.
+
+7
+00:00:32.956 --> 00:00:36.839
+The real question is how big a pixel is when measured in texels.
+
+8
+00:00:37.019 --> 00:00:43.888
+Close to the camera, a pixel is smaller than a texel, so one texel spreads over many pixels: magnification.
+
+9
+00:00:44.068 --> 00:00:47.311
+Nothing is lost, but nearest sampling shows hard blocks.
+
+10
+00:00:47.491 --> 00:00:50.968
+Far away, a pixel covers many texels: minification.
+
+11
+00:00:51.148 --> 00:00:57.527
+The correct color would be the average of all those texels, but a single sample picks one of them almost at random.
+
+12
+00:00:57.707 --> 00:01:02.784
+So magnification is a smoothness problem, while minification is an aliasing problem.
+
+13
+00:01:03.414 --> 00:01:06.081
+For magnification, linear filtering is enough.
+
+14
+00:01:06.261 --> 00:01:07.498
+Here is how it works.
+
+15
+00:01:07.928 --> 00:01:11.107
+Texel number i has its center at i plus one half.
+
+16
+00:01:11.287 --> 00:01:17.580
+So we subtract one half from s times the width, and the integer part gives the texel to the left of the sample.
+
+17
+00:01:18.010 --> 00:01:25.605
+The fractional parts, alpha horizontally and beta vertically, say how far we are toward the next texel, and they become the weights.
+
+18
+00:01:26.035 --> 00:01:36.851
+With forty and two hundred on one row, eighty and one hundred twenty on the next, alpha a quarter and beta a half, the rows give eighty and ninety, and the final value is eighty five.
+
+19
+00:01:37.031 --> 00:01:41.319
+Smooth, but still only four texels: not enough for strong minification.
+
+20
+00:01:41.949 --> 00:01:48.477
+For minification we would like to average many texels per pixel, but doing that at draw time is expensive.
+
+21
+00:01:48.657 --> 00:01:51.302
+Mipmapping does the averaging once, in advance.
+
+22
+00:01:51.482 --> 00:02:00.335
+Each level averages two by two blocks of the level below, so level k already contains averages over two to the k by two to the k texels.
+
+23
+00:02:00.515 --> 00:02:11.609
+At draw time, if a pixel covers about eight texels across, the GPU reads level three, where one texel is about one pixel, and a cheap four texel filter there is enough.
+
+24
+00:02:11.789 --> 00:02:13.879
+The cost is one third extra memory.
+
+25
+00:02:14.509 --> 00:02:17.645
+Let us pick levels for a one thousand twenty four texture.
+
+26
+00:02:18.075 --> 00:02:26.097
+Shown one hundred twenty eight pixels wide, there are eight texels per pixel, and log base two of eight is exactly three, so level three.
+
+27
+00:02:26.527 --> 00:02:31.220
+Shown three hundred pixels wide, there are about three point four texels per pixel.
+
+28
+00:02:31.400 --> 00:02:37.843
+Log base two of three point four is about one point seven seven, which falls between levels one and two.
+
+29
+00:02:38.273 --> 00:02:49.281
+With trilinear filtering, LINEAR_MIPMAP_LINEAR, the GPU filters bilinearly in level one and in level two and then blends, about seventy seven percent toward level two.
+
+30
+00:02:49.461 --> 00:02:54.943
+That removes the visible seams where the level changes, which you see with the nearest mipmap modes.
+
+31
+00:02:55.573 --> 00:03:00.928
+In one slide: nearest sampling is fastest but blocky up close and aliased far away.
+
+32
+00:03:01.108 --> 00:03:05.289
+Linear filtering averages four texels and fixes magnification.
+
+33
+00:03:05.469 --> 00:03:11.528
+Mipmaps are a pre filtered pyramid that costs one third extra memory and fixes minification.
+
+34
+00:03:11.708 --> 00:03:20.028
+Trilinear filtering, LINEAR_MIPMAP_LINEAR, combines both and gives the best quality, and on modern GPUs it costs almost nothing.
+

@@ -1,0 +1,198 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:03.778
+This is a fast review of Chapter 2, Graphics Programming.
+
+2
+00:00:03.958 --> 00:00:14.070
+We will go through the counting formulas, the order of the buffer calls, shader qualifiers, the pipeline, viewing and color facts, and the traps that most often cost points.
+
+3
+00:00:14.700 --> 00:00:17.708
+Strips and fans both give n minus two triangles.
+
+4
+00:00:17.888 --> 00:00:21.216
+Independent triangles give n over three, rounded down.
+
+5
+00:00:21.396 --> 00:00:29.119
+For lines: disjoint pairs give n over two, a strip gives n minus one, and a loop gives n because of the closing segment.
+
+6
+00:00:29.299 --> 00:00:37.981
+So six vertices make four triangles as a strip, and a square needs six vertices as independent triangles but four as a strip or fan.
+
+7
+00:00:38.161 --> 00:00:45.521
+For the recursive 2D gasket, n subdivisions give three to the n triangles and three to the n plus one vertices.
+
+8
+00:00:45.701 --> 00:00:54.320
+For the 3D tetrahedron version, four to the n tetrahedra, each drawn as four triangles, so twelve times four to the n vertices.
+
+9
+00:00:54.950 --> 00:01:19.803
+Know these in order and know what each one does. createBuffer only makes an empty buffer. bindBuffer makes it current, which is the Week 2 quiz answer. bufferData copies the data into the currently bound buffer; flatten turns MV dot js vectors into a Float32Array first. getAttribLocation returns the index of an in variable in the vertex shader. vertexAttribPointer describes the
+
+10
+00:01:19.983 --> 00:01:29.583
+bound buffer: components per vertex, type, normalized or not, stride and offset in bytes. enableVertexAttribArray turns the input on.
+
+11
+00:01:29.763 --> 00:01:31.897
+Then drawArrays runs the pipeline.
+
+12
+00:01:32.077 --> 00:01:35.874
+To change part of an existing buffer later, use bufferSubData.
+
+13
+00:01:36.504 --> 00:01:39.747
+Stride and offset are always in bytes, never in floats.
+
+14
+00:01:39.927 --> 00:01:44.513
+Here each vertex stores three position floats and four color floats, interleaved.
+
+15
+00:01:44.943 --> 00:01:50.319
+So one vertex is seven floats, twenty eight bytes: that is the stride for both attributes.
+
+16
+00:01:50.499 --> 00:01:55.662
+The position starts at byte zero, and the color starts after three floats, at byte twelve.
+
+17
+00:01:55.842 --> 00:02:00.130
+Writing seven and three instead of twenty eight and twelve is the classic error.
+
+18
+00:02:00.760 --> 00:02:09.187
+In a vertex shader, in means a per vertex attribute coming from a buffer, and out means a value sent on to the rasterizer for interpolation.
+
+19
+00:02:09.367 --> 00:02:15.767
+In a fragment shader, in receives that interpolated value, and out is the color written to the framebuffer.
+
+20
+00:02:15.947 --> 00:02:24.139
+A uniform is set by the application, is the same for every vertex and fragment in a draw call, and cannot be changed inside a shader.
+
+21
+00:02:24.319 --> 00:02:29.396
+A rotation angle sent each frame is a uniform; vertex colors are attributes.
+
+22
+00:02:29.576 --> 00:02:37.661
+The naming convention helps: a for attribute, v for values from the vertex shader, f for fragment outputs, u for uniforms.
+
+23
+00:02:38.291 --> 00:02:47.827
+The pipeline order is the single most repeated question: vertex shader, then primitive assembly and clipping, then the rasterizer, then the fragment shader.
+
+24
+00:02:48.007 --> 00:02:55.389
+Only the two shaders are programmable in this course, and WebGL has no default shaders, so both must be supplied.
+
+25
+00:02:55.569 --> 00:03:04.486
+Retained mode, where the vertices are stored on the GPU and drawn from there, is faster and reduces bus traffic compared with immediate mode.
+
+26
+00:03:04.666 --> 00:03:14.458
+And modern WebGL, with its own state in buffers and uniforms, is described as leaning toward a data flow model rather than the classic state machine.
+
+27
+00:03:15.088 --> 00:03:25.371
+The default view is orthographic, with a view volume that is the two by two by two cube centered at the origin, and the camera at the origin looking down negative z.
+
+28
+00:03:25.551 --> 00:03:30.521
+The viewport is a rectangle of the canvas whose x and y give the lower left corner.
+
+29
+00:03:30.701 --> 00:03:40.835
+Mouse positions come from the top left, so to convert to NDC use x equals two x over w minus one, and y equals one minus two y over h.
+
+30
+00:03:41.015 --> 00:03:48.311
+The canvas size is set in the HTML file, and the WebGL 2 context comes from get context webgl2.
+
+31
+00:03:48.491 --> 00:03:53.312
+Window dot onload equals init runs init only after the page has loaded.
+
+32
+00:03:53.942 --> 00:04:00.449
+Additive color, red green and blue, is used by light emitting devices like displays and projectors.
+
+33
+00:04:00.629 --> 00:04:04.554
+Subtractive color, cyan magenta and yellow, is used for printing.
+
+34
+00:04:04.734 --> 00:04:16.553
+WebGL colors are floats between zero and one, and alpha equal to one means opaque. clearColor only sets the color; gl dot clear with the color buffer bit actually clears.
+
+35
+00:04:16.733 --> 00:04:29.597
+In indexed color each pixel stores a k bit index into a table, so two to the k colors at once out of two to the three m; eight and eight give two hundred fifty six out of about sixteen point seven million.
+
+36
+00:04:29.777 --> 00:04:34.150
+Point size is set by writing gl PointSize in the vertex shader.
+
+37
+00:04:34.780 --> 00:04:39.793
+These statements show up as true or false items, and all four of the first ones are false.
+
+38
+00:04:39.973 --> 00:04:43.643
+Immediate mode is the older approach, not the more advanced one.
+
+39
+00:04:43.823 --> 00:04:48.836
+Uniforms are read only inside shaders; only the application changes them.
+
+40
+00:04:49.016 --> 00:04:52.323
+Vertex colors vary per vertex, so they are attributes.
+
+41
+00:04:52.503 --> 00:05:00.652
+WebGL has no input functions and no viewing functions; input comes from browser events and views from transformations.
+
+42
+00:05:00.832 --> 00:05:12.715
+Two coding traps: a fragment shader with no precision statement does not compile, and turning on the depth test without clearing the depth buffer each frame leaves stale depths that hide new geometry.
+
+43
+00:05:13.345 --> 00:05:17.419
+Before a quiz on this chapter, check that you can do five things without notes.
+
+44
+00:05:17.599 --> 00:05:20.586
+Recite the six buffer calls and the pipeline order.
+
+45
+00:05:20.766 --> 00:05:24.286
+Count the primitives for any draw mode and any number of vertices.
+
+46
+00:05:24.466 --> 00:05:28.989
+Choose in, out or uniform from a one sentence description of a variable.
+
+47
+00:05:29.169 --> 00:05:33.883
+Convert between mouse pixels, normalized device coordinates and viewport pixels.
+
+48
+00:05:34.063 --> 00:05:37.349
+And write the two lines that turn on hidden surface removal.
+
+49
+00:05:37.529 --> 00:05:40.814
+If all five are automatic, you have the core of Chapter 2.
+

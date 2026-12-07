@@ -1,0 +1,206 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:03.095
+This is a fast review of Chapter 5, viewing.
+
+2
+00:00:03.275 --> 00:00:12.833
+We will go through the key formulas, the points students mix up most often, and the traps that appeared on the Week 8 and Week 9 quizzes and on Practice Exam 2.
+
+3
+00:00:13.013 --> 00:00:24.703
+Keep a pencil handy: the best way to review this chapter is to redo a few small computations, such as a lookAt basis or a point pushed through ortho, rather than rereading definitions.
+
+4
+00:00:25.333 --> 00:00:31.861
+If the projectors meet at a center of projection, it is perspective; if they share a direction, it is parallel.
+
+5
+00:00:32.041 --> 00:00:36.564
+Among parallel views, orthographic projectors are perpendicular to the plane.
+
+6
+00:00:36.744 --> 00:00:45.000
+Axonometric views tilt the object: isometric has three equal angles at the near corner, dimetric two, trimetric none.
+
+7
+00:00:45.180 --> 00:00:48.529
+Oblique views keep the front face true while showing the sides.
+
+8
+00:00:48.709 --> 00:00:56.219
+For perspective, count the principal directions that are not parallel to the plane: that gives one, two or three vanishing points.
+
+9
+00:00:56.399 --> 00:01:04.143
+Remember the tradeoff too: parallel views allow measurement, perspective views look natural but distances cannot be measured from them.
+
+10
+00:01:04.773 --> 00:01:11.023
+lookAt: n is eye minus at, normalized; u is up cross n, normalized; v is n cross u.
+
+11
+00:01:11.203 --> 00:01:17.262
+The view matrix is a rotation whose rows are u, v and n, times a translation by minus eye.
+
+12
+00:01:17.442 --> 00:01:25.229
+It sends the eye to the origin and the at point onto the negative z axis, at a distance equal to the length of eye minus at.
+
+13
+00:01:25.409 --> 00:01:40.043
+Quick practice: eye three, zero, four looking at the origin gives n equal to zero point six, zero, zero point eight, u equal to zero point eight, zero, minus zero point six, and v equal to zero, one, zero.
+
+14
+00:01:40.673 --> 00:01:44.599
+The biggest trap: some exam options define n as at minus eye.
+
+15
+00:01:44.779 --> 00:01:49.259
+With the same formulas, n and u both flip sign and v stays the same.
+
+16
+00:01:49.439 --> 00:01:53.556
+Before choosing an option, compute both differences and match the sign of n.
+
+17
+00:01:53.736 --> 00:01:56.915
+Practice Exam 2 used the at minus eye version.
+
+18
+00:01:57.095 --> 00:02:06.503
+Also remember the checks: the three vectors must be unit length, mutually perpendicular, and u cross v must give back n in whichever convention you are using.
+
+19
+00:02:07.133 --> 00:02:12.082
+ortho translates the center of the box to the origin and scales each side to two.
+
+20
+00:02:12.262 --> 00:02:20.689
+Near and far are positive distances; z equals minus near maps to minus one and z equals minus far maps to plus one.
+
+21
+00:02:20.869 --> 00:02:23.386
+Depth is linear because w stays one.
+
+22
+00:02:23.566 --> 00:02:33.401
+The whole matrix is just a translation followed by a scale, which is why the practice exam answer was projection normalization with translation and scaling.
+
+23
+00:02:33.581 --> 00:02:37.527
+If the box is not the same shape as the viewport, the picture is stretched.
+
+24
+00:02:38.157 --> 00:02:41.891
+Simple perspective: x p equals x over z over d.
+
+25
+00:02:42.071 --> 00:02:48.492
+For the perspective function, top is near times tangent of half fovy, and right is top times aspect.
+
+26
+00:02:48.672 --> 00:02:55.285
+The perspective matrix has bottom row zero, zero, minus one, zero, so w equals minus z.
+
+27
+00:02:55.465 --> 00:03:04.511
+Depth in NDC is a constant plus a term in one over z: monotonic but crowded near the far end, so make near as large as possible.
+
+28
+00:03:05.141 --> 00:03:06.783
+Frequently confused points.
+
+29
+00:03:06.963 --> 00:03:15.923
+Clip coordinates are the output of the vertex shader and are not normalized; normalized device coordinates come only after dividing by w.
+
+30
+00:03:16.103 --> 00:03:25.277
+In frustum, left, right, bottom and top are measured on the near plane, while perspective always builds a symmetric frustum and is the simpler function.
+
+31
+00:03:25.457 --> 00:03:29.659
+A larger field of view shows more of the scene, so each object looks smaller.
+
+32
+00:03:29.839 --> 00:03:35.450
+And the perspective transformation maps lines to lines but is not affine and not invertible.
+
+33
+00:03:36.080 --> 00:03:42.821
+Back-face culling discards faces whose outward normal points away from the viewer, where n dot v is negative.
+
+34
+00:03:43.001 --> 00:03:49.871
+In WebGL, enable cull face, cull the back faces, and counter-clockwise winding means front by default.
+
+35
+00:03:50.051 --> 00:03:55.811
+The z-buffer stores depth, not color, and keeps a fragment only if it is nearer than what is stored.
+
+36
+00:03:55.991 --> 00:04:00.364
+You need both enable depth test and clearing the depth buffer bit every frame.
+
+37
+00:04:00.544 --> 00:04:07.584
+The painter's algorithm sorts polygons back to front and fails on cyclic overlap or interpenetrating polygons.
+
+38
+00:04:08.214 --> 00:04:09.835
+Traps that appeared on the quizzes.
+
+39
+00:04:10.015 --> 00:04:13.471
+In the shader, projection times model-view times position.
+
+40
+00:04:13.651 --> 00:04:18.131
+In the spinning pilot story, eye and at stay fixed and only up changes.
+
+41
+00:04:18.311 --> 00:04:22.663
+The camera transformation is rigid body, rotations and translations.
+
+42
+00:04:22.843 --> 00:04:31.846
+Broken lines on a filled mesh come from numerical depth errors and are fixed with polygon offset, which moves the fill slightly away from the viewer.
+
+43
+00:04:32.026 --> 00:04:40.133
+And normalization gives one pipeline for perspective and orthographic views; for ortho it needs only translation and scaling.
+
+44
+00:04:40.763 --> 00:04:43.323
+Here are five numbers worth redoing from scratch.
+
+45
+00:04:43.503 --> 00:04:58.159
+Ortho with left minus four, right four, bottom minus two, top two, near two and far ten sends the point two, minus one, minus six to zero point five, minus zero point five, zero: halfway in depth lands at zero.
+
+46
+00:04:58.339 --> 00:05:08.643
+Simple perspective with d equal to minus one sends three, minus one point five, minus six to zero point five, minus zero point two five, minus one.
+
+47
+00:05:08.823 --> 00:05:14.583
+Perspective with fovy ninety, aspect one point five and near two gives top two and right three.
+
+48
+00:05:14.763 --> 00:05:21.675
+With near one and far one hundred, a point only two units away already has depth about zero point zero one.
+
+49
+00:05:21.855 --> 00:05:27.209
+And a full HD depth buffer at four bytes per pixel is about eight point three megabytes.
+
+50
+00:05:27.839 --> 00:05:37.951
+One line to remember: the camera matrix, then the lens matrix, then the divide by w, then the viewport, with the z-buffer deciding visibility at every pixel.
+
+51
+00:05:38.131 --> 00:05:48.414
+If you can compute a lookAt basis in either convention, push a point through ortho and perspective, and explain why depth is nonlinear, you are in good shape for this chapter.
+

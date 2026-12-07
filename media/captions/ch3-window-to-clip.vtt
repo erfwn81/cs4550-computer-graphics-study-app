@@ -1,0 +1,214 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:07.319
+When the user clicks, the browser reports the position in window coordinates, but WebGL wants clip coordinates.
+
+2
+00:00:07.499 --> 00:00:08.929
+They differ in three ways.
+
+3
+00:00:09.109 --> 00:00:16.383
+Window coordinates are measured in pixels, clip coordinates are fractions running from minus one to one across the canvas.
+
+4
+00:00:16.563 --> 00:00:20.915
+The window origin is the top left corner, the clip origin is the center.
+
+5
+00:00:21.095 --> 00:00:23.975
+And window y points down while clip y points up.
+
+6
+00:00:24.155 --> 00:00:29.937
+Our conversion has to fix all three: change units, move the origin, and flip the y direction.
+
+7
+00:00:30.567 --> 00:00:33.020
+Here is a six hundred by four hundred canvas.
+
+8
+00:00:33.200 --> 00:00:39.643
+On the left, a click at pixel one fifty, one hundred: a quarter of the way across and a quarter of the way down.
+
+9
+00:00:39.823 --> 00:00:46.052
+On the right the very same spot in clip coordinates is minus zero point five, zero point five.
+
+10
+00:00:46.232 --> 00:00:52.184
+Notice that the clip square is stretched to fill the whole canvas, even though the canvas is wider than it is tall.
+
+11
+00:00:52.364 --> 00:00:57.633
+Minus one is always the left edge and plus one the right edge, whatever the pixel width.
+
+12
+00:00:57.813 --> 00:01:01.931
+That is why each axis can be converted on its own, with its own size.
+
+13
+00:01:02.561 --> 00:01:05.014
+Let us build the x formula in three moves.
+
+14
+00:01:05.444 --> 00:01:15.385
+First, divide by the width. x w over w is the fraction of the way across the canvas, between zero at the left edge and one at the right edge.
+
+15
+00:01:15.815 --> 00:01:17.522
+Second, multiply by two.
+
+16
+00:01:17.702 --> 00:01:21.755
+The range becomes zero to two, which is the width of the clip interval.
+
+17
+00:01:22.185 --> 00:01:26.388
+Third, subtract one, which slides the range to minus one through one.
+
+18
+00:01:26.568 --> 00:01:30.472
+So x equals minus one plus two x w over w.
+
+19
+00:01:30.652 --> 00:01:37.948
+Check: x w equals zero gives minus one, x w equals w gives plus one, and the middle gives zero.
+
+20
+00:01:38.578 --> 00:01:43.015
+For y, the direction is reversed, so we need one extra move at the start.
+
+21
+00:01:43.445 --> 00:01:49.397
+h minus y w measures the distance up from the bottom edge instead of down from the top.
+
+22
+00:01:49.577 --> 00:01:56.233
+A click at the very top, y w zero, is h pixels up; a click at the bottom is zero pixels up.
+
+23
+00:01:56.663 --> 00:02:06.413
+Then we apply exactly the same scale and shift as for x, using the height: y equals minus one plus two times h minus y w, over h.
+
+24
+00:02:06.593 --> 00:02:12.907
+Be careful, the textbook prints w in this formula, but its code uses canvas dot height, which is right.
+
+25
+00:02:13.337 --> 00:02:14.447
+Check the edges.
+
+26
+00:02:14.627 --> 00:02:17.891
+The top, y w equals zero, gives plus one.
+
+27
+00:02:18.071 --> 00:02:21.356
+The bottom, y w equals h, gives minus one.
+
+28
+00:02:21.536 --> 00:02:24.267
+Up is positive, as WebGL expects.
+
+29
+00:02:24.897 --> 00:02:25.921
+A new example.
+
+30
+00:02:26.101 --> 00:02:31.519
+The canvas is five twelve by five twelve, and the click is at one twenty eight, three eighty four.
+
+31
+00:02:31.949 --> 00:02:39.587
+x: two times one twenty eight is two fifty six, over five twelve is a half, minus one is minus zero point five.
+
+32
+00:02:40.017 --> 00:02:46.118
+For y, flip first: five twelve minus three eighty four is one twenty eight pixels up from the bottom.
+
+33
+00:02:46.548 --> 00:02:52.841
+Then two times one twenty eight over five twelve is a half, minus one gives minus zero point five.
+
+34
+00:02:53.271 --> 00:02:57.389
+So the click is at minus zero point five, minus zero point five.
+
+35
+00:02:57.569 --> 00:02:58.721
+Does that make sense?
+
+36
+00:02:58.901 --> 00:03:05.642
+The click was a quarter of the way across and three quarters of the way down, so it should be left of center and below center.
+
+37
+00:03:05.822 --> 00:03:06.782
+Lower left.
+
+38
+00:03:06.962 --> 00:03:07.751
+Correct.
+
+39
+00:03:08.381 --> 00:03:09.917
+Real pages are messier.
+
+40
+00:03:10.097 --> 00:03:20.615
+This canvas has a drawing buffer of eight hundred by six hundred, but CSS shows it at four hundred by three hundred, starting fifty pixels from the left and one hundred from the top.
+
+41
+00:03:20.795 --> 00:03:23.781
+The click is at client three fifty, one seventy five.
+
+42
+00:03:24.211 --> 00:03:31.827
+Subtract the rectangle's left and top: the click is three hundred pixels from the canvas left and seventy five from its top.
+
+43
+00:03:32.257 --> 00:03:40.791
+Divide by the displayed width, four hundred: two times three hundred over four hundred is one point five, minus one is zero point five.
+
+44
+00:03:41.221 --> 00:03:52.207
+For y, flip within the displayed height: three hundred minus seventy five is two twenty five, times two over three hundred is one point five, minus one is zero point five.
+
+45
+00:03:52.637 --> 00:04:03.965
+If we had used the naive textbook formula with client coordinates and the buffer size, we would get about minus zero point one two five, zero point four one seven, nowhere near the click.
+
+46
+00:04:04.145 --> 00:04:06.044
+So use get bounding client rect.
+
+47
+00:04:06.674 --> 00:04:07.954
+Here is the checklist.
+
+48
+00:04:08.134 --> 00:04:13.297
+Get the position inside the canvas by subtracting the bounding rectangle's left and top.
+
+49
+00:04:13.477 --> 00:04:16.869
+Divide by the size to get a fraction from zero to one.
+
+50
+00:04:17.049 --> 00:04:19.353
+Multiply by two and subtract one.
+
+51
+00:04:19.533 --> 00:04:21.794
+Flip y by using height minus y.
+
+52
+00:04:21.974 --> 00:04:31.126
+And check your answer: the center must map to zero, zero, and you can always convert back with x w equals x plus one times w over two.
+
+53
+00:04:31.306 --> 00:04:38.069
+Quiz statements often hinge on this: client X and client Y are window coordinates, not clip coordinates.
+

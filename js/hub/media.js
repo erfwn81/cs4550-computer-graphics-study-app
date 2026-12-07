@@ -30,10 +30,10 @@
     const H = window.HUB_API; const vids = U.media().videos;
     H.app.innerHTML = `<h1>Video lectures</h1>
       <p class="lead">Narrated lectures built from the slide decks: the full lecture, a quick review and short explainers for each chapter. Captions, chapter markers, speed control and resume are built in.</p>
-      ${vids.length ? '' : '<div class="note">No videos have been rendered yet. Every chapter is listed below with its status; the slide decks and lectures are available now.</div>'}
+      ${vids.length ? '' : '<div class="note">Videos are not published on this site yet. Every chapter is listed below with its status; the slide decks and lectures are available now.</div>'}
       ${chapters().map((c) => {
         const vs = vids.filter((v) => v.chapter === c.id);
-        if (!vs.length) return `<h2>${U.esc(c.title)}</h2><div class="not-rendered">Video not rendered yet for this chapter.${U.deck(c.id) ? ` <a href="#/slides/${c.id}">Open the slide deck</a> instead.` : ''}</div>`;
+        if (!vs.length) return `<h2>${U.esc(c.title)}</h2><div class="not-rendered">Video not published yet for this chapter.${U.deck(c.id) ? ` <a href="#/slides/${c.id}">Open the slide deck</a> instead.` : ''}</div>`;
         return `<h2>${U.esc(c.title)}</h2>${['lecture', 'review', 'explainer'].map((k) => { const g = vs.filter((v) => v.kind === k); return g.length ? `<h3 class="kind-h">${KIND[k]}</h3><div class="grid">${g.map(videoCard).join('')}</div>` : ''; }).join('')}
           ${vs.filter((v) => !KIND[v.kind]).length ? `<div class="grid">${vs.filter((v) => !KIND[v.kind]).map(videoCard).join('')}</div>` : ''}`;
       }).join('')}`;
@@ -50,12 +50,12 @@
     const H = window.HUB_API; const auds = U.media().audio;
     H.app.innerHTML = `<h1>Audio lessons</h1>
       <p class="lead">Podcast-style conversations between a teacher and a student, one per chapter. They work without visuals, so you can review on a walk or a commute.</p>
-      ${auds.length ? '' : '<div class="note">No audio lessons have been rendered yet. Every chapter is listed below with its status.</div>'}
+      ${auds.length ? '' : '<div class="note">Audio lessons are not published on this site yet. Every chapter is listed below with its status.</div>'}
       ${chapters().map((c) => {
         const as = auds.filter((a) => a.chapter === c.id);
         return `<h2>${U.esc(c.title)}</h2>${as.length ? `<div class="grid">${as.map((a) => `<a class="card media-card" href="#/audio/${encodeURIComponent(a.id)}">
           <div class="row"><span class="badge">Audio</span>${progBadge('audio', a.id, a.duration)}<span class="meta">${U.fmtDur(a.duration)}</span></div><h3>${U.esc(a.title)}</h3></a>`).join('')}</div>`
-          : '<div class="not-rendered">Audio not rendered yet for this chapter.</div>'}`;
+          : '<div class="not-rendered">Audio not published yet for this chapter.</div>'}`;
       }).join('')}`;
     T().recent({ title: 'Audio lessons', hash: '#/audio', kind: 'page' });
   }
@@ -146,7 +146,7 @@
   // ---------------------------------------------------------------- video page
   function viewVideo(id, query) {
     const H = window.HUB_API; const v = U.media().videos.find((x) => x.id === decodeURIComponent(id));
-    if (!v) { H.app.innerHTML = U.emptyState('Video not available', 'This video has not been rendered yet, or the link is out of date.', '<a class="btn" href="#/videos">All videos</a><a class="btn" href="#/slides">Slides</a>'); return; }
+    if (!v) { H.app.innerHTML = U.emptyState('Video not available', 'This video is not published yet, or the link is out of date.', '<a class="btn" href="#/videos">All videos</a><a class="btn" href="#/slides">Slides</a>'); return; }
     const params = new URLSearchParams(query || '');
     const startAt = params.has('t') ? Math.max(0, +params.get('t') || 0) : null;
     const d = U.deckForVideo(v); const l = U.lecture(v.chapter);
@@ -190,7 +190,7 @@
   // ---------------------------------------------------------------- audio page
   function viewAudio(id) {
     const H = window.HUB_API; const a = U.media().audio.find((x) => x.id === decodeURIComponent(id));
-    if (!a) { H.app.innerHTML = U.emptyState('Audio lesson not available', 'This audio lesson has not been rendered yet, or the link is out of date.', '<a class="btn" href="#/audio">All audio lessons</a>'); return; }
+    if (!a) { H.app.innerHTML = U.emptyState('Audio lesson not available', 'This audio lesson is not published yet, or the link is out of date.', '<a class="btn" href="#/audio">All audio lessons</a>'); return; }
     const l = U.lecture(a.chapter); const S = (window.SLIDES || {})[a.chapter];
     H.app.innerHTML = `<div id="mediaPage">
       <div class="row" style="margin-bottom:6px"><a class="btn small ghost" href="#/audio">← Audio lessons</a><span class="badge">Audio</span><span class="meta">${U.fmtDur(a.duration)}</span></div>

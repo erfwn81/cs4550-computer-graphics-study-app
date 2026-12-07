@@ -1,0 +1,420 @@
+{
+ "videos": [
+  {
+   "id": "ch7-lecture",
+   "chapter": "ch7",
+   "kind": "lecture",
+   "title": "Chapter 7: Texture, Environment and Bump Mapping",
+   "file": "ch7-lecture.mp4",
+   "duration": 2015.6,
+   "size": 30378245,
+   "poster": "media/posters/ch7-lecture.jpg",
+   "vtt": "media/captions/ch7-lecture.vtt",
+   "transcript": "media/transcripts/ch7-lecture.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Texture, Environment and Bump Mapping",
+     "slide": 0
+    },
+    {
+     "t": 41.54,
+     "title": "Roadmap",
+     "slide": 1
+    },
+    {
+     "t": 84.08,
+     "title": "A buffer is n \u00d7 m elements of k bits",
+     "slide": 2
+    },
+    {
+     "t": 127.83,
+     "title": "Bit depth and memory",
+     "slide": 3
+    },
+    {
+     "t": 179.07,
+     "title": "Digital images in the program",
+     "slide": 4
+    },
+    {
+     "t": 228.82,
+     "title": "Three mapping methods",
+     "slide": 5
+    },
+    {
+     "t": 276.53,
+     "title": "Two pipelines merge at the rasterizer",
+     "slide": 6
+    },
+    {
+     "t": 324.73,
+     "title": "Texture space and the inverse map",
+     "slide": 7
+    },
+    {
+     "t": 371.4,
+     "title": "Two-step mapping: step 1 with a cylinder",
+     "slide": 8
+    },
+    {
+     "t": 423.1,
+     "title": "Sphere and box intermediate surfaces",
+     "slide": 9
+    },
+    {
+     "t": 483.56,
+     "title": "Step 2: three ways to reach the object",
+     "slide": 10
+    },
+    {
+     "t": 530.26,
+     "title": "Creating a texture object",
+     "slide": 11
+    },
+    {
+     "t": 580.12,
+     "title": "texImage2D, parameter by parameter",
+     "slide": 12
+    },
+    {
+     "t": 630.61,
+     "title": "Vertex shader: pass texture coordinates on",
+     "slide": 13
+    },
+    {
+     "t": 678.3,
+     "title": "Fragment shader: the sampler",
+     "slide": 14
+    },
+    {
+     "t": 725.49,
+     "title": "From (s, t) to a texel",
+     "slide": 15
+    },
+    {
+     "t": 782.46,
+     "title": "Wrap modes: what s = 1.3 means",
+     "slide": 16
+    },
+    {
+     "t": 827.66,
+     "title": "Magnification vs minification",
+     "slide": 17
+    },
+    {
+     "t": 871.17,
+     "title": "NEAREST vs LINEAR: bilinear filtering",
+     "slide": 18
+    },
+    {
+     "t": 955.97,
+     "title": "Mipmapping",
+     "slide": 19
+    },
+    {
+     "t": 1000.77,
+     "title": "Mipmap numbers for a 1024 \u00d7 1024 texture",
+     "slide": 20
+    },
+    {
+     "t": 1063.69,
+     "title": "Minification filters",
+     "slide": 21
+    },
+    {
+     "t": 1110.97,
+     "title": "Check yourself: smoother texture values",
+     "slide": 22
+    },
+    {
+     "t": 1155.71,
+     "title": "Multitexturing and procedural textures",
+     "slide": 23
+    },
+    {
+     "t": 1202.86,
+     "title": "Cube maps and the reflection vector",
+     "slide": 24
+    },
+    {
+     "t": 1250.15,
+     "title": "Reflection map shaders",
+     "slide": 25
+    },
+    {
+     "t": 1297.81,
+     "title": "Which face does R hit?",
+     "slide": 26
+    },
+    {
+     "t": 1357.24,
+     "title": "Sphere maps vs cube maps, and the limits",
+     "slide": 27
+    },
+    {
+     "t": 1403.23,
+     "title": "Check yourself: name the technique",
+     "slide": 28
+    },
+    {
+     "t": 1447.76,
+     "title": "Smooth vs rough: how normals change",
+     "slide": 29
+    },
+    {
+     "t": 1485.81,
+     "title": "Deriving the perturbed normal",
+     "slide": 30
+    },
+    {
+     "t": 1554.38,
+     "title": "Tangent space: t, b, n",
+     "slide": 31
+    },
+    {
+     "t": 1610.1,
+     "title": "Normal map: encode and decode",
+     "slide": 32
+    },
+    {
+     "t": 1674.06,
+     "title": "Bump-map fragment shader",
+     "slide": 33
+    },
+    {
+     "t": 1717.43,
+     "title": "Alpha blending and drawing order",
+     "slide": 34
+    },
+    {
+     "t": 1786.59,
+     "title": "Render-to-texture with a framebuffer object",
+     "slide": 35
+    },
+    {
+     "t": 1831.57,
+     "title": "Common mistakes",
+     "slide": 36
+    },
+    {
+     "t": 1878.62,
+     "title": "Exam tips from the quizzes",
+     "slide": 37
+    },
+    {
+     "t": 1923.96,
+     "title": "Check yourself: statement pair",
+     "slide": 38
+    },
+    {
+     "t": 1967.7,
+     "title": "Summary",
+     "slide": 39
+    }
+   ]
+  },
+  {
+   "id": "ch7-review",
+   "chapter": "ch7",
+   "kind": "review",
+   "title": "Chapter 7 quick review",
+   "file": "ch7-review.mp4",
+   "duration": 309.3,
+   "size": 4397506,
+   "poster": "media/posters/ch7-review.jpg",
+   "vtt": "media/captions/ch7-review.vtt",
+   "transcript": "media/transcripts/ch7-review.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Chapter 7 quick review",
+     "slide": 0
+    },
+    {
+     "t": 12.86,
+     "title": "Texel and wrap formulas",
+     "slide": 1
+    },
+    {
+     "t": 43.54,
+     "title": "Filtering and mipmaps",
+     "slide": 2
+    },
+    {
+     "t": 71.99,
+     "title": "Magnification vs minification",
+     "slide": 3
+    },
+    {
+     "t": 102.82,
+     "title": "WebGL texture checklist",
+     "slide": 4
+    },
+    {
+     "t": 135.45,
+     "title": "Pipeline and two-step facts",
+     "slide": 5
+    },
+    {
+     "t": 171.79,
+     "title": "Environment map facts",
+     "slide": 6
+    },
+    {
+     "t": 204.62,
+     "title": "Bump map facts",
+     "slide": 7
+    },
+    {
+     "t": 240.24,
+     "title": "Blending and buffers facts",
+     "slide": 8
+    },
+    {
+     "t": 271.28,
+     "title": "Typical traps",
+     "slide": 9
+    }
+   ]
+  },
+  {
+   "id": "ch7-filtering-mipmaps",
+   "chapter": "ch7",
+   "kind": "explainer",
+   "title": "Filtering, aliasing and mipmaps",
+   "file": "ch7-filtering-mipmaps.mp4",
+   "duration": 201.2,
+   "size": 2873698,
+   "poster": "media/posters/ch7-filtering-mipmaps.jpg",
+   "vtt": "media/captions/ch7-filtering-mipmaps.vtt",
+   "transcript": "media/transcripts/ch7-filtering-mipmaps.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Why point sampling aliases",
+     "slide": 0
+    },
+    {
+     "t": 32.51,
+     "title": "The pixel footprint",
+     "slide": 1
+    },
+    {
+     "t": 62.96,
+     "title": "Bilinear filtering fixes blockiness",
+     "slide": 2
+    },
+    {
+     "t": 101.5,
+     "title": "Mipmaps: pre-filter once",
+     "slide": 3
+    },
+    {
+     "t": 134.06,
+     "title": "Choosing levels",
+     "slide": 4
+    },
+    {
+     "t": 175.12,
+     "title": "Filtering in one slide",
+     "slide": 5
+    }
+   ]
+  },
+  {
+   "id": "ch7-cube-maps",
+   "chapter": "ch7",
+   "kind": "explainer",
+   "title": "Environment mapping with cube maps",
+   "file": "ch7-cube-maps.mp4",
+   "duration": 176.8,
+   "size": 2490536,
+   "poster": "media/posters/ch7-cube-maps.jpg",
+   "vtt": "media/captions/ch7-cube-maps.vtt",
+   "transcript": "media/transcripts/ch7-cube-maps.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "The idea",
+     "slide": 0
+    },
+    {
+     "t": 28.15,
+     "title": "Six cameras, six faces",
+     "slide": 1
+    },
+    {
+     "t": 58.75,
+     "title": "Uploading the six faces",
+     "slide": 2
+    },
+    {
+     "t": 92.63,
+     "title": "Reflect, then pick the face",
+     "slide": 3
+    },
+    {
+     "t": 141.95,
+     "title": "Frames and limits",
+     "slide": 4
+    }
+   ]
+  },
+  {
+   "id": "ch7-bump-tangent",
+   "chapter": "ch7",
+   "kind": "explainer",
+   "title": "Bump and normal mapping in tangent space",
+   "file": "ch7-bump-tangent.mp4",
+   "duration": 203.4,
+   "size": 2979896,
+   "poster": "media/posters/ch7-bump-tangent.jpg",
+   "vtt": "media/captions/ch7-bump-tangent.vtt",
+   "transcript": "media/transcripts/ch7-bump-tangent.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Lighting only sees normals",
+     "slide": 0
+    },
+    {
+     "t": 24.25,
+     "title": "How much to tilt",
+     "slide": 1
+    },
+    {
+     "t": 64.23,
+     "title": "A frame that rides on the surface",
+     "slide": 2
+    },
+    {
+     "t": 96.04,
+     "title": "Building a normal map from heights",
+     "slide": 3
+    },
+    {
+     "t": 152.14,
+     "title": "Per-fragment lighting with the map",
+     "slide": 4
+    },
+    {
+     "t": 176.85,
+     "title": "Bump mapping in one slide",
+     "slide": 5
+    }
+   ]
+  }
+ ],
+ "audio": [
+  {
+   "id": "ch7-podcast",
+   "chapter": "ch7",
+   "title": "Chapter 7 podcast: Texture, environment and bump mapping",
+   "file": "ch7-podcast.mp3",
+   "duration": 952.7,
+   "size": 7622367,
+   "transcript": "media/transcripts/ch7-podcast.json"
+  }
+ ]
+}

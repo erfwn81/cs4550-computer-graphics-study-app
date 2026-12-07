@@ -1,0 +1,222 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:08.066
+This explainer is about the one habit that decides most transformation questions: reading matrix products in the right direction.
+
+2
+00:00:08.246 --> 00:00:11.361
+We use column vectors, written to the right of the matrix.
+
+3
+00:00:11.541 --> 00:00:16.149
+If we apply A to p, then B to the result, then C, we write C of B of A p.
+
+4
+00:00:16.329 --> 00:00:23.454
+Because matrix multiplication is associative, we can drop the parentheses and precompute M equals C B A.
+
+5
+00:00:23.884 --> 00:00:26.380
+So the matrix closest to the point acts first.
+
+6
+00:00:26.560 --> 00:00:29.909
+Read from right to left, the way the point experiences it.
+
+7
+00:00:30.339 --> 00:00:36.654
+The week six quiz asked: in p prime equals A B C p, which transformation is applied first?
+
+8
+00:00:36.834 --> 00:00:37.986
+The answer is C.
+
+9
+00:00:38.166 --> 00:00:40.150
+Not A, and it certainly does matter.
+
+10
+00:00:40.780 --> 00:00:47.607
+Take T, a translation by three in x, and S, a scaling by two in x and y, and the point one, one.
+
+11
+00:00:48.037 --> 00:00:52.986
+T S p: S is nearest the point, so scale first: one, one becomes two, two.
+
+12
+00:00:53.166 --> 00:00:54.979
+Then translate: five, two.
+
+13
+00:00:55.409 --> 00:00:58.033
+S T p: translate first: four, one.
+
+14
+00:00:58.213 --> 00:00:59.685
+Then scale: eight, two.
+
+15
+00:00:59.865 --> 00:01:07.439
+The translation got doubled along with everything else, because scaling is about the origin and the point was already pushed away from it.
+
+16
+00:01:08.069 --> 00:01:12.037
+Multiply the matrices and the difference is visible in one entry.
+
+17
+00:01:12.217 --> 00:01:17.315
+In T S, the scaling sits on the diagonal and the translation column stays three.
+
+18
+00:01:17.495 --> 00:01:22.701
+In S T, the scaling multiplies the translation column too, and three becomes six.
+
+19
+00:01:22.881 --> 00:01:25.441
+The upper left block is identical in both.
+
+20
+00:01:25.621 --> 00:01:29.973
+So the order affects where the object ends up, even when the shape is the same.
+
+21
+00:01:30.153 --> 00:01:37.342
+This is why the exam question, what is a translation followed by a scaling applied to P, has the answer S T P.
+
+22
+00:01:37.522 --> 00:01:40.338
+T is written next to P because T acts first.
+
+23
+00:01:40.518 --> 00:01:43.910
+The distractor T S P describes the opposite order.
+
+24
+00:01:44.540 --> 00:01:54.972
+In MV dot js and in most graphics systems, the current transformation matrix is changed by post multiplication: the new matrix is appended on the right.
+
+25
+00:01:55.152 --> 00:02:02.811
+So when the code says translate, then rotate, then scale, the matrix built is T R S, and the vertex meets S first.
+
+26
+00:02:02.991 --> 00:02:08.324
+The rule in the textbook: the transformation specified last is the one applied first.
+
+27
+00:02:08.504 --> 00:02:12.749
+It looks backwards at first, but it lets the code read exactly like the formula.
+
+28
+00:02:12.929 --> 00:02:20.353
+A useful way to think about it: the code builds the formula from left to right, and the vertex walks through it from right to left.
+
+29
+00:02:20.533 --> 00:02:26.699
+This particular sequence is an instance transformation: scale the prototype, orient it, then place it.
+
+30
+00:02:27.329 --> 00:02:29.633
+Here is the Practice Exam 1 problem.
+
+31
+00:02:29.813 --> 00:02:36.490
+A cube centered at the origin is rotated forty five degrees about y and then forty five degrees about z.
+
+32
+00:02:36.670 --> 00:02:37.843
+Find the matrix.
+
+33
+00:02:38.273 --> 00:02:39.703
+First decide the order.
+
+34
+00:02:39.883 --> 00:02:47.520
+The y rotation happens first, so it goes on the right: R equals R z of forty five times R y of forty five.
+
+35
+00:02:47.950 --> 00:02:52.558
+Now multiply, using cosine equals sine equals one over root two.
+
+36
+00:02:52.738 --> 00:02:57.474
+Row one of R z is one over root two, minus one over root two, zero.
+
+37
+00:02:57.654 --> 00:03:04.737
+Against the first column of R y, which is one over root two, zero, minus one over root two, we get one half.
+
+38
+00:03:04.917 --> 00:03:09.781
+Against the second column, zero, one, zero, we get minus one over root two.
+
+39
+00:03:09.961 --> 00:03:15.059
+Against the third column, one over root two, zero, one over root two, we get one half.
+
+40
+00:03:15.489 --> 00:03:24.727
+Row three of R z is zero, zero, one, so it just copies row three of R y: minus one over root two, zero, one over root two.
+
+41
+00:03:25.157 --> 00:03:30.383
+Row two works the same way as row one and gives one half, one over root two, one half.
+
+42
+00:03:30.563 --> 00:03:32.441
+That is the instructor solution.
+
+43
+00:03:32.621 --> 00:03:37.143
+Doing it in the other order, R y times R z, gives a different matrix.
+
+44
+00:03:37.773 --> 00:03:39.693
+Sometimes the order does not matter.
+
+45
+00:03:39.873 --> 00:03:44.353
+Two translations commute, because adding displacements does not care about order.
+
+46
+00:03:44.533 --> 00:03:50.656
+Two scalings commute, because diagonal matrices commute; this was the Practice Exam 1 answer.
+
+47
+00:03:50.836 --> 00:03:55.252
+Two rotations about the same axis commute, because the angles simply add.
+
+48
+00:03:55.432 --> 00:04:01.341
+A uniform scaling commutes with a rotation, since uniform scaling treats every direction the same.
+
+49
+00:04:01.521 --> 00:04:10.140
+But translation does not commute with scaling, rotation or shear, and two rotations about different axes in 3D do not commute either.
+
+50
+00:04:10.320 --> 00:04:16.592
+Try it with a book: turn it ninety degrees about one axis and then another, and compare with the opposite order.
+
+51
+00:04:17.222 --> 00:04:24.689
+To summarize: with column vectors, read matrix products from right to left, because the matrix nearest the point acts first.
+
+52
+00:04:24.869 --> 00:04:26.938
+Translate then scale is S T P.
+
+53
+00:04:27.118 --> 00:04:39.811
+The instance transformation T R S scales first and translates last, and rotation about a fixed point is T of p f, R, T of minus p f, with the move to the origin happening first.
+
+54
+00:04:39.991 --> 00:04:45.389
+In code that post multiplies, the transformation specified last is applied first.
+
+55
+00:04:45.569 --> 00:04:51.265
+When in doubt, push one simple point through the matrices step by step, as we did with one, one.
+

@@ -1,0 +1,190 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:08.237
+This is a quick review of Chapter 7, focused on the formulas, the easily confused pairs, and the traps the quizzes have used.
+
+2
+00:00:08.417 --> 00:00:12.683
+Have a pencil ready and try each item before the narration gives the answer.
+
+3
+00:00:13.313 --> 00:00:18.817
+To find a texel, multiply s by the width and t by the height and take the integer parts.
+
+4
+00:00:18.997 --> 00:00:22.368
+The wrap mode handles coordinates outside zero to one.
+
+5
+00:00:22.548 --> 00:00:24.383
+Repeat keeps the fractional part.
+
+6
+00:00:24.563 --> 00:00:28.552
+Mirrored repeat does the same but flips when the integer part is odd.
+
+7
+00:00:28.732 --> 00:00:30.972
+Clamp to edge uses the border texel.
+
+8
+00:00:31.152 --> 00:00:37.488
+For s equals one point three: repeat gives point three, mirrored gives point seven, clamp gives the edge.
+
+9
+00:00:37.668 --> 00:00:43.364
+For minus point two: repeat gives point eight, mirrored gives point two, clamp gives the left edge.
+
+10
+00:00:43.994 --> 00:00:52.933
+Bilinear filtering weights the four surrounding texels by products of the fractions alpha and beta, after shifting by one half to texel centers.
+
+11
+00:00:53.113 --> 00:00:54.350
+The weights add to one.
+
+12
+00:00:54.530 --> 00:01:03.597
+A mipmap chain has log base two of the larger side, plus one, levels: eleven for one thousand twenty four, nine for two hundred fifty six.
+
+13
+00:01:03.777 --> 00:01:07.702
+The full chain costs four thirds of the base texture, one third extra.
+
+14
+00:01:07.882 --> 00:01:11.807
+The level used is log base two of the number of texels per pixel.
+
+15
+00:01:12.437 --> 00:01:14.037
+This pair is easy to mix up.
+
+16
+00:01:14.217 --> 00:01:22.665
+Magnification is when one texel covers many pixels, the camera is close, and nearest sampling looks blocky; linear filtering smooths it.
+
+17
+00:01:22.845 --> 00:01:32.317
+Minification is when many texels fall into one pixel, the surface is far away, and you see aliasing and moire patterns; mipmapping is the fix.
+
+18
+00:01:32.497 --> 00:01:35.783
+Mipmap filters belong only on the minification filter.
+
+19
+00:01:35.963 --> 00:01:42.640
+A camera photographing a laptop screen produces moire for the same reason: two grids sampled at different rates.
+
+20
+00:01:43.270 --> 00:01:46.086
+Here is the whole texture recipe in five lines.
+
+21
+00:01:46.266 --> 00:01:48.421
+Create and bind the texture object.
+
+22
+00:01:48.601 --> 00:01:52.121
+Flip rows for images and upload with texImage2D.
+
+23
+00:01:52.301 --> 00:01:59.469
+Either generate mipmaps or set the minification filter to linear or nearest, otherwise the texture samples black.
+
+24
+00:01:59.649 --> 00:02:05.643
+Activate a texture unit, bind, and set the sampler uniform to the unit number, the integer zero.
+
+25
+00:02:05.823 --> 00:02:15.274
+In GLSL ES three hundred, the sampler is a uniform sampler two D, the coordinates are an in vec two, and the lookup function is texture.
+
+26
+00:02:15.904 --> 00:02:17.013
+Pipeline facts.
+
+27
+00:02:17.193 --> 00:02:26.793
+The geometry pipeline and the pixel pipeline merge at the rasterizer, which is the course answer key; fragment processor was marked wrong on the week ten quiz.
+
+28
+00:02:26.973 --> 00:02:34.099
+Texture coordinates travel through the geometry pipeline as vertex attributes and are interpolated by the rasterizer.
+
+29
+00:02:34.279 --> 00:02:38.481
+Texture images travel through the pixel pipeline into texture memory.
+
+30
+00:02:38.661 --> 00:02:51.611
+For two step mapping, the intermediate surfaces are cylinders, spheres and boxes, not tetrahedra, and the second step uses intermediate surface normals, object normals, or rays from the object center.
+
+31
+00:02:52.241 --> 00:03:00.753
+For environment maps, a cube map has six face images bound to TEXTURE_CUBE_MAP and sampled through a samplerCube with a direction.
+
+32
+00:03:00.933 --> 00:03:08.783
+The direction is the reflection vector, reflect of I and N, where I is the eye space position because the eye is at the origin.
+
+33
+00:03:08.963 --> 00:03:16.451
+The face is the component with the largest magnitude and its sign: four, one, minus eight hits the minus Z face.
+
+34
+00:03:16.631 --> 00:03:24.439
+Remember the four limitations: distant environment, no self reflection, no multiple reflections, and one map per object.
+
+35
+00:03:25.069 --> 00:03:36.141
+For bump mapping, the displaced surface is p plus d times n, and the perturbed normal is n plus the slopes of d times cross products with n, which lie in the tangent plane.
+
+36
+00:03:36.321 --> 00:03:43.895
+The local frame is the tangent, the binormal n cross t, and the normal, in which the flat normal is zero, zero, one.
+
+37
+00:03:44.075 --> 00:03:55.936
+Normal maps store two fifty five times n plus one over two, and the shader decodes with two times the color minus one, so one twenty eight, one twenty eight, two fifty five is the flat normal.
+
+38
+00:03:56.116 --> 00:04:00.063
+The work happens in the fragment shader, and the silhouette never changes.
+
+39
+00:04:00.693 --> 00:04:06.005
+Blending uses alpha times the source plus one minus alpha times the destination.
+
+40
+00:04:06.185 --> 00:04:11.113
+Red at point two five over blue gives point two five, zero, point seven five.
+
+41
+00:04:11.293 --> 00:04:18.183
+Because order matters, draw opaque objects first, then translucent ones from back to front with depth writes turned off.
+
+42
+00:04:18.363 --> 00:04:31.099
+For buffers, a thirty two bit color buffer stores eight bits per channel, the framebuffer depth can exceed a few hundred bits, and readPixels reads from the framebuffer but is slow because it runs against the pipeline.
+
+43
+00:04:31.729 --> 00:04:33.009
+Finally, the traps.
+
+44
+00:04:33.189 --> 00:04:38.224
+With statement pair questions, decide each statement alone and keep the order of the letters.
+
+45
+00:04:38.404 --> 00:04:44.207
+Distractor functions such as texFilter do not exist; filters are set with texParameteri.
+
+46
+00:04:44.387 --> 00:05:01.667
+A sampler is never an in variable, and interpolated texture coordinates are never uniforms, which was the whole diffusion shader question. textureCube and texture two D are the old GLSL ES one point zero names that you may still see in quiz code.
+
+47
+00:05:01.847 --> 00:05:08.140
+And for sphere parametrizations, square and add the components: only the correct one gives r squared.
+

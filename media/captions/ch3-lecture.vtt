@@ -1,0 +1,1234 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:04.482
+Chapter 3 is where WebGL programs stop being still pictures.
+
+2
+00:00:04.662 --> 00:00:07.883
+In Chapter 2 every program drew one image and quit.
+
+3
+00:00:08.063 --> 00:00:15.146
+Here we make pictures change over time, which is animation, and change in response to the user, which is interaction.
+
+4
+00:00:15.326 --> 00:00:24.030
+These ideas fill the week four and week five quizzes, and by the end you should be able to read and write a complete interactive WebGL page.
+
+5
+00:00:24.660 --> 00:00:25.748
+Here is the plan.
+
+6
+00:00:25.928 --> 00:00:33.032
+We start with animation, using the textbook example of a rotating square, and see why the obvious code does not work.
+
+7
+00:00:33.212 --> 00:00:38.631
+That leads to how the display really works, double buffering, and the right way to write a render loop.
+
+8
+00:00:38.811 --> 00:00:40.411
+Then we switch to interaction.
+
+9
+00:00:40.591 --> 00:00:48.249
+We look at input devices first as hardware and then as logical devices, and we compare request, sample and event modes.
+
+10
+00:00:48.429 --> 00:00:55.064
+Next comes practical browser programming: buttons, menus, keyboard events, sliders and window resizing.
+
+11
+00:00:55.244 --> 00:01:01.409
+Then the most calculation-heavy part, converting a mouse position from window pixels to clip coordinates.
+
+12
+00:01:01.589 --> 00:01:09.461
+We finish with picking, meaning figuring out which object was clicked, and with building geometry interactively using buffer sub data.
+
+13
+00:01:10.091 --> 00:01:11.585
+Part one, animation.
+
+14
+00:01:11.765 --> 00:01:20.063
+The key idea fits in one sentence: send the geometry to the GPU once, and then change just one small number every frame.
+
+15
+00:01:20.693 --> 00:01:22.699
+Here is the object we will animate.
+
+16
+00:01:22.879 --> 00:01:27.060
+The point cosine theta, sine theta is always on the unit circle.
+
+17
+00:01:27.240 --> 00:01:31.784
+Four such points, a quarter turn apart, form a square centered at the origin.
+
+18
+00:01:31.964 --> 00:01:41.692
+At theta equals zero the corners are zero one, one zero, zero minus one and minus one zero, a diamond with side length square root of two.
+
+19
+00:01:41.872 --> 00:01:52.112
+We store them in the order zero one, minus one zero, one zero, zero minus one, so that a triangle strip draws the top triangle and then the bottom triangle.
+
+20
+00:01:52.292 --> 00:01:56.473
+The orange outline shows the same square rotated by thirty degrees.
+
+21
+00:01:56.653 --> 00:02:02.371
+The important design decision is that the buffer always holds the theta equals zero corners.
+
+22
+00:02:02.551 --> 00:02:07.159
+The rotation is done in the vertex shader, so the data never has to be re-sent.
+
+23
+00:02:07.789 --> 00:02:11.714
+This is the vertex shader in GLSL ES three hundred.
+
+24
+00:02:11.894 --> 00:02:14.667
+Notice the two different qualifiers on its inputs.
+
+25
+00:02:15.097 --> 00:02:16.868
+A position is declared with in.
+
+26
+00:02:17.048 --> 00:02:20.120
+Every vertex gets its own value, read from a buffer.
+
+27
+00:02:20.550 --> 00:02:22.577
+The angle is declared uniform.
+
+28
+00:02:22.757 --> 00:02:27.578
+It has the same value for every vertex in a draw call, and the application sets it.
+
+29
+00:02:27.758 --> 00:02:34.350
+The week four quiz showed a rotated square and asked what kind of variable should carry the new angle to the GPU.
+
+30
+00:02:34.530 --> 00:02:36.706
+The answer is a uniform variable.
+
+31
+00:02:37.136 --> 00:02:48.507
+The body is the standard two D rotation: x prime equals x cosine theta minus y sine theta, and y prime equals x sine theta plus y cosine theta.
+
+32
+00:02:48.687 --> 00:02:52.676
+With this formula a growing theta turns the square counterclockwise.
+
+33
+00:02:52.856 --> 00:03:01.261
+This trigonometry now runs in parallel on the GPU for every vertex, instead of on the CPU one vertex at a time.
+
+34
+00:03:01.891 --> 00:03:05.795
+On the JavaScript side there are two steps, just like for attributes.
+
+35
+00:03:05.975 --> 00:03:11.437
+Once, after linking, we ask for the location of the uniform with get uniform location.
+
+36
+00:03:11.617 --> 00:03:17.121
+Then each frame we send the value with uniform one f, which means one value of type float.
+
+37
+00:03:17.301 --> 00:03:19.903
+Only four bytes cross to the GPU per frame.
+
+38
+00:03:20.083 --> 00:03:25.950
+The obvious render loop is shown here: clear, increase theta, send it, draw, and call render again.
+
+39
+00:03:26.380 --> 00:03:27.767
+This does not animate.
+
+40
+00:03:27.947 --> 00:03:32.789
+Each call starts another call before returning, so our JavaScript never finishes.
+
+41
+00:03:32.969 --> 00:03:38.409
+As we will see next, the browser only shows a new frame after our code gives control back.
+
+42
+00:03:38.589 --> 00:03:42.429
+So the screen never updates, and eventually the call stack overflows.
+
+43
+00:03:43.059 --> 00:03:46.131
+To understand the failure we need the display process.
+
+44
+00:03:46.311 --> 00:03:50.770
+The monitor redraws itself from a buffer at a fixed rate, roughly sixty hertz.
+
+45
+00:03:50.950 --> 00:03:55.430
+This refresh runs on its own clock, completely independent of our program.
+
+46
+00:03:55.610 --> 00:03:57.765
+Meanwhile the browser is event driven.
+
+47
+00:03:57.945 --> 00:04:09.571
+It takes one event, such as the page loading or a click, runs the attached JavaScript until that code returns, and only then moves on, which includes putting our latest drawing on screen.
+
+48
+00:04:09.751 --> 00:04:14.637
+So the rule is simple: a frame becomes visible only after your callback returns.
+
+49
+00:04:14.817 --> 00:04:18.465
+A render function must draw one frame and schedule the next call.
+
+50
+00:04:18.645 --> 00:04:20.906
+It must never loop or recurse directly.
+
+51
+00:04:21.536 --> 00:04:30.859
+With a single color buffer used for both drawing and display, the hardware may scan it out halfway through a frame, right after the clear or with half the square drawn.
+
+52
+00:04:31.039 --> 00:04:32.532
+You see flicker and tearing.
+
+53
+00:04:32.712 --> 00:04:35.016
+Double buffering uses two color buffers.
+
+54
+00:04:35.196 --> 00:04:40.273
+The front buffer, on the right, is the one being displayed, and the program never touches it.
+
+55
+00:04:40.453 --> 00:04:43.035
+The back buffer is where render draws, out of sight.
+
+56
+00:04:43.215 --> 00:04:51.215
+When the frame is complete, the buffers swap: the finished back buffer becomes the new front, and the old front becomes the next back buffer.
+
+57
+00:04:51.395 --> 00:04:53.805
+So the viewer only ever sees complete frames.
+
+58
+00:04:53.985 --> 00:04:59.660
+Watch the quiz wording: the week four quiz claimed the display reads the back buffer, which is false.
+
+59
+00:04:59.840 --> 00:05:05.109
+And WebGL has no swap function; the browser swaps after your callback returns.
+
+60
+00:05:05.289 --> 00:05:09.855
+Double buffering hides incomplete frames, but it does not make drawing faster.
+
+61
+00:05:10.485 --> 00:05:15.605
+Here is the fix: replace the direct call with request animation frame of render.
+
+62
+00:05:16.035 --> 00:05:23.629
+Request animation frame asks the browser to call render just before its next repaint, and to display the result at that repaint.
+
+63
+00:05:24.059 --> 00:05:26.513
+Crucially, it only registers the callback.
+
+64
+00:05:26.693 --> 00:05:30.831
+It returns immediately, so render finishes and the call stack unwinds.
+
+65
+00:05:31.011 --> 00:05:32.697
+This is not real recursion.
+
+66
+00:05:33.127 --> 00:05:38.268
+Then the browser swaps buffers and shows the frame, and at the next refresh calls render again.
+
+67
+00:05:38.448 --> 00:05:42.395
+On a sixty hertz display that is a smooth sixty frames per second.
+
+68
+00:05:42.575 --> 00:05:46.905
+Older textbook code calls it request anim frame; it is the same idea.
+
+69
+00:05:47.535 --> 00:05:49.221
+There are three scheduling tools.
+
+70
+00:05:49.401 --> 00:05:58.190
+Set interval with sixteen milliseconds calls render over and over, about sixty two times a second, so render must not schedule itself as well.
+
+71
+00:05:58.370 --> 00:06:06.007
+Set timeout calls render once after a delay, so a render that ends with set timeout of render reschedules itself each frame.
+
+72
+00:06:06.187 --> 00:06:20.225
+Neither timer knows anything about the display, so a sixteen millisecond timer drifts against a sixteen point seven millisecond refresh: some refreshes get two renders, one wasted, and some get none, which shows up as stutter.
+
+73
+00:06:20.405 --> 00:06:26.421
+Request animation frame is synchronized with the repaint, which is why it gives the smoothest result.
+
+74
+00:06:26.601 --> 00:06:30.142
+In the course convention, both are said to provide a buffer swap.
+
+75
+00:06:30.772 --> 00:06:33.225
+This timeline shows one hundred milliseconds.
+
+76
+00:06:33.405 --> 00:06:38.419
+The vertical lines are display refreshes, every sixteen point seven milliseconds.
+
+77
+00:06:38.599 --> 00:06:45.404
+In the top row, request animation frame renders once before every refresh, about sixty frames per second.
+
+78
+00:06:45.584 --> 00:06:53.989
+In the bottom row the render body is wrapped in set timeout with one hundred milliseconds, and the timeout then calls request animation frame.
+
+79
+00:06:54.169 --> 00:06:59.076
+Now each frame waits a hundred milliseconds, so we get about ten frames per second.
+
+80
+00:06:59.256 --> 00:07:03.373
+The week four quiz asked why set timeout appears in that render function.
+
+81
+00:07:03.553 --> 00:07:06.391
+The answer is simply to make the animation slower.
+
+82
+00:07:06.571 --> 00:07:13.056
+The week five quiz asked which function makes the browser display the data efficiently at its next refresh.
+
+83
+00:07:13.236 --> 00:07:15.348
+That is still request animation frame.
+
+84
+00:07:15.978 --> 00:07:19.071
+The square adds zero point one radians every frame.
+
+85
+00:07:19.501 --> 00:07:27.032
+At sixty frames per second, each frame lasts one thousand divided by sixty, about sixteen point seven milliseconds.
+
+86
+00:07:27.462 --> 00:07:34.843
+The angular speed is the increment times the frame rate: zero point one times sixty, which is six radians per second.
+
+87
+00:07:35.023 --> 00:07:41.829
+A full turn is two pi, about six point two eight radians, so it takes about one point zero five seconds.
+
+88
+00:07:42.259 --> 00:07:47.443
+Wrap the body in a one hundred millisecond timeout and we get about ten frames per second.
+
+89
+00:07:47.623 --> 00:07:54.449
+Now the speed is one radian per second and a full turn takes about six point three seconds, six times slower.
+
+90
+00:07:54.879 --> 00:07:59.573
+On a one hundred twenty hertz monitor the original code spins twice as fast.
+
+91
+00:07:59.753 --> 00:08:06.110
+The fix uses the timestamp the browser passes to the callback: add omega times the elapsed seconds.
+
+92
+00:08:06.740 --> 00:08:08.767
+Pause and decide before I answer.
+
+93
+00:08:08.947 --> 00:08:11.229
+Why does this render function use set timeout?
+
+94
+00:08:11.409 --> 00:08:17.532
+Is it to swap buffers, to avoid a partial display, to slow the animation, or to render only once?
+
+95
+00:08:17.712 --> 00:08:20.485
+The answer is c, to slow the animation down.
+
+96
+00:08:20.665 --> 00:08:26.404
+Without the timeout, request animation frame alone would run at about sixty frames per second.
+
+97
+00:08:26.584 --> 00:08:32.131
+The timeout makes each frame wait one hundred milliseconds, giving roughly ten frames per second.
+
+98
+00:08:32.311 --> 00:08:38.263
+Options a and b describe what double buffering and request animation frame already take care of.
+
+99
+00:08:38.443 --> 00:08:49.472
+And d is wrong because the function keeps rescheduling itself: inside the timeout, request animation frame registers render for the next repaint, so the loop continues forever.
+
+100
+00:08:50.102 --> 00:08:51.894
+Part two, input devices.
+
+101
+00:08:52.074 --> 00:08:54.762
+WebGL has no input functions at all.
+
+102
+00:08:54.942 --> 00:08:56.094
+It only renders.
+
+103
+00:08:56.274 --> 00:09:02.397
+So first we need a vocabulary for input devices, both as hardware and as seen by the program.
+
+104
+00:09:03.027 --> 00:09:10.003
+Physically, most devices are either pointing devices or keyboards, and pointing devices split into two families.
+
+105
+00:09:10.183 --> 00:09:12.359
+A mouse or a trackball measures motion.
+
+106
+00:09:12.539 --> 00:09:20.219
+Encoders report how far the ball or sensor moved in two directions, and the system adds those changes up to move the cursor.
+
+107
+00:09:20.399 --> 00:09:24.089
+Lift the mouse, put it down somewhere else, and the cursor does not move.
+
+108
+00:09:24.269 --> 00:09:26.531
+These are relative positioning devices.
+
+109
+00:09:26.711 --> 00:09:32.193
+A data tablet senses where the stylus actually is, through a grid of wires under its surface.
+
+110
+00:09:32.373 --> 00:09:34.955
+It reports location, so it is absolute.
+
+111
+00:09:35.135 --> 00:09:37.503
+That is what you want for tracing a drawing.
+
+112
+00:09:37.683 --> 00:09:42.717
+The week four quiz asked which device returns absolute position: the data tablet.
+
+113
+00:09:42.897 --> 00:09:48.529
+And by the course key, the data tablet is also the predecessor of touch screens, not the light pen.
+
+114
+00:09:49.159 --> 00:09:50.802
+A few more devices to know.
+
+115
+00:09:50.982 --> 00:09:54.438
+A joystick reads its tilt as a velocity and integrates it.
+
+116
+00:09:54.618 --> 00:09:57.242
+Leave the stick centered and the cursor stays still.
+
+117
+00:09:57.422 --> 00:09:59.854
+Push it farther and the cursor moves faster.
+
+118
+00:10:00.034 --> 00:10:05.623
+Springs and dampers give it a mechanical feel, which is why flight simulators and games use it.
+
+119
+00:10:05.803 --> 00:10:10.070
+A spaceball looks like a joystick with a ball on top, but it does not move.
+
+120
+00:10:10.250 --> 00:10:17.119
+Pressure sensors read three forces and three twists, six degrees of freedom, enough to position and orient a camera.
+
+121
+00:10:17.299 --> 00:10:20.243
+The light pen was the device of Sutherland's Sketchpad.
+
+122
+00:10:20.423 --> 00:10:26.311
+It detects the moment the CRT beam passes under it, and the timing gives the screen position.
+
+123
+00:10:26.491 --> 00:10:31.995
+Keyboards send character codes, and in ASCII and Unicode the digit one is code forty nine.
+
+124
+00:10:32.175 --> 00:10:33.327
+Remember that number.
+
+125
+00:10:33.957 --> 00:10:38.096
+The programmer should not care whether a position came from a mouse or a tablet.
+
+126
+00:10:38.276 --> 00:10:43.652
+A logical device is defined by its interface to the program: what it returns and when.
+
+127
+00:10:43.832 --> 00:10:47.245
+Older standards such as GKS listed six classes.
+
+128
+00:10:47.425 --> 00:10:49.516
+A string device returns characters.
+
+129
+00:10:49.696 --> 00:10:51.616
+A locator returns a position.
+
+130
+00:10:51.796 --> 00:10:54.505
+A pick returns the identifier of an object.
+
+131
+00:10:54.685 --> 00:10:57.928
+A choice returns one of a set of options, like a menu.
+
+132
+00:10:58.108 --> 00:11:02.076
+A valuator returns a number in a range, like a slider or dial.
+
+133
+00:11:02.256 --> 00:11:06.181
+A stroke returns a sequence of positions, like dragging out a path.
+
+134
+00:11:06.361 --> 00:11:11.140
+Modern systems deliver these through widgets, but the vocabulary is still used.
+
+135
+00:11:11.320 --> 00:11:20.301
+Here is the classic exam statement: an on-screen keyboard whose letters you click with the mouse is still a logical keyboard, because it returns a string.
+
+136
+00:11:20.481 --> 00:11:21.975
+That was true on Exam 1.
+
+137
+00:11:22.605 --> 00:11:31.863
+Every logical device has a measure, the data it returns, and a trigger, the action that signals the data is ready, such as pressing Enter or clicking.
+
+138
+00:11:32.043 --> 00:11:40.342
+In request mode, on the left, the program names one device and waits until it is triggered, like scanf in C or cin in C plus plus.
+
+139
+00:11:40.522 --> 00:11:42.783
+Everything else is ignored while it waits.
+
+140
+00:11:42.963 --> 00:11:49.257
+In sample mode the program reads the current measure immediately, with no trigger, whenever it chooses to look.
+
+141
+00:11:49.437 --> 00:11:57.885
+In event mode, on the right, any device can be triggered at any time, each trigger puts an event into a queue, and callbacks process the events.
+
+142
+00:11:58.065 --> 00:12:06.939
+The current textbook edition focuses on request and event mode; sample mode comes from the same framework in earlier editions and the course notes.
+
+143
+00:12:07.569 --> 00:12:09.959
+This is the model every browser uses.
+
+144
+00:12:10.139 --> 00:12:18.245
+Devices such as the mouse, the keyboard, a slider, and even the request for the next animation frame add events to the back of a queue.
+
+145
+00:12:18.425 --> 00:12:23.524
+The event loop takes the oldest event from the front and runs the callback registered for it.
+
+146
+00:12:23.704 --> 00:12:27.608
+That callback runs to completion before the next event is handled.
+
+147
+00:12:27.788 --> 00:12:29.004
+Two consequences.
+
+148
+00:12:29.184 --> 00:12:39.957
+First, event mode scales: a program with a joystick, dials and many buttons simply receives events from whichever device is used, and idle devices cost nothing.
+
+149
+00:12:40.137 --> 00:12:44.447
+Request mode cannot do that, because it would be stuck waiting on one device.
+
+150
+00:12:44.627 --> 00:12:46.547
+Second, callbacks must be short.
+
+151
+00:12:46.727 --> 00:12:49.841
+A slow callback blocks the queue, and with it the display.
+
+152
+00:12:50.471 --> 00:12:53.415
+Try this one; it is the style used on Exam 1.
+
+153
+00:12:53.595 --> 00:12:58.630
+Statement one says a virtual keyboard selected with the mouse is a logical keyboard.
+
+154
+00:12:58.810 --> 00:13:03.994
+Statement two says that with many mostly quiet devices, request mode scales up better.
+
+155
+00:13:04.174 --> 00:13:05.155
+Decide each.
+
+156
+00:13:05.335 --> 00:13:07.319
+The answer is b, true and false.
+
+157
+00:13:07.499 --> 00:13:17.057
+Statement one is true because logical devices are defined by what they return, and the on-screen keyboard returns characters, exactly like a physical one.
+
+158
+00:13:17.237 --> 00:13:18.602
+Statement two is false.
+
+159
+00:13:18.782 --> 00:13:25.801
+Request mode makes the program wait on one specific device, so it cannot respond to whichever device the user picks.
+
+160
+00:13:25.981 --> 00:13:32.018
+Event mode is the one that scales, because every device simply drops events into the queue when it is used.
+
+161
+00:13:32.648 --> 00:13:35.080
+Part three, programming events in the browser.
+
+162
+00:13:35.260 --> 00:13:43.857
+Keep one pattern in mind for this whole part: event handlers change state variables, and the render function draws whatever the state currently is.
+
+163
+00:13:44.487 --> 00:13:49.757
+An event has a type and a target, and the function we attach is called a listener or handler.
+
+164
+00:13:49.937 --> 00:13:54.353
+The first line of every course program is window dot onload equals init.
+
+165
+00:13:54.533 --> 00:13:58.629
+The event type is load, the target is the window, and the callback is init.
+
+166
+00:13:58.809 --> 00:14:03.225
+It makes init wait until the whole page, including the shader code, has loaded.
+
+167
+00:14:03.405 --> 00:14:07.287
+Practice Exam 1 asked for exactly that target and callback.
+
+168
+00:14:07.467 --> 00:14:14.849
+Adding a button takes one line of HTML with an id, then get element by id to find it and an onclick handler.
+
+169
+00:14:15.029 --> 00:14:17.119
+Notice the handler does almost nothing.
+
+170
+00:14:17.299 --> 00:14:19.177
+It flips a boolean called direction.
+
+171
+00:14:19.357 --> 00:14:27.058
+The render function reads direction every frame and adds either plus zero point one or minus zero point one to theta.
+
+172
+00:14:27.238 --> 00:14:29.457
+Handlers change state, render draws.
+
+173
+00:14:30.087 --> 00:14:35.569
+A menu is an HTML select element containing option elements, each with a value.
+
+174
+00:14:35.749 --> 00:14:47.675
+In JavaScript we find the menu by its id and, on a click, read selected index to decide what to do: toggle the direction, halve the delay to spin faster, or double it to spin slower.
+
+175
+00:14:47.855 --> 00:14:50.991
+For the keyboard there is no HTML element at all.
+
+176
+00:14:51.171 --> 00:14:53.027
+We attach the handler to the window.
+
+177
+00:14:53.207 --> 00:15:02.039
+The week five quiz said both of these are true: menus use select with options, and the keyboard needs no identifier while buttons and menus do.
+
+178
+00:15:02.219 --> 00:15:03.968
+Look carefully at the key handler.
+
+179
+00:15:04.148 --> 00:15:10.057
+It converts key code, which is a number, into a character with string from char code before comparing.
+
+180
+00:15:10.237 --> 00:15:13.011
+That conversion matters, as the next slides show.
+
+181
+00:15:13.641 --> 00:15:20.958
+A slider is an HTML input of type range, with a minimum, a maximum, a step size and an initial value.
+
+182
+00:15:21.138 --> 00:15:24.039
+Its handler reads event dot target dot value.
+
+183
+00:15:24.469 --> 00:15:29.717
+In logical-device terms a slider is a valuator: it returns a number within a range.
+
+184
+00:15:30.147 --> 00:15:33.497
+Here we map it to the delay as one hundred minus the value.
+
+185
+00:15:33.677 --> 00:15:40.269
+Moving the slider right raises the value, lowers the delay, so frames come sooner and the square spins faster.
+
+186
+00:15:40.449 --> 00:15:44.161
+This is the same mapping as the course rotating square program.
+
+187
+00:15:44.591 --> 00:15:45.444
+One trap.
+
+188
+00:15:45.624 --> 00:15:47.651
+The value is a string, not a number.
+
+189
+00:15:47.831 --> 00:15:55.319
+Subtraction happens to convert it automatically, but addition does not: theta plus equals value would glue text together.
+
+190
+00:15:55.499 --> 00:15:57.888
+Always convert with Number or parse float.
+
+191
+00:15:58.068 --> 00:16:04.553
+Also, the input event fires continuously while you drag; the change event fires only when you let go.
+
+192
+00:16:05.183 --> 00:16:07.061
+This is a favorite quiz question.
+
+193
+00:16:07.241 --> 00:16:08.798
+What is wrong with this handler?
+
+194
+00:16:08.978 --> 00:16:12.626
+The switch compares event dot key code against the character one.
+
+195
+00:16:12.806 --> 00:16:17.329
+But key code returns the numeric Unicode value, forty nine for the one key.
+
+196
+00:16:17.509 --> 00:16:24.634
+JavaScript switch statements use strict equality, so forty nine never equals the string one, and the case never runs.
+
+197
+00:16:24.814 --> 00:16:30.638
+The week five quiz answer was that key code does not return the actual character; it returns the code.
+
+198
+00:16:30.818 --> 00:16:41.975
+There are three fixes: convert with string from char code, compare against forty nine, fifty and fifty one, or use the modern event dot key property, which already holds the string one.
+
+199
+00:16:42.155 --> 00:16:47.915
+Key code is deprecated, but it is still widely supported, which is why it appears in course code.
+
+200
+00:16:48.545 --> 00:16:49.868
+Now position input.
+
+201
+00:16:50.048 --> 00:16:53.973
+A mouse event tells us where it happened in client X and client Y.
+
+202
+00:16:54.153 --> 00:16:59.487
+Those are window coordinates: pixels, origin at the top left, y growing downward.
+
+203
+00:16:59.667 --> 00:17:04.595
+On the left, a six hundred by four hundred canvas with a click at one fifty, one hundred.
+
+204
+00:17:04.775 --> 00:17:13.287
+WebGL clip coordinates, on the right, put the origin at the center, run from minus one to one in both directions, and point y up.
+
+205
+00:17:13.467 --> 00:17:17.840
+The same physical spot is minus zero point five, zero point five.
+
+206
+00:17:18.020 --> 00:17:31.567
+The week five quiz had a true or false on this: in WebGL the y axis is up, true; in the HTML canvas y is down and the origin is at the top right, false, because the origin is the top left.
+
+207
+00:17:31.747 --> 00:17:36.696
+The formulas at the bottom do the conversion; the next slide derives them with numbers.
+
+208
+00:17:37.326 --> 00:17:39.417
+Let us convert this click step by step.
+
+209
+00:17:39.597 --> 00:17:45.079
+The canvas is six hundred wide and four hundred tall, and the click is at one fifty, one hundred.
+
+210
+00:17:45.509 --> 00:17:50.693
+For x: divide by the width to get a fraction, one fifty over six hundred is a quarter.
+
+211
+00:17:50.873 --> 00:17:55.609
+Double it, a half, and subtract one. x equals minus zero point five.
+
+212
+00:17:56.039 --> 00:17:59.645
+For y we must flip first, because window y grows downward.
+
+213
+00:17:59.825 --> 00:18:05.798
+Four hundred minus one hundred is three hundred: the click is three hundred pixels up from the bottom.
+
+214
+00:18:06.228 --> 00:18:14.313
+Now scale and shift the same way: two times three hundred over four hundred is one point five, minus one gives zero point five.
+
+215
+00:18:14.743 --> 00:18:19.159
+Sanity check: a quarter across and a quarter down should be upper left, and it is.
+
+216
+00:18:19.339 --> 00:18:22.667
+Forgetting the flip gives the lower left, the most common error.
+
+217
+00:18:23.297 --> 00:18:29.207
+The textbook formula uses client X and client Y directly with canvas dot width and height.
+
+218
+00:18:29.387 --> 00:18:35.211
+That silently assumes the canvas sits at the very top left of the page at its natural size.
+
+219
+00:18:35.391 --> 00:18:39.593
+Client coordinates are really measured from the top left of the browser viewport.
+
+220
+00:18:39.773 --> 00:18:43.656
+On a real page with a heading above the canvas, every click would be off.
+
+221
+00:18:43.836 --> 00:18:48.124
+The robust version asks the canvas where it is with get bounding client rect.
+
+222
+00:18:48.304 --> 00:18:53.040
+Subtracting the rectangle's left and top gives the position inside the canvas.
+
+223
+00:18:53.220 --> 00:19:05.359
+Dividing by the rectangle's displayed width and height, rather than the drawing buffer size, keeps it correct even when CSS stretches the canvas, because clip coordinates are just fractions of the canvas.
+
+224
+00:19:05.539 --> 00:19:10.317
+The explainer on window to clip conversion works a full numeric example of this.
+
+225
+00:19:10.947 --> 00:19:21.955
+Resizing the browser is a window event, and it raises design questions: redraw the old content, keep or change the aspect ratio, and resize new primitives or not.
+
+226
+00:19:22.135 --> 00:19:24.973
+For a real scene we usually avoid distortion.
+
+227
+00:19:25.153 --> 00:19:28.822
+The textbook handler finds the smaller of inner width and inner height.
+
+228
+00:19:29.002 --> 00:19:36.106
+If that is less than the canvas size, part of the canvas is cut off by the window, so it sets a square viewport of that size.
+
+229
+00:19:36.286 --> 00:19:46.099
+Here the canvas is five twelve square and the window is only four fifty tall, so the call is g l viewport of zero, sixty two, four fifty, four fifty.
+
+230
+00:19:46.279 --> 00:19:53.405
+Viewport y is measured from the bottom, so sixty two lifts the square against the top edge, inside the visible part.
+
+231
+00:19:54.035 --> 00:19:54.952
+Part four.
+
+232
+00:19:55.132 --> 00:20:03.388
+Two last questions: how can the program tell which object the user clicked, and how do mouse clicks turn into new geometry on the GPU?
+
+233
+00:20:04.018 --> 00:20:08.541
+Picking is the logical operation that returns an object, not a position.
+
+234
+00:20:08.721 --> 00:20:11.195
+It is surprisingly hard on modern hardware.
+
+235
+00:20:11.375 --> 00:20:21.210
+Primitives flow forward through vertex processing, clipping, rasterization and fragment processing, and a finished pixel has no memory of which primitive made it.
+
+236
+00:20:21.390 --> 00:20:23.161
+There are four classic approaches.
+
+237
+00:20:23.341 --> 00:20:31.405
+Selection shrinks the clipping region to a tiny area around the cursor, re-renders, and records which primitives survive in a hit list.
+
+238
+00:20:31.585 --> 00:20:37.899
+Ray casting shoots a ray from the center of projection through the mouse and finds the closest object it hits.
+
+239
+00:20:38.079 --> 00:20:44.117
+Bounding boxes test the click against each object's axis-aligned extent: fast but approximate.
+
+240
+00:20:44.297 --> 00:20:48.585
+And picking with color, which is the practical WebGL method, shown next.
+
+241
+00:20:49.215 --> 00:20:54.207
+On the left is what the user sees: shaded, possibly lit and textured objects.
+
+242
+00:20:54.387 --> 00:21:05.544
+In the middle is a second rendering into a color buffer that is never displayed, where each object gets a unique flat color: object one red, object two green, object three blue.
+
+243
+00:21:05.724 --> 00:21:11.719
+When the user clicks, we read the single pixel under the cursor from the hidden buffer with g l read pixels.
+
+244
+00:21:11.899 --> 00:21:20.880
+Here it returns zero, two fifty five, zero, two fifty five, which is green, and a lookup table says green is object two, the triangle.
+
+245
+00:21:21.060 --> 00:21:23.449
+Then we render the normal scene for display.
+
+246
+00:21:23.629 --> 00:21:28.877
+This is exactly the pair of images in the week five quiz, and the answer was picking with color.
+
+247
+00:21:29.507 --> 00:21:34.670
+In WebGL two the hidden buffer is a framebuffer object with a texture attached.
+
+248
+00:21:34.850 --> 00:21:42.637
+On a click we bind it, clear it to black, which means nothing, and draw each object with a color whose red byte is its id plus one.
+
+249
+00:21:42.817 --> 00:21:46.038
+Read pixels copies one pixel back, and we unbind.
+
+250
+00:21:46.468 --> 00:21:50.287
+The colors must come back exactly, because we match them against a table.
+
+251
+00:21:50.467 --> 00:21:56.099
+So the pick pass uses flat colors only: no lighting, no blending, no antialiasing.
+
+252
+00:21:56.529 --> 00:21:58.363
+Two details about read pixels.
+
+253
+00:21:58.543 --> 00:22:05.263
+Its y coordinate counts from the bottom of the framebuffer, so we flip the mouse y: height minus one minus y.
+
+254
+00:22:05.443 --> 00:22:11.075
+And reading data back from the GPU goes against the direction of the pipeline, so it is slow.
+
+255
+00:22:11.255 --> 00:22:13.346
+The week ten quiz said exactly that.
+
+256
+00:22:13.526 --> 00:22:16.150
+Once per click is fine; every frame is not.
+
+257
+00:22:16.780 --> 00:22:24.097
+A drawing program does not know in advance how many vertices the user will create, but a GPU buffer has a fixed size.
+
+258
+00:22:24.277 --> 00:22:28.907
+The textbook solution: allocate a big buffer once, then fill it piece by piece.
+
+259
+00:22:29.337 --> 00:22:33.902
+Passing a number instead of an array to buffer data reserves that many bytes.
+
+260
+00:22:34.082 --> 00:22:38.263
+A vec two of floats is eight bytes, so eight times max num vertices.
+
+261
+00:22:38.693 --> 00:22:49.296
+On each click we bind the buffer, because buffer sub data acts on whatever is bound, and overwrite eight bytes at byte offset eight times index with the new clip-coordinate point.
+
+262
+00:22:49.476 --> 00:22:56.900
+Exam 1 asked what buffer sub data does: it adds or replaces part of an existing buffer on the GPU.
+
+263
+00:22:57.330 --> 00:23:03.602
+Finally render draws index vertices, not the maximum, so the unused zeros are never drawn.
+
+264
+00:23:04.232 --> 00:23:05.683
+Let us practice offsets.
+
+265
+00:23:05.863 --> 00:23:13.159
+Positions are vec twos at eight bytes each, colors are vec fours at sixteen bytes, and we allow two hundred vertices.
+
+266
+00:23:13.589 --> 00:23:20.479
+The buffers need eight times two hundred, sixteen hundred bytes, and sixteen times two hundred, thirty two hundred bytes.
+
+267
+00:23:20.909 --> 00:23:24.451
+Five points are already stored, in vertices zero to four.
+
+268
+00:23:24.631 --> 00:23:26.444
+The sixth point is vertex five.
+
+269
+00:23:26.624 --> 00:23:29.995
+Its position goes at byte forty, its color at byte eighty.
+
+270
+00:23:30.425 --> 00:23:34.179
+In the textbook rectangle program, two clicks produce four corners.
+
+271
+00:23:34.359 --> 00:23:41.847
+If index is eight when they are written, the offsets are sixty four, seventy two, eighty and eighty eight, and index becomes twelve.
+
+272
+00:23:42.027 --> 00:23:44.886
+Each group of four is drawn as a triangle fan.
+
+273
+00:23:45.316 --> 00:23:48.623
+The classic bug is passing the vertex number as the offset.
+
+274
+00:23:48.803 --> 00:23:53.539
+Writing at byte five lands in the middle of vertex zero's x value and corrupts it.
+
+275
+00:23:53.719 --> 00:23:55.340
+Offsets are always in bytes.
+
+276
+00:23:55.970 --> 00:23:57.442
+Two quick calculations.
+
+277
+00:23:57.622 --> 00:23:58.987
+Pause and work them out.
+
+278
+00:23:59.167 --> 00:24:09.066
+First the clip coordinates. x is minus one plus two times six hundred over eight hundred, which is minus one plus one point five, so zero point five.
+
+279
+00:24:09.246 --> 00:24:14.387
+For y, flip: four hundred minus three hundred is one hundred pixels from the bottom.
+
+280
+00:24:14.567 --> 00:24:19.943
+Minus one plus two times one hundred over four hundred is minus zero point five.
+
+281
+00:24:20.123 --> 00:24:28.806
+So the click is at zero point five, minus zero point five, the lower right, which matches a click three quarters across and three quarters down.
+
+282
+00:24:28.986 --> 00:24:38.778
+Second, seven points occupy vertices zero through six, so the new one is vertex seven, and each vec two is eight bytes: the offset is fifty six bytes.
+
+283
+00:24:39.408 --> 00:24:41.371
+Here are the mistakes that cost points.
+
+284
+00:24:41.551 --> 00:24:42.532
+Left column.
+
+285
+00:24:42.712 --> 00:24:47.405
+A render function that calls itself directly never lets the browser show a frame.
+
+286
+00:24:47.585 --> 00:24:51.319
+In double buffering the display reads the front buffer, not the back.
+
+287
+00:24:51.499 --> 00:24:55.808
+Client X and client Y are window coordinates, not clip coordinates.
+
+288
+00:24:55.988 --> 00:24:59.124
+And forgetting the y flip puts every click upside down.
+
+289
+00:24:59.304 --> 00:25:00.285
+Right column.
+
+290
+00:25:00.465 --> 00:25:04.732
+Key code is a number, so comparing it with the character one never matches.
+
+291
+00:25:04.912 --> 00:25:08.560
+A slider value is a string, so adding it concatenates text.
+
+292
+00:25:08.740 --> 00:25:12.153
+Buffer sub data offsets are in bytes, not vertices.
+
+293
+00:25:12.333 --> 00:25:17.283
+And read pixels counts rows from the bottom, so the mouse y needs flipping there too.
+
+294
+00:25:17.913 --> 00:25:20.003
+Some patterns from the course assessments.
+
+295
+00:25:20.183 --> 00:25:28.866
+If a value is the same for every vertex and changes each frame, like the rotation angle, it is a uniform, sent with uniform one f.
+
+296
+00:25:29.046 --> 00:25:36.342
+Request animation frame means display at the next refresh and call render again; a set timeout around it means slower.
+
+297
+00:25:36.522 --> 00:25:43.562
+The absolute positioning device is the data tablet, and by the course key it is also the predecessor of touch screens.
+
+298
+00:25:43.742 --> 00:25:47.305
+With many mostly quiet devices, event mode scales better.
+
+299
+00:25:47.485 --> 00:25:51.239
+Window onload equals init has target window and callback init.
+
+300
+00:25:51.419 --> 00:25:59.206
+And practice reading whole programs: the Exam 1 rotating square page had four HTML elements and four handlers.
+
+301
+00:25:59.836 --> 00:26:00.732
+To wrap up.
+
+302
+00:26:00.912 --> 00:26:06.459
+Animate by sending geometry to the GPU once and updating a uniform every frame.
+
+303
+00:26:06.639 --> 00:26:14.916
+Double buffering plus a request animation frame loop gives smooth animation with only complete frames, as long as your callback returns.
+
+304
+00:26:15.096 --> 00:26:22.413
+Input is described with logical devices, measure and trigger, and browsers use event mode with a queue and callbacks.
+
+305
+00:26:22.593 --> 00:26:26.327
+In code, handlers change state and the render function draws it.
+
+306
+00:26:26.507 --> 00:26:36.981
+A mouse click becomes clip coordinates with x equals minus one plus two x over w, and y equals minus one plus two times h minus y, over h.
+
+307
+00:26:37.161 --> 00:26:48.127
+Finally, picking with color uses a hidden buffer and read pixels, and interactive models are built by writing into a preallocated buffer with buffer sub data at byte offsets.
+
+308
+00:26:48.307 --> 00:26:51.784
+Next chapter: geometric objects and transformations.
+

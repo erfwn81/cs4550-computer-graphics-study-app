@@ -1,0 +1,198 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:03.181
+This is a fast review of chapter six for the final.
+
+2
+00:00:03.361 --> 00:00:14.795
+We go through the key formulas, the vector directions, the light sources, the three shading methods, the shader details, and the traps that appear most often in the quizzes and practice exam two.
+
+3
+00:00:15.425 --> 00:00:16.684
+Start with the picture.
+
+4
+00:00:16.864 --> 00:00:29.216
+At the surface point p, all four unit vectors point away from the surface. n is the outward normal, l points to the light, v points to the viewer, and r is the mirror reflection of l about n.
+
+5
+00:00:29.396 --> 00:00:33.428
+The angle between l and n equals the angle between n and r.
+
+6
+00:00:33.608 --> 00:00:36.061
+Diffuse uses the angle between l and n.
+
+7
+00:00:36.241 --> 00:00:39.121
+Specular uses the angle phi between r and v.
+
+8
+00:00:39.751 --> 00:00:57.586
+The full Phong model: ambient k a L a, plus the attenuation factor one over a plus b d plus c d squared times the diffuse term k d L d max of l dot n and zero, plus the specular term k s L s max of r dot v and zero to the alpha.
+
+9
+00:00:57.766 --> 00:01:00.881
+The reflection vector is two l dot n n minus l.
+
+10
+00:01:01.061 --> 00:01:08.314
+The halfway vector is l plus v over its length, and Blinn-Phong uses n dot h to the beta in the specular term only.
+
+11
+00:01:08.944 --> 00:01:10.011
+Light sources.
+
+12
+00:01:10.191 --> 00:01:18.361
+Ambient light is uniform and directionless, but it is still tied to the light sources, so a red light produces a red ambient term.
+
+13
+00:01:18.541 --> 00:01:27.971
+A point source falls off with distance, physically as the inverse square, in graphics with the quadratic attenuation factor applied to diffuse and specular.
+
+14
+00:01:28.151 --> 00:01:34.231
+A spotlight is a point source limited to a cone, with a cutoff angle and a cosine to the e falloff.
+
+15
+00:01:34.411 --> 00:01:41.685
+A distant source has w equal to zero, its light vector is the same everywhere, and it is cheaper than a near source.
+
+16
+00:01:42.315 --> 00:01:44.555
+The comparison table you must know cold.
+
+17
+00:01:44.735 --> 00:01:52.479
+Flat shading lights once per polygon, interpolates nothing, is the cheapest, and looks faceted, with Mach bands at the edges.
+
+18
+00:01:52.659 --> 00:02:02.089
+Gouraud lights each vertex using averaged vertex normals and interpolates the colors; it is smooth but can miss a highlight inside a large polygon.
+
+19
+00:02:02.269 --> 00:02:09.714
+Phong shading interpolates the normals and lights every fragment; it is the most expensive and the best for specular highlights.
+
+20
+00:02:09.894 --> 00:02:11.366
+Most efficient: flat.
+
+21
+00:02:11.546 --> 00:02:13.295
+Best for specular: Phong.
+
+22
+00:02:13.925 --> 00:02:15.568
+Frequently confused points.
+
+23
+00:02:15.748 --> 00:02:23.577
+The Phong reflection model is the formula; Phong shading is the decision to evaluate it per fragment with interpolated normals.
+
+24
+00:02:23.757 --> 00:02:27.000
+A larger shininess exponent makes the highlight smaller.
+
+25
+00:02:27.180 --> 00:02:30.871
+The diffuse term has no view vector in it, the specular term does.
+
+26
+00:02:31.051 --> 00:02:38.304
+The GLSL reflect function expects the incident direction pointing toward the surface, so pass minus l.
+
+27
+00:02:38.484 --> 00:02:44.137
+And the halfway vector replaces r dot v in the specular term only, never in the diffuse term.
+
+28
+00:02:44.767 --> 00:02:46.069
+Rehearse a few numbers.
+
+29
+00:02:46.249 --> 00:02:58.601
+With ambient zero point two, diffuse zero point six times zero point eight, and specular zero point five times zero point nine to the tenth, the total is about zero point eight five four.
+
+30
+00:02:58.781 --> 00:03:08.103
+Attenuation with a equal one, b equal one half and c equal one quarter at distance two is one over one plus one plus one, so one third.
+
+31
+00:03:08.283 --> 00:03:12.806
+A red material under a green light gives zero in every channel, so black.
+
+32
+00:03:12.986 --> 00:03:16.911
+And three levels of subdivision give two hundred fifty six triangles.
+
+33
+00:03:17.541 --> 00:03:18.651
+Two sphere facts.
+
+34
+00:03:18.831 --> 00:03:27.641
+For the unit sphere centered at the origin, the normal at a point p is p itself, so the normal at zero, zero, one is zero, zero, one.
+
+35
+00:03:27.821 --> 00:03:38.168
+And because the diffuse term is largest where l dot n equals one, the brightest diffuse point is where the normal points straight at the light, on the line from the center to the light.
+
+36
+00:03:38.348 --> 00:03:46.092
+If a question tells you where the brightest diffuse point is, the light lies on the ray from the center through that point, outside the sphere.
+
+37
+00:03:46.272 --> 00:03:49.493
+The position of the viewer is irrelevant for diffuse light.
+
+38
+00:03:50.123 --> 00:03:51.403
+The shader checklist.
+
+39
+00:03:51.583 --> 00:04:00.287
+Work in eye coordinates: pos is the model-view times the position, and the eye vector is minus pos because the camera sits at the origin.
+
+40
+00:04:00.467 --> 00:04:07.038
+The light vector is the light position minus pos for a point light, or just the light direction for a distant light.
+
+41
+00:04:07.218 --> 00:04:16.647
+Normals use the normal matrix, the inverse transpose of the upper-left three by three of the model-view, which equals the model-view itself for pure rotations.
+
+42
+00:04:16.827 --> 00:04:20.198
+Zero the specular term when the light is behind the surface.
+
+43
+00:04:20.378 --> 00:04:24.303
+And in per-fragment lighting, renormalize the interpolated vectors.
+
+44
+00:04:24.933 --> 00:04:27.067
+Typical traps from the actual quizzes.
+
+45
+00:04:27.247 --> 00:04:31.791
+General light sources are not easy, because you must integrate over the source.
+
+46
+00:04:31.971 --> 00:04:36.045
+Near lights are not cheaper; distant lights are, because l is constant.
+
+47
+00:04:36.225 --> 00:04:39.191
+The specular term is not independent of the viewer.
+
+48
+00:04:39.371 --> 00:04:43.381
+Gouraud misses highlights because it interpolates vertex colors, true.
+
+49
+00:04:43.561 --> 00:04:52.756
+And when the brightest diffuse point on a sphere is given, the light lies on the ray from the center through that point, outside the sphere, wherever the viewer is.
+

@@ -1,0 +1,178 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:07.405
+Your vertex positions start life as a JavaScript array of MV dot js vectors, in CPU memory.
+
+2
+00:00:07.585 --> 00:00:13.494
+The vertex shader wants each vertex to arrive in an in variable such as a Position, on the GPU.
+
+3
+00:00:13.674 --> 00:00:26.303
+Between those two ends there are five distinct jobs: turning the array into raw floats, choosing a buffer, copying the floats into it, finding the shader input, and describing how the input should read the buffer.
+
+4
+00:00:26.483 --> 00:00:33.694
+This explainer walks the path one step at a time, because almost every early WebGL bug is a break somewhere along it.
+
+5
+00:00:34.324 --> 00:00:36.244
+Start with three vec2 positions.
+
+6
+00:00:36.424 --> 00:00:40.627
+The call to flatten turns them into a Float32Array of six numbers.
+
+7
+00:00:41.057 --> 00:00:42.251
+Why is this needed?
+
+8
+00:00:42.431 --> 00:00:50.325
+A JavaScript array is an object with a length property, methods like push, and elements that can be anything, even other arrays.
+
+9
+00:00:50.505 --> 00:00:55.582
+The GPU understands only a packed block of 32 bit IEEE floats.
+
+10
+00:00:56.012 --> 00:01:00.769
+Size it: three vertices times two floats times four bytes is twenty four bytes.
+
+11
+00:01:00.949 --> 00:01:05.408
+For the full gasket, five thousand vertices, it is forty thousand bytes.
+
+12
+00:01:05.838 --> 00:01:16.697
+If you build a typed array yourself, for example new Float32Array with a list of numbers, it already is a packed block, and you can pass it to bufferData directly without flatten.
+
+13
+00:01:17.327 --> 00:01:26.649
+createBuffer returns an empty buffer object. bindBuffer makes it the current buffer for the ARRAY BUFFER target. bufferData copies the bytes in.
+
+14
+00:01:26.829 --> 00:01:33.272
+STATIC DRAW tells the driver we will write once and draw many times, so it can place the data in fast memory.
+
+15
+00:01:33.702 --> 00:01:37.435
+Notice that bufferData does not take the buffer as an argument.
+
+16
+00:01:37.615 --> 00:01:41.285
+Like much of WebGL, it acts on whatever is currently bound.
+
+17
+00:01:41.465 --> 00:01:43.193
+That is the state machine at work.
+
+18
+00:01:43.623 --> 00:01:48.487
+So with two buffers, the pattern is always bind A, fill A, then bind B, fill B.
+
+19
+00:01:48.667 --> 00:01:53.083
+If you bind B and then call bufferData with A data, the data go into B.
+
+20
+00:01:53.713 --> 00:02:00.347
+After linking, each in variable of the vertex shader has an index. getAttribLocation looks it up by name.
+
+21
+00:02:00.527 --> 00:02:10.575
+Then vertexAttribPointer tells WebGL how that input should read the buffer that is bound right now, and enableVertexAttribArray switches the input on.
+
+22
+00:02:11.005 --> 00:02:14.077
+The first argument is the location we just looked up.
+
+23
+00:02:14.507 --> 00:02:20.331
+Two and gl dot FLOAT: each vertex supplies two components, each a 32 bit float.
+
+24
+00:02:20.511 --> 00:02:25.183
+If the shader declares a vec4, the missing z and w become zero and one.
+
+25
+00:02:25.613 --> 00:02:27.405
+False means do not normalize.
+
+26
+00:02:27.585 --> 00:02:33.260
+Normalizing matters only for integer data, such as bytes that should become zero to one.
+
+27
+00:02:33.690 --> 00:02:37.167
+The last two numbers are the stride and the offset, both in bytes.
+
+28
+00:02:37.347 --> 00:02:43.662
+A stride of zero means the vertices are tightly packed, so WebGL computes the stride from the size.
+
+29
+00:02:43.842 --> 00:02:46.850
+The offset is where in the buffer the first value starts.
+
+30
+00:02:47.480 --> 00:02:54.712
+Sometimes one buffer holds several attributes, interleaved: x y z, then r g b a, then the next vertex.
+
+31
+00:02:54.892 --> 00:02:57.964
+Each vertex is seven floats, which is twenty eight bytes.
+
+32
+00:02:58.394 --> 00:03:06.181
+For the position: three floats, stride twenty eight because that is the distance from one vertex position to the next, and offset zero.
+
+33
+00:03:06.611 --> 00:03:14.781
+For the color: four floats, the same stride of twenty eight, and offset twelve, because the color starts after three floats of four bytes each.
+
+34
+00:03:14.961 --> 00:03:17.927
+Both calls are made while this single buffer is bound.
+
+35
+00:03:18.557 --> 00:03:21.949
+When nothing appears on screen, walk the path and check each link.
+
+36
+00:03:22.129 --> 00:03:24.049
+Did you enable the attribute array?
+
+37
+00:03:24.229 --> 00:03:28.282
+Without it the shader reads one constant value for every vertex.
+
+38
+00:03:28.462 --> 00:03:32.089
+Was the right buffer bound when you called vertexAttribPointer?
+
+39
+00:03:32.269 --> 00:03:34.594
+Did you spell the shader variable exactly?
+
+40
+00:03:34.774 --> 00:03:41.195
+A wrong name, or a variable the compiler removed because it is unused, gives a location of minus one.
+
+41
+00:03:41.375 --> 00:03:46.367
+Does the size match the data, three floats per vertex described as three, not two?
+
+42
+00:03:46.547 --> 00:03:48.318
+Are stride and offset in bytes?
+
+43
+00:03:48.498 --> 00:03:54.130
+And is the count in drawArrays no larger than the number of vertices you actually uploaded?
+
+44
+00:03:54.310 --> 00:03:58.043
+Nearly every blank canvas in the first weeks comes from one of these six.
+

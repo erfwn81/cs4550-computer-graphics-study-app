@@ -1,0 +1,174 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:10.157
+In this explainer we build the Phong reflection model slowly, one term at a time, and evaluate it on a single example so that every symbol has a number attached.
+
+2
+00:00:10.337 --> 00:00:15.926
+By the end you should be able to evaluate any Phong question on an exam without hesitation.
+
+3
+00:00:16.556 --> 00:00:20.204
+Our example: a floor point with normal zero, one, zero.
+
+4
+00:00:20.384 --> 00:00:25.995
+The light is up and to the left, so l is minus zero point six, zero point eight, zero.
+
+5
+00:00:26.175 --> 00:00:31.167
+The viewer is up and to the right, so v is zero point eight, zero point six, zero.
+
+6
+00:00:31.347 --> 00:00:36.403
+All three are unit vectors that start at the surface point, and the picture is drawn to scale.
+
+7
+00:00:36.583 --> 00:00:43.879
+The material has k a zero point two, k d zero point seven, k s zero point five and shininess twenty.
+
+8
+00:00:44.059 --> 00:00:45.808
+All light intensities are one.
+
+9
+00:00:45.988 --> 00:00:47.417
+We will add up three terms.
+
+10
+00:00:48.047 --> 00:00:50.629
+The ambient term needs no vectors at all.
+
+11
+00:00:51.059 --> 00:00:56.157
+It is k a times L a, so zero point two times one, which is zero point two.
+
+12
+00:00:56.587 --> 00:01:02.987
+Because no vector appears, every point of every surface with this material gets the same zero point two.
+
+13
+00:01:03.167 --> 00:01:05.471
+On its own it would draw a flat silhouette.
+
+14
+00:01:05.651 --> 00:01:10.750
+Its job is to keep surfaces that face away from the light from going completely black.
+
+15
+00:01:11.380 --> 00:01:14.089
+The diffuse term follows Lambert’s cosine law.
+
+16
+00:01:14.519 --> 00:01:22.477
+First the dot product of l and n: minus zero point six times zero, plus zero point eight times one, plus zero.
+
+17
+00:01:22.657 --> 00:01:26.689
+That is zero point eight, the cosine of about thirty seven degrees.
+
+18
+00:01:27.119 --> 00:01:34.201
+Multiply by k d and L d: zero point seven times zero point eight gives zero point five six.
+
+19
+00:01:34.381 --> 00:01:36.109
+Notice that v never appeared.
+
+20
+00:01:36.289 --> 00:01:40.108
+Wherever the viewer stands, this point has the same diffuse brightness.
+
+21
+00:01:40.538 --> 00:01:48.111
+If the light were below the surface, the dot product would be negative, and the max with zero turns it into zero: no direct light.
+
+22
+00:01:48.741 --> 00:01:51.600
+The specular term needs the mirror direction r.
+
+23
+00:01:52.030 --> 00:01:55.038
+r is two times l dot n times n, minus l.
+
+24
+00:01:55.218 --> 00:02:00.743
+Two times zero point eight times zero, one, zero is zero, one point six, zero.
+
+25
+00:02:00.923 --> 00:02:07.899
+Subtract l, which means adding zero point six to x, and get zero point six, zero point eight, zero.
+
+26
+00:02:08.079 --> 00:02:11.962
+The sideways part flipped sign, the normal part stayed: a mirror.
+
+27
+00:02:12.392 --> 00:02:21.224
+r dot v is zero point six times zero point eight plus zero point eight times zero point six, which is zero point nine six.
+
+28
+00:02:21.404 --> 00:02:24.711
+The viewer is only about sixteen degrees from the mirror direction.
+
+29
+00:02:25.141 --> 00:02:32.010
+Raise it to the shininess, twenty: zero point nine six to the twentieth is about zero point four four two.
+
+30
+00:02:32.190 --> 00:02:36.649
+Times k s, zero point five, gives about zero point two two one.
+
+31
+00:02:36.829 --> 00:02:42.866
+Even sixteen degrees off the mirror direction, the exponent has already cut the highlight by more than half.
+
+32
+00:02:43.496 --> 00:02:45.032
+Now we add the three terms.
+
+33
+00:02:45.462 --> 00:02:52.758
+Zero point two plus zero point five six plus zero point two two one is about zero point nine eight one.
+
+34
+00:02:52.938 --> 00:02:58.442
+That is just under one, so no clamping is needed, but a slightly shinier setup would saturate.
+
+35
+00:02:58.872 --> 00:03:07.469
+Suppose the light is a point source at distance two with attenuation coefficients a equal one, b zero and c zero point two five.
+
+36
+00:03:07.649 --> 00:03:15.009
+The denominator is one plus zero plus zero point two five times four, which is two, so the factor is one half.
+
+37
+00:03:15.439 --> 00:03:24.527
+Apply it to diffuse and specular only: zero point two plus half of zero point seven eight one, about zero point five nine zero.
+
+38
+00:03:24.707 --> 00:03:27.118
+The ambient part is never attenuated.
+
+39
+00:03:27.748 --> 00:03:29.305
+Keep this table in your head.
+
+40
+00:03:29.485 --> 00:03:33.923
+Ambient uses only the coefficients and depends on nothing geometric.
+
+41
+00:03:34.103 --> 00:03:37.559
+Diffuse uses l dot n and does not depend on the viewer.
+
+42
+00:03:37.739 --> 00:03:46.741
+Specular uses r dot v to the alpha in Phong, or n dot h to the beta in Blinn-Phong, and it is the only term that depends on the viewer.
+
+43
+00:03:46.921 --> 00:03:53.065
+Every term is evaluated per color channel, and attenuation touches only diffuse and specular.
+

@@ -1,0 +1,297 @@
+[
+{
+"t": 0.4,
+"speaker": "Teacher",
+"text": "Today we are talking about Chapter 2, Graphics Programming. This is the chapter where we finally write a complete WebGL program. The example that runs through the whole chapter is the Sierpinski gasket."
+},
+{
+"t": 13.98,
+"speaker": "Student",
+"text": "I have seen pictures of it. A triangle with a triangular hole in the middle, and then holes inside the corners, and so on forever. But how do you actually generate it?"
+},
+{
+"t": 24.36,
+"speaker": "Teacher",
+"text": "The first method is surprisingly simple. Picture a triangle with corners at minus one minus one, zero one, and one minus one. Pick any point inside it. Now repeat this: choose one of the three corners at random, move halfway from your current point toward that corner, put a dot there, and make that dot your new current point."
+},
+{
+"t": 46.92,
+"speaker": "Student",
+"text": "That sounds like it should just make a random smear of dots."
+},
+{
+"t": 50.6,
+"speaker": "Teacher",
+"text": "That is what everyone expects. But after a few thousand dots you get that very regular pattern, with empty triangles at every scale. The randomness only decides the order in which the dots appear. And the dots never leave the triangle, because a triangle is convex: the segment between any two points inside it stays inside, so a midpoint between your point and a corner is always inside too."
+},
+{
+"t": 77.98,
+"speaker": "Student",
+"text": "Okay. So in code, I compute a point, draw it, compute the next one, draw it?"
+},
+{
+"t": 83.26,
+"speaker": "Teacher",
+"text": "You could, and that is called immediate mode. Each point goes to the graphics hardware as soon as it is computed, and then it is forgotten. If you want to redraw, you start over. The second style is retained mode: compute all the points, store them in an array, and draw the whole array at once. The third style, the modern one, is to send that array once into a buffer in GPU memory, and then just ask the GPU to draw what it already has."
+},
+{
+"t": 113.33,
+"speaker": "Student",
+"text": "Why is the third one so much better?"
+},
+{
+"t": 115.73,
+"speaker": "Teacher",
+"text": "Because moving data between the CPU and the GPU is the slow part. In an animation, the shape usually does not change, only its position or angle. If the vertices already live on the GPU, each frame only needs to send a tiny value, like a new angle. A quiz line puts it nicely: the application sends data to the GPU, and the GPU does all the rendering. Another quiz asks whether immediate mode is more advanced than retained mode. It is not. Immediate mode is the older style."
+},
+{
+"t": 151.58,
+"speaker": "Student",
+"text": "Before we get to the code, the chapter talks about categories of functions. Do I need to memorize those?"
+},
+{
+"t": 157.82,
+"speaker": "Teacher",
+"text": "It helps. There are seven. Primitive functions say what to draw: points, lines, triangles. Attribute functions say how it looks: color, point size, line width. Viewing functions describe the camera. Transformation functions move, rotate and scale. Input functions deal with the mouse and keyboard. Control functions set things up and talk to the window system. And query functions ask about the current state or the implementation."
+},
+{
+"t": 187.62,
+"speaker": "Student",
+"text": "And WebGL has all seven?"
+},
+{
+"t": 189.99,
+"speaker": "Teacher",
+"text": "That is the trick question. WebGL has no viewing functions and no input functions. Views are made by multiplying vertices by matrices, and input comes from ordinary browser events. WebGL concentrates on rendering."
+},
+{
+"t": 206.6,
+"speaker": "Student",
+"text": "The book also calls the graphics system a state machine. What does that mean in practice?"
+},
+{
+"t": 211.77,
+"speaker": "Teacher",
+"text": "It means most calls do not draw anything. They change settings that stay in place until you change them again: the clear color, the viewport, which buffer is bound, which shader program is in use, whether the depth test is on. Only the draw calls, drawArrays and drawElements, send primitives through the pipeline. So if you set the clear color to white once, it stays white for the rest of the program."
+},
+{
+"t": 238.05,
+"speaker": "Student",
+"text": "And the pipeline itself? I keep mixing up the order."
+},
+{
+"t": 241.73,
+"speaker": "Teacher",
+"text": "Say it out loud with me: vertex shader, primitive assembly and clipping, rasterizer, fragment shader. The vertex shader runs once per vertex and writes the position into a built in variable called gl Position. Primitive assembly groups the vertices into points, lines or triangles, and clipping throws away whatever is outside the visible region. The rasterizer figures out which pixels each primitive covers and makes a fragment for each one. Then the fragment shader runs once per fragment and decides its color. Only the two shaders are programmable in this course."
+},
+{
+"t": 280.01,
+"speaker": "Student",
+"text": "What exactly is a fragment, as opposed to a pixel?"
+},
+{
+"t": 283.46,
+"speaker": "Teacher",
+"text": "A fragment is a candidate pixel. It carries a location in the framebuffer, a color, and a depth, plus any other values that were interpolated. It only becomes a pixel if it survives the tests that come after, like the depth test."
+},
+{
+"t": 299.17,
+"speaker": "Student",
+"text": "Let us talk about primitives. I know there are points, lines and triangles, but the modes confuse me."
+},
+{
+"t": 305.71,
+"speaker": "Teacher",
+"text": "There are seven modes. Points: each vertex is a dot. Lines: vertices in disjoint pairs, so zero and one make a segment, two and three make another. Line strip: connect each vertex to the next, an open path. Line loop: the same, plus a segment from the last vertex back to the first. Then three triangle modes. Triangles: independent groups of three. Triangle strip: after the first triangle, each new vertex makes a triangle with the previous two. Triangle fan: every triangle shares the very first vertex, like the ribs of a paper fan."
+},
+{
+"t": 344.48,
+"speaker": "Student",
+"text": "So how many triangles does a strip with six vertices make?"
+},
+{
+"t": 348.18,
+"speaker": "Teacher",
+"text": "Work it out. The first three vertices make one triangle. Vertices three, four and five each add one more. So four. The general rule is n minus two for both strips and fans. Plain triangles give n over three, rounded down, and that is why a square needs six vertices with gl TRIANGLES but only four with a strip or a fan."
+},
+{
+"t": 372.05,
+"speaker": "Student",
+"text": "Does the order of the four corners matter?"
+},
+{
+"t": 374.74,
+"speaker": "Teacher",
+"text": "Very much. For a fan, go around the boundary: bottom left, bottom right, top right, top left. For a strip, zigzag: bottom left, top left, bottom right, top right. If you give a strip the boundary order, the two triangles overlap and leave part of the square empty. And here is where both shapes show up together: a sphere built from latitude and longitude lines uses strips for the bands between latitudes and fans at the two poles, where every triangle touches the pole."
+},
+{
+"t": 406.8,
+"speaker": "Student",
+"text": "Why does WebGL only fill triangles? Why not any polygon?"
+},
+{
+"t": 411.42,
+"speaker": "Teacher",
+"text": "A polygon fills reliably only if it is simple, meaning its edges do not cross, convex, meaning a segment between any two inside points stays inside, and flat, meaning all its vertices lie in one plane. Checking those is expensive. A triangle has all three properties automatically. So WebGL fills only triangles, and if you have a bigger polygon you split it into triangles first. That is called triangulation."
+},
+{
+"t": 442.06,
+"speaker": "Student",
+"text": "What about color? The chapter has a whole section on it."
+},
+{
+"t": 445.74,
+"speaker": "Teacher",
+"text": "The key idea is that our eyes have three kinds of color receptors, so three primaries are enough. Screens and projectors use additive color: start with black and add red, green and blue light. Printers use subtractive color: start with white paper and use cyan, magenta and yellow inks to remove light. In WebGL, every color component is a number from zero to one, and there is a fourth component, alpha, for opacity. Alpha one means fully opaque."
+},
+{
+"t": 477.22,
+"speaker": "Student",
+"text": "And indexed color?"
+},
+{
+"t": 478.87,
+"speaker": "Teacher",
+"text": "That is the old memory saving trick. Instead of storing a full color in every pixel, each pixel stores a small index into a table of colors. With eight bit indices and eight bits per component in the table, you can show two hundred fifty six colors at once, chosen from about sixteen point seven million. Today memory is cheap, so full RGB is normal."
+},
+{
+"t": 503.08,
+"speaker": "Student",
+"text": "One thing tripped me up in the first quiz. I thought gl clearColor cleared the screen."
+},
+{
+"t": 508.16,
+"speaker": "Teacher",
+"text": "That is a classic. clearColor only sets the color that will be used. Nothing is cleared until you call gl clear with the color buffer bit. It is the state machine idea again: one call sets the state, another call acts on it."
+},
+{
+"t": 523.75,
+"speaker": "Student",
+"text": "Now viewing. Where is the camera if I never set one?"
+},
+{
+"t": 527.47,
+"speaker": "Teacher",
+"text": "The default view is orthographic, which means parallel projection, like a camera infinitely far away with an infinitely long lens. The visible region is a cube from minus one to one on every axis, so a two by two by two cube centered at the origin. The camera sits at the origin looking down the negative z axis. Everything inside the cube can be seen, everything outside is clipped. Our flat gasket lives in the plane z equals zero, right through the middle of the cube."
+},
+{
+"t": 560.38,
+"speaker": "Student",
+"text": "And the viewport?"
+},
+{
+"t": 561.88,
+"speaker": "Teacher",
+"text": "The viewport is the rectangle of the canvas where the picture goes. You set it with gl viewport, giving x, y, width and height in pixels. The detail people miss is that x and y are the lower left corner, because WebGL measures from the bottom. The browser, on the other hand, measures mouse positions from the top left. So to turn a mouse click into normalized device coordinates you compute two x over the width minus one for x, and one minus two y over the height for y. On a five hundred twelve pixel square canvas, a click at one twenty eight, three eighty four becomes minus zero point five, minus zero point five, the lower left quarter."
+},
+{
+"t": 606.99,
+"speaker": "Student",
+"text": "And if my canvas is not square?"
+},
+{
+"t": 609.24,
+"speaker": "Teacher",
+"text": "Then the square region from minus one to one gets stretched to fit, and your triangle looks squashed. On an eight hundred by six hundred canvas you can fix that with a square viewport of six hundred by six hundred, starting a hundred pixels from the left. The aspect ratio, width over height, of the viewport should match the region you are viewing."
+},
+{
+"t": 631.86,
+"speaker": "Student",
+"text": "Okay, I think I am ready for the actual program."
+},
+{
+"t": 635.24,
+"speaker": "Teacher",
+"text": "There are two files. The HTML file holds the canvas, with its width and height, and the two shaders inside script tags with ids, and it loads three scripts: initShaders, the MV vector library, and our application. The JavaScript file starts with window dot onload equals init, which means: wait until everything is loaded, then run init. In init we look up the canvas, ask it for a webgl2 context, set the viewport and the clear color, and call initShaders, which compiles both shaders, links them into a program object, and returns it. Then useProgram makes it current."
+},
+{
+"t": 675.96,
+"speaker": "Student",
+"text": "And then the buffer part. This is the part I always forget."
+},
+{
+"t": 679.75,
+"speaker": "Teacher",
+"text": "Tell it as a story. Create a buffer: createBuffer. Make it the current one: bindBuffer with the array buffer target. Fill it: bufferData, passing flatten of our positions, which turns the JavaScript vectors into a packed array of thirty two bit floats. Five thousand two dimensional points become forty thousand bytes. Then find the shader input: getAttribLocation for a Position. Describe how to read the buffer: vertexAttribPointer, with two components, floats, not normalized, stride zero, offset zero. And switch it on: enableVertexAttribArray. Finally render clears the screen and calls drawArrays with gl POINTS, starting at zero, five thousand vertices."
+},
+{
+"t": 726.55,
+"speaker": "Student",
+"text": "What is the stride for, if it is zero here?"
+},
+{
+"t": 729.46,
+"speaker": "Teacher",
+"text": "Zero means tightly packed. If you put several attributes in one buffer, say three position floats followed by four color floats per vertex, then each vertex is seven floats, twenty eight bytes, and that is the stride. The color offset is twelve bytes, after the three position floats. Stride and offset are always in bytes, and that is the most common mistake."
+},
+{
+"t": 754.09,
+"speaker": "Student",
+"text": "And the shaders themselves?"
+},
+{
+"t": 756.06,
+"speaker": "Teacher",
+"text": "Both start with hash version three hundred es. The vertex shader declares in vec4 a Position, and its main function copies it into gl Position, and sets gl PointSize. The fragment shader must declare a precision, usually precision mediump float, because fragment shaders have no default. Then it declares out vec4 f Color and writes a color such as one, zero, zero, one for opaque red."
+},
+{
+"t": 783.61,
+"speaker": "Student",
+"text": "Wait, the buffer has two numbers per vertex but the shader says vec4."
+},
+{
+"t": 788.4,
+"speaker": "Teacher",
+"text": "Good catch. The missing components are filled with defaults: z becomes zero and w becomes one. So every point sits in the plane z equals zero, which is exactly what we want."
+},
+{
+"t": 801.49,
+"speaker": "Student",
+"text": "How do I decide between in, out and uniform? I always freeze on those questions."
+},
+{
+"t": 806.94,
+"speaker": "Teacher",
+"text": "Ask how often the value changes. Same for every vertex in a draw call, like a rotation angle or one color for the whole object: uniform. Different for each vertex and coming from a buffer, like a position or a vertex color: in, in the vertex shader. Computed per vertex and needed per fragment, so the rasterizer should interpolate it: out in the vertex shader and in in the fragment shader, with the same name. And the naming convention helps: a for attribute, v for values from the vertex shader, f for the fragment output, u for uniforms. One more: shaders can read uniforms but never change them."
+},
+{
+"t": 848.66,
+"speaker": "Student",
+"text": "The chapter ends with a three dimensional gasket. What changes?"
+},
+{
+"t": 853.08,
+"speaker": "Teacher",
+"text": "First, a recursive version in 2D. You split a triangle at the midpoints of its sides into four, throw away the middle one, and repeat on the other three. After n levels you have three to the n triangles and three to the n plus one vertices. Five levels gives seven hundred twenty nine vertices, drawn with gl TRIANGLES. Then in 3D the triangle becomes a tetrahedron with four corners, and you split it into four smaller tetrahedra, drawing each final one as four colored triangles."
+},
+{
+"t": 886.65,
+"speaker": "Student",
+"text": "And then it looks wrong, right?"
+},
+{
+"t": 888.54,
+"speaker": "Teacher",
+"text": "Exactly. Triangles get drawn in the order the recursion produces them, and each one just paints over the pixels below. Without hidden surface removal, the last triangle drawn wins, not the closest one. The fix is the z buffer. You add two lines: gl enable with depth test, once, in init; and in render, clear both the color buffer bit and the depth buffer bit every frame. Forget the depth clear, and old depths block the new frame."
+},
+{
+"t": 919.01,
+"speaker": "Student",
+"text": "Can you give me the exam focused summary?"
+},
+{
+"t": 921.61,
+"speaker": "Teacher",
+"text": "Here it is. One: the pipeline order is vertex shader, primitive assembly and clipping, rasterizer, fragment shader, and only the shaders are programmable. Two: the application sends data to the GPU and the GPU renders; retained mode is faster than immediate mode. Three: the buffer story is create, bind, fill, find, describe, enable, draw, and bindBuffer is the call that makes a buffer current. Four: strips and fans give n minus two triangles, triangles alone give n over three, and a sphere uses strips plus fans at the poles. Five: triangles are popular because they are always flat, simple and convex. Six: the default view is a two by two by two cube with the camera at the origin looking down negative z, and the viewport is measured from the lower left. Seven: uniform for constants, in for per vertex data, out for values to interpolate, and fragment shaders need a precision. Eight: hidden surface removal needs the depth test enabled and the depth buffer cleared each frame."
+},
+{
+"t": 992.3,
+"speaker": "Student",
+"text": "That is a lot, but it fits together better now that it is all one program."
+},
+{
+"t": 996.98,
+"speaker": "Teacher",
+"text": "That is the point of the gasket. Every later program in the course, the rotating square, the cube, the lit sphere, reuses this same skeleton. Learn it well once and the rest of the course builds on it."
+}
+]

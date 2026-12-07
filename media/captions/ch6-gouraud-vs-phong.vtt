@@ -1,0 +1,138 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:08.002
+This explainer is about one exam favorite: why Gouraud shading can lose a specular highlight that Phong shading finds.
+
+2
+00:00:08.182 --> 00:00:12.769
+We will look at what each method interpolates and work through a small numeric example.
+
+3
+00:00:13.399 --> 00:00:14.849
+Recall the three methods.
+
+4
+00:00:15.029 --> 00:00:17.461
+Flat shading computes one color per face.
+
+5
+00:00:17.641 --> 00:00:27.305
+Gouraud computes a color at each vertex using a vertex normal, which is the average of the neighboring face normals, and then the rasterizer interpolates those colors.
+
+6
+00:00:27.485 --> 00:00:32.883
+Phong shading interpolates the normals across the face and computes a color at every fragment.
+
+7
+00:00:33.063 --> 00:00:39.228
+The difference between the middle and the right panel is the whole story: blending colors versus blending normals.
+
+8
+00:00:39.858 --> 00:00:42.567
+Take one edge from vertex A to vertex B.
+
+9
+00:00:42.747 --> 00:00:52.646
+The vertex normals are tilted twenty degrees to either side, and the viewer is placed so that, at the midpoint of the edge, the halfway vector equals the interpolated normal.
+
+10
+00:00:52.826 --> 00:00:54.682
+The shininess is one hundred.
+
+11
+00:00:55.112 --> 00:01:06.440
+At each vertex the angle between n and h is about twenty degrees, so n dot h is about zero point nine four, and zero point nine four to the hundredth is about two thousandths.
+
+12
+00:01:06.620 --> 00:01:09.713
+Both vertex specular values are essentially zero.
+
+13
+00:01:10.143 --> 00:01:12.383
+Gouraud blends those two vertex colors.
+
+14
+00:01:12.563 --> 00:01:15.571
+Any blend of two near-zero values is near zero.
+
+15
+00:01:15.751 --> 00:01:17.970
+The midpoint is dark: no highlight.
+
+16
+00:01:18.400 --> 00:01:20.853
+Phong shading blends the normals instead.
+
+17
+00:01:21.033 --> 00:01:31.252
+Halfway along, the normalized average of n A and n B points straight up, it equals h, so n dot h is one and the specular factor is one: full highlight.
+
+18
+00:01:31.432 --> 00:01:34.675
+Same geometry, same light, completely different picture.
+
+19
+00:01:35.305 --> 00:01:38.270
+This graph shows the same thing across a whole polygon.
+
+20
+00:01:38.450 --> 00:01:43.207
+The purple curve is what per-fragment lighting computes: a sharp peak in the interior.
+
+21
+00:01:43.387 --> 00:01:47.974
+The orange line is Gouraud: a straight blend of the two dim vertex values.
+
+22
+00:01:48.154 --> 00:01:55.983
+Interpolating colors can never produce a value larger than the largest vertex value, so an interior maximum is impossible.
+
+23
+00:01:56.163 --> 00:02:02.755
+The practice exam asks why the highlight goes missing, and the answer is that Gouraud interpolates vertex colors.
+
+24
+00:02:03.385 --> 00:02:05.391
+The difference is not always visible.
+
+25
+00:02:05.571 --> 00:02:14.232
+If each triangle covers only a few pixels, the vertices are close together, and per-vertex and per-fragment results look nearly identical.
+
+26
+00:02:14.412 --> 00:02:19.489
+Dull materials with a small exponent have broad highlights that survive interpolation.
+
+27
+00:02:19.669 --> 00:02:29.547
+The difference becomes dramatic with large triangles and sharp, high-shininess highlights, and it shows up as highlights that pop or crawl when lights or the camera move.
+
+28
+00:02:30.177 --> 00:02:31.201
+Two statements.
+
+29
+00:02:31.381 --> 00:02:37.205
+First, Gouraud shading can produce a brighter color inside a triangle than at any of its vertices.
+
+30
+00:02:37.385 --> 00:02:41.779
+Second, Phong shading requires renormalizing the interpolated normal.
+
+31
+00:02:41.959 --> 00:02:42.770
+Pause.
+
+32
+00:02:42.950 --> 00:02:44.507
+The answer is false, true.
+
+33
+00:02:44.687 --> 00:02:55.439
+A linear blend of vertex colors stays between the smallest and the largest vertex value, so Gouraud can never create an interior maximum; that is exactly the missing highlight.
+
+34
+00:02:55.619 --> 00:03:03.129
+And interpolated unit vectors are shorter than one, so Phong shading must normalize them before using them in dot products.
+

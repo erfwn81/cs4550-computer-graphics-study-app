@@ -1,0 +1,98 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:13.634
+This short explainer practices the three calculations about framebuffers and displays: how many colors a pixel can hold, how much memory a buffer needs, and how fast that memory must be read to keep the screen refreshed.
+
+2
+00:00:14.264 --> 00:00:16.824
+Each bit doubles the number of possible values.
+
+3
+00:00:17.254 --> 00:00:19.473
+So k bits give two to the k colors.
+
+4
+00:00:19.903 --> 00:00:22.036
+One bit gives two, black and white.
+
+5
+00:00:22.216 --> 00:00:27.165
+Eight bits give two hundred fifty-six, which is why old systems used color palettes.
+
+6
+00:00:27.595 --> 00:00:37.302
+Twenty-four bits, eight each for red, green and blue, give two to the twenty-fourth, which is also two hundred fifty-six cubed, about sixteen point eight million.
+
+7
+00:00:37.732 --> 00:00:41.551
+High dynamic range systems use ten or more bits per channel.
+
+8
+00:00:41.731 --> 00:00:46.125
+Ten per channel is thirty bits, about one point oh seven billion values.
+
+9
+00:00:46.755 --> 00:00:50.702
+Now memory, for a 4 K display with thirty-two bits per pixel.
+
+10
+00:00:51.132 --> 00:00:58.705
+Thirty-eight forty times twenty-one sixty is about eight point three million pixels, exactly four times full HD.
+
+11
+00:00:59.135 --> 00:01:06.069
+Thirty-two bits is four bytes, so one buffer is about thirty-three point two million bytes, or thirty-three megabytes.
+
+12
+00:01:06.499 --> 00:01:14.136
+With front and back color buffers and a depth buffer of the same size, that is three times as much, about one hundred megabytes.
+
+13
+00:01:14.316 --> 00:01:18.839
+Easy for a modern GPU, unthinkable for the first raster systems.
+
+14
+00:01:19.469 --> 00:01:20.685
+Finally the speed.
+
+15
+00:01:20.865 --> 00:01:24.982
+A 4 K gaming monitor refreshing at one hundred forty-four hertz.
+
+16
+00:01:25.412 --> 00:01:34.393
+Every pixel is read once per refresh: eight point three million times one hundred forty-four, about one point two billion pixels per second.
+
+17
+00:01:34.823 --> 00:01:39.965
+That leaves less than a nanosecond per pixel, about zero point eight four nanoseconds.
+
+18
+00:01:40.395 --> 00:01:49.397
+At four bytes per pixel that is close to four point eight gigabytes per second, just to send the image to the screen, before the GPU draws anything.
+
+19
+00:01:49.577 --> 00:01:53.460
+This is why the textbook stresses that framebuffer memory must be fast.
+
+20
+00:01:54.090 --> 00:01:55.242
+Three formulas.
+
+21
+00:01:55.422 --> 00:01:57.086
+Colors equal two to the k.
+
+22
+00:01:57.266 --> 00:02:02.343
+Bytes equal width times height times k over eight, times however many buffers there are.
+
+23
+00:02:02.523 --> 00:02:10.310
+Pixels per second equal width times height times the complete frame rate, which for an interlaced display is half the field rate.
+
+24
+00:02:10.490 --> 00:02:14.906
+And the most common slip in all of these is forgetting to divide bits by eight.
+

@@ -40,7 +40,7 @@
     const first = U.lectures()[0];
     const links = [
       ['#/lectures', 'Lectures', `${s.lectures.total || 'No'} full chapter lectures`], ['#/slides', 'Slides', `${U.decks().length} decks with notes`],
-      ['#/videos', 'Videos', s.videos.total ? `${s.videos.total} video lectures` : 'Not rendered yet'], ['#/audio', 'Audio', s.audio.total ? `${s.audio.total} audio lessons` : 'Not rendered yet'],
+      ['#/videos', 'Videos', s.videos.total ? `${s.videos.total} video lectures` : 'Not published yet'], ['#/audio', 'Audio', s.audio.total ? `${s.audio.total} audio lessons` : 'Not published yet'],
       ['#/lab', 'Graphics Lab', `${s.lab.total} interactive demos`], ['#/final', 'Final Exam', 'Coverage, formulas, traps, plan'],
       ['#/quizzes', 'Quizzes', `${H.SETS.filter((x) => x.group === 'quiz').length} weekly quizzes`], ['#/exams', 'Exams', 'Course and generated exams'],
       ['#/critical', 'Midterm pool', 'Midterm-critical drill'], ['#/custom', 'Random exam', 'Build your own exam'],
@@ -67,8 +67,8 @@
       <div class="stats">
         ${stat(`${s.lectures.done}/${s.lectures.total}`, 'lectures completed')}
         ${stat(`${s.slides.seen}/${s.slides.total}`, 'slides reviewed')}
-        ${stat(s.videos.total ? `${s.videos.done}/${s.videos.total}` : '—', 'videos watched', s.videos.total ? `${s.videos.started} started` : 'not rendered yet')}
-        ${stat(s.audio.total ? `${s.audio.done}/${s.audio.total}` : '—', 'audio lessons', s.audio.total ? `${s.audio.started} started` : 'not rendered yet')}
+        ${stat(s.videos.total ? `${s.videos.done}/${s.videos.total}` : '—', 'videos watched', s.videos.total ? `${s.videos.started} started` : 'not published yet')}
+        ${stat(s.audio.total ? `${s.audio.done}/${s.audio.total}` : '—', 'audio lessons', s.audio.total ? `${s.audio.started} started` : 'not published yet')}
         ${stat(`${s.lab.done}/${s.lab.total}`, 'lab demos explored')}
         ${stat(`${H.pct(q.right, q.answered)}%`, 'quiz accuracy', `${q.answered}/${q.total} answered`)}
       </div>
@@ -130,7 +130,7 @@
         return `<tr><td><a href="#/slides/${d.id}">${U.rich(d.title)}</a></td><td><div class="wbar"><span style="width:${Math.round((100 * n) / d.slides.length)}%"></span></div><span class="meta">${n}/${d.slides.length}</span></td><td>${st.bm.length ? st.bm.map((i) => `<a href="#/slides/${d.id}/${i + 1}">★${i + 1}</a>`).join(' ') : '<span class="meta">none</span>'}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="meta">Slide decks are not available yet.</p>'}
       <h2>Video and audio</h2>
       ${M.videos.length || M.audio.length ? `<div class="table-wrap"><table class="hub-table"><thead><tr><th scope="col">Item</th><th scope="col">Position</th><th scope="col">Time listened</th><th scope="col">Status</th></tr></thead><tbody>${M.videos.map((v) => ['video', v]).concat(M.audio.map((a) => ['audio', a])).map(([k, m]) => { const st = tr.mediaState(k, m.id) || {};
-        return `<tr><td><a href="#/${k === 'video' ? 'videos' : 'audio'}/${encodeURIComponent(m.id)}">${U.esc(m.title)}</a></td><td>${st.pos ? `${U.fmtDur(st.pos)} / ${U.fmtDur(st.dur || m.duration)}` : '<span class="meta">—</span>'}</td><td>${st.watched ? U.fmtDur(st.watched) : '<span class="meta">—</span>'}</td><td>${st.done ? '<span class="badge good">completed</span>' : st.pos ? '<span class="badge gen">in progress</span>' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="meta">No video or audio has been rendered yet.</p>'}
+        return `<tr><td><a href="#/${k === 'video' ? 'videos' : 'audio'}/${encodeURIComponent(m.id)}">${U.esc(m.title)}</a></td><td>${st.pos ? `${U.fmtDur(st.pos)} / ${U.fmtDur(st.dur || m.duration)}` : '<span class="meta">—</span>'}</td><td>${st.watched ? U.fmtDur(st.watched) : '<span class="meta">—</span>'}</td><td>${st.done ? '<span class="badge good">completed</span>' : st.pos ? '<span class="badge gen">in progress</span>' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="meta">No video or audio has been published yet.</p>'}
       <h2>Recently viewed</h2>${recentList(tr.get().recent)}
       <h2>Your data</h2>
       <div class="row"><button class="btn" id="hubExport">Export all progress</button>

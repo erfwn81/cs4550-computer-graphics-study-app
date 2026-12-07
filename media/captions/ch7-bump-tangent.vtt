@@ -1,0 +1,142 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:05.314
+The diffuse and specular terms of the lighting model never look at positions directly.
+
+2
+00:00:05.494 --> 00:00:08.502
+They look at the normal, the light vector and the view vector.
+
+3
+00:00:08.682 --> 00:00:12.479
+So if two surfaces have the same normals, they are shaded the same.
+
+4
+00:00:12.659 --> 00:00:15.795
+The rough surface above has rapidly changing normals.
+
+5
+00:00:15.975 --> 00:00:21.757
+If we hand those normals to the smooth surface below, the smooth surface will be lit as if it were rough.
+
+6
+00:00:21.937 --> 00:00:24.070
+That is the entire trick of bump mapping.
+
+7
+00:00:24.700 --> 00:00:27.047
+Now let us make the amount of tilt precise.
+
+8
+00:00:27.477 --> 00:00:29.183
+How much should each normal tilt?
+
+9
+00:00:29.363 --> 00:00:32.819
+Displace the surface along its normal by a small height d.
+
+10
+00:00:33.249 --> 00:00:40.780
+Differentiating and dropping tiny terms gives the original normal plus the slopes of d times cross products with n.
+
+11
+00:00:40.960 --> 00:00:43.691
+Both extra vectors lie in the tangent plane.
+
+12
+00:00:44.121 --> 00:00:46.553
+Check on the flat plane z equals zero.
+
+13
+00:00:46.733 --> 00:00:55.287
+The tangents are the x and y axes, and the displaced surface is a height field whose true normal is minus d u, minus d v, one.
+
+14
+00:00:55.467 --> 00:00:58.945
+Uphill slopes tilt the normal backward, away from the climb.
+
+15
+00:00:59.125 --> 00:01:04.053
+This is also how to fix the sign: the d v term comes out as p u cross n.
+
+16
+00:01:04.683 --> 00:01:09.227
+To reuse one bump pattern on any surface we express it in a local frame.
+
+17
+00:01:09.407 --> 00:01:17.748
+The tangent t follows the texture s direction along the surface, the normal n points out, and the binormal b is n cross t.
+
+18
+00:01:17.928 --> 00:01:24.925
+In this tangent space the flat normal is always zero, zero, one, and a bump is simply a tilt of that vector.
+
+19
+00:01:25.105 --> 00:01:35.857
+The application sends the normal and tangent; the vertex shader computes b with cross, and converts the light and view vectors into tangent space with three dot products each.
+
+20
+00:01:36.487 --> 00:01:38.194
+Where does a normal map come from?
+
+21
+00:01:38.374 --> 00:01:41.638
+Let us build one from a height image, as the textbook does.
+
+22
+00:01:42.068 --> 00:01:48.745
+The textbook example starts with a height image: zero everywhere except a raised square in the middle with height one.
+
+23
+00:01:49.175 --> 00:01:57.730
+For each texel it takes differences with the next texel in each direction for the first two components, uses one for the third, and normalizes.
+
+24
+00:01:58.160 --> 00:02:05.413
+Just outside one edge of the square, the height jumps from zero to one in the next texel, so the first difference is minus one.
+
+25
+00:02:05.593 --> 00:02:15.236
+The vector minus one, zero, one, normalized, is minus point seven zero seven, zero, point seven zero seven: a forty five degree tilt.
+
+26
+00:02:15.666 --> 00:02:22.621
+Encoding with two fifty five times n plus one over two gives about thirty seven, one twenty eight, two eighteen.
+
+27
+00:02:22.801 --> 00:02:26.982
+Everywhere flat stays one twenty eight, one twenty eight, two fifty five.
+
+28
+00:02:27.162 --> 00:02:31.962
+The edges of the square become bright or dark lines that move as the light rotates.
+
+29
+00:02:32.592 --> 00:02:42.853
+In the fragment shader, read the stored color, decode it with two times the color minus one, normalize it, and use it in the diffuse term with the tangent space light vector.
+
+30
+00:02:43.033 --> 00:02:52.527
+Because the normal comes from a texture, it changes inside every triangle, which is why this must be done per fragment and why it needs programmable shaders.
+
+31
+00:02:52.707 --> 00:02:56.675
+Add a specular term by also using the tangent space view vector.
+
+32
+00:02:57.305 --> 00:03:00.718
+To sum up: bump mapping perturbs normals, not positions.
+
+33
+00:03:00.898 --> 00:03:05.954
+The tilt is given by the slopes of the displacement function and lies in the tangent plane.
+
+34
+00:03:06.134 --> 00:03:15.414
+We work in tangent space, made of the tangent, the binormal n cross t, and the normal, and store perturbed normals in normal maps as colors.
+
+35
+00:03:15.594 --> 00:03:22.250
+The computation runs in the fragment shader, and because the geometry is unchanged, silhouettes stay smooth.
+

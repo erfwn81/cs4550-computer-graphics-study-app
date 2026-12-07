@@ -1,0 +1,42 @@
+[
+ {
+  "deck": "ch6",
+  "pdf": "ch6-slides.pdf",
+  "pdfSize": 4682584,
+  "pptx": "ch6-slides.pptx",
+  "pptxSize": 3486391,
+  "notes": "media/notes/ch6.md"
+ },
+ {
+  "deck": "ch6-review",
+  "pdf": "ch6-review-slides.pdf",
+  "pdfSize": 939749,
+  "pptx": "ch6-review-slides.pptx",
+  "pptxSize": 727139,
+  "notes": "media/notes/ch6-review.md"
+ },
+ {
+  "deck": "ch6-phong-terms",
+  "pdf": "ch6-phong-terms-slides.pdf",
+  "pdfSize": 542745,
+  "pptx": "ch6-phong-terms-slides.pptx",
+  "pptxSize": 422166,
+  "notes": "media/notes/ch6-phong-terms.md"
+ },
+ {
+  "deck": "ch6-gouraud-vs-phong",
+  "pdf": "ch6-gouraud-vs-phong-slides.pdf",
+  "pdfSize": 714983,
+  "pptx": "ch6-gouraud-vs-phong-slides.pptx",
+  "pptxSize": 560371,
+  "notes": "media/notes/ch6-gouraud-vs-phong.md"
+ },
+ {
+  "deck": "ch6-normals",
+  "pdf": "ch6-normals-slides.pdf",
+  "pdfSize": 625877,
+  "pptx": "ch6-normals-slides.pptx",
+  "pptxSize": 496239,
+  "notes": "media/notes/ch6-normals.md"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "deck": "ch3",
+  "pdf": "ch3-slides.pdf",
+  "pdfSize": 5319700,
+  "pptx": "ch3-slides.pptx",
+  "pptxSize": 3888900,
+  "notes": "media/notes/ch3.md"
+ },
+ {
+  "deck": "ch3-review",
+  "pdf": "ch3-review-slides.pdf",
+  "pdfSize": 940112,
+  "pptx": "ch3-review-slides.pptx",
+  "pptxSize": 725228,
+  "notes": "media/notes/ch3-review.md"
+ },
+ {
+  "deck": "ch3-window-to-clip",
+  "pdf": "ch3-window-to-clip-slides.pdf",
+  "pdfSize": 684963,
+  "pptx": "ch3-window-to-clip-slides.pptx",
+  "pptxSize": 516605,
+  "notes": "media/notes/ch3-window-to-clip.md"
+ },
+ {
+  "deck": "ch3-render-loop",
+  "pdf": "ch3-render-loop-slides.pdf",
+  "pdfSize": 723139,
+  "pptx": "ch3-render-loop-slides.pptx",
+  "pptxSize": 553214,
+  "notes": "media/notes/ch3-render-loop.md"
+ },
+ {
+  "deck": "ch3-color-picking",
+  "pdf": "ch3-color-picking-slides.pdf",
+  "pdfSize": 693456,
+  "pptx": "ch3-color-picking-slides.pptx",
+  "pptxSize": 521378,
+  "notes": "media/notes/ch3-color-picking.md"
+ }
+]

@@ -1,0 +1,1350 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:08.429
+This lecture covers chapter six, lighting and shading, which is the core of weeks nine and ten and a large part of the final exam.
+
+2
+00:00:08.609 --> 00:00:14.347
+Until now every triangle we drew had a color we picked by hand, so a sphere looked like a flat disk.
+
+3
+00:00:14.527 --> 00:00:22.207
+Today we teach the computer how light interacts with surfaces, so that objects get bright sides, dark sides and shiny highlights.
+
+4
+00:00:22.387 --> 00:00:34.739
+We will build the Phong reflection model one term at a time, look at its faster cousin, the Blinn-Phong model, and then decide where to evaluate it: once per triangle, once per vertex, or once per fragment.
+
+5
+00:00:34.919 --> 00:00:37.757
+We finish with complete WebGL 2 shaders.
+
+6
+00:00:38.387 --> 00:00:39.475
+Here is the plan.
+
+7
+00:00:39.655 --> 00:00:45.777
+We start with what physically happens when light hits a surface, and why we settle for a local approximation.
+
+8
+00:00:45.957 --> 00:00:48.325
+Then we describe four kinds of light sources.
+
+9
+00:00:48.505 --> 00:00:58.105
+The heart of the chapter is the Phong reflection model with its ambient, diffuse and specular terms, followed by the modified version that uses a halfway vector.
+
+10
+00:00:58.285 --> 00:01:04.664
+Next we compute the vectors the model needs: normals for planes and spheres, and the mirror reflection direction.
+
+11
+00:01:04.844 --> 00:01:12.332
+Then comes polygonal shading, where we compare flat, Gouraud and Phong shading, including the famous missing highlight problem.
+
+12
+00:01:12.512 --> 00:01:18.464
+Finally we put everything into vertex and fragment shaders, with the normal matrix and eye coordinates.
+
+13
+00:01:19.094 --> 00:01:20.033
+Why bother?
+
+14
+00:01:20.213 --> 00:01:21.962
+Look at a photograph of a ball.
+
+15
+00:01:22.142 --> 00:01:24.041
+It is not one uniform color.
+
+16
+00:01:24.221 --> 00:01:31.602
+The side toward the lamp is bright, the far side is dark, and there is a small bright spot where the lamp is mirrored toward the camera.
+
+17
+00:01:31.782 --> 00:01:36.539
+Those gradations are what your brain interprets as a round, three-dimensional shape.
+
+18
+00:01:36.719 --> 00:01:40.837
+Without them, the orthographic image of a sphere is just a filled circle.
+
+19
+00:01:41.017 --> 00:01:44.110
+To produce the gradations we need three ingredients.
+
+20
+00:01:44.290 --> 00:01:48.663
+First, a description of the light sources: where they are and what color they are.
+
+21
+00:01:48.843 --> 00:01:54.411
+Second, the material: how much red, green and blue a surface reflects and how shiny it is.
+
+22
+00:01:54.591 --> 00:02:00.799
+Third, the geometry at each point, mostly the normal vector, which says which way the surface faces.
+
+23
+00:02:01.429 --> 00:02:05.547
+When light hits a surface, part of it is absorbed and the rest leaves again.
+
+24
+00:02:05.727 --> 00:02:12.767
+Which wavelengths are absorbed decides the color: a red object under white light absorbs most of the green and blue.
+
+25
+00:02:12.947 --> 00:02:17.405
+The way the reflected light leaves the surface puts materials into three groups.
+
+26
+00:02:17.585 --> 00:02:19.911
+Specular surfaces are smooth and shiny.
+
+27
+00:02:20.091 --> 00:02:30.629
+Most of the reflected light leaves close to the mirror direction, and a perfect mirror sends it in exactly one direction, where the angle of reflection equals the angle of incidence.
+
+28
+00:02:30.809 --> 00:02:38.980
+Diffuse surfaces, like matte paint or chalk, are rough and scatter light equally in all directions, so they look equally bright from anywhere.
+
+29
+00:02:39.160 --> 00:02:45.283
+Translucent surfaces, like glass and water, let some light pass through and bend it by refraction.
+
+30
+00:02:45.913 --> 00:02:48.835
+Real light bounces from surface to surface forever.
+
+31
+00:02:49.015 --> 00:02:54.839
+The limit of all those bounces is described by an integral equation called the rendering equation.
+
+32
+00:02:55.019 --> 00:03:04.705
+It would give the correct brightness everywhere, but it cannot be solved exactly for general scenes, and numerical solutions are far too slow for interactive graphics.
+
+33
+00:03:04.885 --> 00:03:06.677
+So we make a big simplification.
+
+34
+00:03:06.857 --> 00:03:14.302
+A local model computes the color of a point from that point alone: its material, its normal, the light sources and the viewer.
+
+35
+00:03:14.482 --> 00:03:18.749
+It never asks whether another object blocks the light or reflects into it.
+
+36
+00:03:18.929 --> 00:03:25.414
+That is exactly what the pipeline wants, because every triangle can be shaded independently and in parallel.
+
+37
+00:03:25.594 --> 00:03:33.039
+The price is that shadows, reflections of other objects and color bleeding are global effects that a local model cannot produce.
+
+38
+00:03:33.669 --> 00:03:43.184
+A completely general light source, like a frosted bulb, emits different amounts of light from every point of its surface, in every direction, at every wavelength.
+
+39
+00:03:43.364 --> 00:03:47.844
+To find what reaches a surface point we would have to integrate over the whole source.
+
+40
+00:03:48.024 --> 00:03:56.344
+That integral is what makes general sources hard, and the week nine quiz asks you exactly that: are general light sources easy to work with?
+
+41
+00:03:56.524 --> 00:03:57.185
+No.
+
+42
+00:03:57.365 --> 00:04:02.891
+Instead, we use four simple source types that are cheap to evaluate and good enough for most scenes.
+
+43
+00:04:03.521 --> 00:04:04.459
+Here they are.
+
+44
+00:04:04.639 --> 00:04:08.842
+A point source sits at one position and emits equally in all directions.
+
+45
+00:04:09.022 --> 00:04:12.883
+A spotlight is a point source whose light is restricted to a cone.
+
+46
+00:04:13.063 --> 00:04:17.586
+A distant source is so far away that its rays arrive parallel, like sunlight.
+
+47
+00:04:17.766 --> 00:04:23.867
+And ambient light is a uniform background level that is the same at every point and has no direction.
+
+48
+00:04:24.047 --> 00:04:31.855
+Because human vision has three kinds of color receptors, every source is described by three intensities: red, green and blue.
+
+49
+00:04:32.035 --> 00:04:38.883
+Every lighting formula you will see is evaluated three separate times, once per channel, and the channels never mix.
+
+50
+00:04:39.063 --> 00:04:44.418
+When I write one scalar formula, read it as do this for red, then for green, then for blue.
+
+51
+00:04:45.048 --> 00:04:48.461
+Two of the four sources need a closer look before the formulas.
+
+52
+00:04:48.891 --> 00:04:53.457
+Ambient light stands in for all the light that has bounced around a room many times.
+
+53
+00:04:53.637 --> 00:04:57.263
+We pretend it reaches every point equally from every direction.
+
+54
+00:04:57.443 --> 00:05:01.305
+One trap: ambient light is not independent of the light sources.
+
+55
+00:05:01.485 --> 00:05:11.213
+It is the bounced light of those sources, so a red lamp in a white room gives a reddish ambient term, and if you switch the lamp off the ambient term disappears too.
+
+56
+00:05:11.393 --> 00:05:13.697
+The week nine quiz tests exactly this.
+
+57
+00:05:14.127 --> 00:05:22.703
+A point source spreads its energy over a sphere whose area grows with the square of the distance, so the light received falls off as one over d squared.
+
+58
+00:05:22.883 --> 00:05:25.677
+That is the inverse square law from practice exam two.
+
+59
+00:05:26.107 --> 00:05:37.137
+Pure inverse square lighting looks harsh in graphics, so we use a softer factor: one over a plus b d plus c d squared, with constant, linear and quadratic coefficients.
+
+60
+00:05:37.317 --> 00:05:40.474
+With a and b zero and c one, it is the physical law.
+
+61
+00:05:40.654 --> 00:05:44.174
+This factor multiplies only the diffuse and specular terms.
+
+62
+00:05:44.354 --> 00:05:48.151
+Ambient light has no position, so distance means nothing for it.
+
+63
+00:05:48.331 --> 00:05:51.574
+Quadratic, diffuse, specular is the week nine answer.
+
+64
+00:05:52.204 --> 00:05:59.713
+A spotlight is a point source at the apex p s that only lights directions inside a cone around its axis l s.
+
+65
+00:05:59.893 --> 00:06:02.517
+The half-angle of the cone is the cutoff theta.
+
+66
+00:06:02.697 --> 00:06:09.609
+For a surface point, let s be the unit vector from the apex to the point, and phi the angle between s and the axis.
+
+67
+00:06:09.789 --> 00:06:12.733
+If phi is bigger than theta, the point gets nothing.
+
+68
+00:06:12.913 --> 00:06:20.700
+Inside the cone, real spotlights are brightest in the middle, so we multiply by cosine of phi raised to an exponent e.
+
+69
+00:06:20.880 --> 00:06:23.653
+A larger e gives a tighter, more focused beam.
+
+70
+00:06:23.833 --> 00:06:25.135
+Two practical notes.
+
+71
+00:06:25.315 --> 00:06:29.837
+Cosine of phi is just the dot product of s and l s, which is cheap.
+
+72
+00:06:30.017 --> 00:06:38.508
+And to test inside or outside, compare cosines instead of angles: inside means s dot l s is at least cosine theta.
+
+73
+00:06:39.138 --> 00:06:46.711
+When a source is very far away, like the sun, the direction from any nearby surface point to the source is practically the same.
+
+74
+00:06:46.891 --> 00:06:48.385
+The rays arrive parallel.
+
+75
+00:06:48.565 --> 00:06:51.146
+So instead of a position we store a direction.
+
+76
+00:06:51.326 --> 00:07:01.246
+Homogeneous coordinates handle this beautifully, exactly as in chapter four: a point has w equal to one, and a vector has w equal to zero.
+
+77
+00:07:01.426 --> 00:07:13.095
+In WebGL, vec4 of one, two, three, one is a point light at one, two, three, while vec4 of one, two, three, zero is a light infinitely far away in the direction one, two, three.
+
+78
+00:07:13.275 --> 00:07:20.209
+Distant lights are cheaper to render, because the light vector l never has to be recomputed from vertex to vertex.
+
+79
+00:07:20.389 --> 00:07:24.719
+Practice exam two claims the opposite, that near sources are more efficient.
+
+80
+00:07:24.899 --> 00:07:26.243
+That statement is false.
+
+81
+00:07:26.873 --> 00:07:28.047
+Now the main event.
+
+82
+00:07:28.227 --> 00:07:34.157
+The Phong reflection model was introduced by Bui Tuong Phong and later modified by Jim Blinn.
+
+83
+00:07:34.337 --> 00:07:42.231
+It is not physically exact, but it is efficient and close enough to produce convincing images of plastic, metal and matte materials.
+
+84
+00:07:42.411 --> 00:07:49.984
+It is also called the Phong lighting model or the Phong illumination model, which the week nine quiz confirms are the same thing.
+
+85
+00:07:50.614 --> 00:08:08.193
+Everything in the Phong model is computed from four unit vectors at the surface point p, and getting their directions right is the most important skill in this chapter. n is the normal, pointing out of the surface. l points from the surface toward the light. v points from the surface toward the viewer.
+
+86
+00:08:08.373 --> 00:08:13.514
+And r is the direction a perfectly mirrored ray would take: the reflection of l about n.
+
+87
+00:08:13.694 --> 00:08:17.363
+Notice that all four start at the surface point and point away from it.
+
+88
+00:08:17.543 --> 00:08:26.333
+The angle of incidence theta, between l and n, equals the angle of reflection, between n and r, and l, n and r lie in one plane.
+
+89
+00:08:26.513 --> 00:08:29.030
+The angle between r and v is called phi.
+
+90
+00:08:29.210 --> 00:08:32.858
+As we move across a curved surface, all four vectors can change.
+
+91
+00:08:33.488 --> 00:08:45.520
+The light carries separate ambient, diffuse and specular colors, L a, L d and L s, and the material has matching coefficients k a, k d and k s between zero and one.
+
+92
+00:08:45.700 --> 00:08:51.823
+The ambient term is simply k a times L a: no vectors at all, so it adds the same amount everywhere.
+
+93
+00:08:52.003 --> 00:08:55.800
+The diffuse term follows Lambert’s cosine law, shown on the right.
+
+94
+00:08:55.980 --> 00:09:00.140
+A beam of width w lights a strip of width w when it hits head-on.
+
+95
+00:09:00.320 --> 00:09:07.189
+Tilt it sixty degrees from the normal and the same light covers two w, so each bit of surface gets half as much.
+
+96
+00:09:07.369 --> 00:09:13.620
+In general the received light is proportional to cosine theta, which for unit vectors is l dot n.
+
+97
+00:09:13.800 --> 00:09:18.536
+A rough surface scatters that equally everywhere, so the viewer direction does not appear.
+
+98
+00:09:18.716 --> 00:09:25.927
+We take the max with zero because a light below the horizon would give a negative value, and negative light makes no sense.
+
+99
+00:09:26.557 --> 00:09:28.669
+Ambient plus diffuse looks like chalk.
+
+100
+00:09:28.849 --> 00:09:32.987
+Shiny things also show highlights, which are blurry images of the light.
+
+101
+00:09:33.167 --> 00:09:40.677
+The highlight is strongest when you look straight along the mirror direction r, and it fades as your view vector v moves away from r.
+
+102
+00:09:40.857 --> 00:09:47.342
+Phong modeled this with the cosine of phi, which is r dot v, raised to a power alpha called the shininess.
+
+103
+00:09:47.522 --> 00:09:57.954
+The strength of the highlight is therefore determined by the angle between the reflected light vector and the view vector, a question that appeared on both the week nine and the week ten quiz.
+
+104
+00:09:58.134 --> 00:10:09.825
+Because r dot v is at most one, a large alpha makes the factor drop very quickly, so large alpha means a small, sharp highlight, like metal, and small alpha means a broad one.
+
+105
+00:10:10.005 --> 00:10:12.842
+In short, alpha controls the size of the highlight.
+
+106
+00:10:13.022 --> 00:10:16.841
+And unlike diffuse, the specular term depends on where the viewer is.
+
+107
+00:10:17.471 --> 00:10:19.092
+Let us assemble the pieces.
+
+108
+00:10:19.522 --> 00:10:27.714
+The full model is the ambient term, plus one over a plus b d plus c d squared times the sum of the diffuse and specular terms.
+
+109
+00:10:27.894 --> 00:10:31.158
+Diffuse uses l dot n with the diffuse light color.
+
+110
+00:10:31.338 --> 00:10:35.519
+Specular uses r dot v to the alpha with the specular light color.
+
+111
+00:10:35.699 --> 00:10:41.246
+This exact pairing is what practice exam two question seventeen asks you to recognize.
+
+112
+00:10:41.676 --> 00:10:43.596
+Everything is done per color channel.
+
+113
+00:10:43.776 --> 00:10:50.923
+The product k a L a really means three separate products: red times red, green times green, blue times blue.
+
+114
+00:10:51.103 --> 00:10:56.329
+That is why a channel that is zero in either the light or the material is zero in the result.
+
+115
+00:10:56.759 --> 00:11:00.941
+If there are several lights, compute each one and add, because light is additive.
+
+116
+00:11:01.121 --> 00:11:07.969
+Finally clamp each channel to the range zero to one, since a framebuffer cannot store brighter than full intensity.
+
+117
+00:11:08.599 --> 00:11:12.439
+Here is a numeric evaluation, the kind that shows up on exams.
+
+118
+00:11:12.619 --> 00:11:26.016
+Ambient coefficient zero point two, diffuse zero point six, specular zero point five, all light intensities one, l dot n zero point eight, r dot v zero point nine, and shininess ten.
+
+119
+00:11:26.446 --> 00:11:29.497
+Ambient is k a times L a, so zero point two.
+
+120
+00:11:29.927 --> 00:11:38.055
+Diffuse is k d times L d times l dot n: zero point six times zero point eight, which is zero point four eight.
+
+121
+00:11:38.485 --> 00:11:43.583
+Specular: zero point nine to the tenth power is about zero point three four nine.
+
+122
+00:11:43.763 --> 00:11:47.881
+Notice how much the exponent shrinks a cosine that looked close to one.
+
+123
+00:11:48.061 --> 00:11:52.093
+Times zero point five gives about zero point one seven four.
+
+124
+00:11:52.523 --> 00:11:55.040
+Add them: about zero point eight five four.
+
+125
+00:11:55.470 --> 00:12:01.742
+Now put the light at distance ten with a equal one, b zero point one and c zero point zero one.
+
+126
+00:12:01.922 --> 00:12:05.335
+The denominator is one plus one plus one, which is three.
+
+127
+00:12:05.515 --> 00:12:14.518
+Divide only diffuse plus specular, zero point six five four, by three, and add the untouched ambient: about zero point four one eight.
+
+128
+00:12:15.148 --> 00:12:19.671
+Now with color, because the quizzes ask which primary colors end up in the image.
+
+129
+00:12:19.851 --> 00:12:31.733
+The material is an orange plastic: ambient zero point six, zero point three, zero; diffuse zero point eight, zero point four, zero; white specular; shininess twenty.
+
+130
+00:12:31.913 --> 00:12:37.609
+At our point, l dot n is zero point five and r dot v is zero point nine seven.
+
+131
+00:12:38.039 --> 00:12:47.511
+Under a white light with a dim gray ambient of zero point one, the ambient product is zero point zero six, zero point zero three, zero.
+
+132
+00:12:47.691 --> 00:12:53.942
+The diffuse term is the diffuse color times one half: zero point four, zero point two, zero.
+
+133
+00:12:54.122 --> 00:13:01.994
+Zero point nine seven to the twentieth is about zero point five four four, and the white specular adds that to every channel.
+
+134
+00:13:02.424 --> 00:13:09.101
+The sum is one point zero zero four, zero point seven seven four, zero point five four four.
+
+135
+00:13:09.281 --> 00:13:11.287
+Red exceeds one, so it is clamped.
+
+136
+00:13:11.717 --> 00:13:15.962
+Under a pure green light every product with a zero light channel vanishes.
+
+137
+00:13:16.142 --> 00:13:20.515
+Only green survives: zero, zero point seven seven four, zero.
+
+138
+00:13:20.695 --> 00:13:22.466
+The orange object looks green.
+
+139
+00:13:22.896 --> 00:13:30.939
+And the extreme case: a pure red surface under a pure green light reflects zero times one in every channel for its diffuse term.
+
+140
+00:13:31.119 --> 00:13:32.121
+It looks black.
+
+141
+00:13:32.301 --> 00:13:35.352
+Multiply channel by channel, never add the colors.
+
+142
+00:13:35.982 --> 00:13:38.777
+Pause and decide true or false for each statement.
+
+143
+00:13:38.957 --> 00:13:43.735
+Statement one says ambient light does not depend on the color of the light sources.
+
+144
+00:13:43.915 --> 00:13:48.246
+Statement two says a larger shininess exponent gives a smaller highlight.
+
+145
+00:13:48.426 --> 00:13:49.621
+Take a few seconds.
+
+146
+00:13:49.801 --> 00:13:51.358
+The answer is false, true.
+
+147
+00:13:51.538 --> 00:14:02.119
+Statement one is false: ambient light is the bounced light of the sources, so a red source produces a reddish ambient term, and it disappears when that source is turned off.
+
+148
+00:14:02.299 --> 00:14:12.454
+Statement two is true: r dot v is at most one, so raising it to a higher power makes it fall off faster away from the mirror direction, and the bright spot shrinks.
+
+149
+00:14:12.634 --> 00:14:17.818
+If you picked true, true, you probably thought of ambient light as a fixed background constant.
+
+150
+00:14:17.998 --> 00:14:21.305
+It is a constant over space, but it still comes from the lights.
+
+151
+00:14:21.935 --> 00:14:25.967
+The specular term needs r, which must be recomputed at every point.
+
+152
+00:14:26.147 --> 00:14:27.704
+Blinn proposed a shortcut.
+
+153
+00:14:27.884 --> 00:14:33.900
+Take the unit vector halfway between l and v: h equals l plus v, divided by its length.
+
+154
+00:14:34.080 --> 00:14:42.357
+Now think: if the viewer stands exactly on the mirror direction, the bisector of l and v is the normal itself, so h equals n.
+
+155
+00:14:42.537 --> 00:14:45.439
+As the viewer moves away, h tilts away from n.
+
+156
+00:14:45.619 --> 00:14:50.931
+So the angle psi between n and h measures distance from the highlight, just like phi did.
+
+157
+00:14:51.111 --> 00:14:54.759
+When all vectors lie in a plane, psi is exactly half of phi.
+
+158
+00:14:54.939 --> 00:14:59.419
+Blinn-Phong replaces r dot v to the alpha with n dot h to the beta.
+
+159
+00:14:59.599 --> 00:15:05.764
+Only the specular term changes, which week nine tests, and a smaller psi makes the point look shinier.
+
+160
+00:15:05.944 --> 00:15:12.259
+Because psi is smaller than phi, choose beta larger, roughly four times alpha, for a similar highlight.
+
+161
+00:15:12.889 --> 00:15:14.809
+Now compute the vectors from points.
+
+162
+00:15:14.989 --> 00:15:23.373
+The surface point is one, zero, zero, with normal zero, one, zero, a light at four, four, zero and the eye at one, five, zero.
+
+163
+00:15:23.803 --> 00:15:37.349
+l goes from the point to the light: three, four, zero, whose length is five, so l is zero point six, zero point eight, zero. v goes from the point to the eye: zero, five, zero, so v is zero, one, zero.
+
+164
+00:15:37.779 --> 00:15:48.105
+l dot n is zero point eight, so r is two times zero point eight times n, minus l, which gives minus zero point six, zero point eight, zero.
+
+165
+00:15:48.285 --> 00:15:50.589
+Then r dot v is zero point eight.
+
+166
+00:15:51.019 --> 00:15:57.675
+With Phong and shininess twenty, zero point eight to the twentieth is about zero point zero one one five.
+
+167
+00:15:57.855 --> 00:15:59.156
+Almost no highlight.
+
+168
+00:15:59.586 --> 00:16:06.605
+Now Blinn-Phong. l plus v is zero point six, one point eight, zero, with length root three point six.
+
+169
+00:16:06.785 --> 00:16:11.926
+So h is about zero point three one six, zero point nine four nine, zero.
+
+170
+00:16:12.106 --> 00:16:15.925
+The angle psi is about eighteen point four degrees, half of phi.
+
+171
+00:16:16.355 --> 00:16:21.773
+With beta twenty the factor is zero point three four nine, thirty times bigger than Phong.
+
+172
+00:16:21.953 --> 00:16:26.647
+With beta eighty it is zero point zero one four eight, close to Phong again.
+
+173
+00:16:27.277 --> 00:16:29.431
+The model needs a normal at every point.
+
+174
+00:16:29.611 --> 00:16:38.721
+For a triangle with vertices p zero, p one, p two, the two edge vectors lie in the plane, so their cross product is perpendicular to it.
+
+175
+00:16:38.901 --> 00:16:40.949
+Normalize it to get a unit normal.
+
+176
+00:16:41.129 --> 00:16:50.921
+Order matters: with the vertices listed counter-clockwise as seen from outside, p one minus p zero cross p two minus p zero points outward.
+
+177
+00:16:51.101 --> 00:16:55.666
+Swap them and the normal points inward, and the face is lit from the wrong side.
+
+178
+00:16:55.846 --> 00:17:01.371
+For curved surfaces, an implicit surface f equals zero has the gradient as its normal.
+
+179
+00:17:01.551 --> 00:17:08.250
+For the unit sphere, f is x squared plus y squared plus z squared minus one, whose gradient is two p.
+
+180
+00:17:08.430 --> 00:17:13.721
+So the unit normal at a point p of the unit sphere centered at the origin is p itself.
+
+181
+00:17:13.901 --> 00:17:17.655
+That fact is tested on practice exam two and the week ten quiz.
+
+182
+00:17:17.835 --> 00:17:20.395
+The parametric form gives the same answer.
+
+183
+00:17:21.025 --> 00:17:23.137
+Where does the reflection formula come from?
+
+184
+00:17:23.317 --> 00:17:24.661
+Look at the left picture.
+
+185
+00:17:24.841 --> 00:17:28.511
+The projection of l onto the normal is l dot n times n.
+
+186
+00:17:28.691 --> 00:17:34.941
+Stepping from the tip of l to that projection is a horizontal step, l dot n times n minus l.
+
+187
+00:17:35.121 --> 00:17:38.492
+A mirror image is reached by taking the same step once more.
+
+188
+00:17:38.672 --> 00:17:45.456
+So r equals l plus two times that step, which simplifies to two times l dot n times n, minus l.
+
+189
+00:17:45.636 --> 00:17:48.879
+Memorize it; distractors on the quizzes swap l and n.
+
+190
+00:17:49.059 --> 00:17:56.504
+GLSL has a built-in function, reflect of I and N, that returns I minus two times N dot I times N.
+
+191
+00:17:56.684 --> 00:18:02.295
+But careful: I is the incident direction, pointing toward the surface, the way the light travels.
+
+192
+00:18:02.475 --> 00:18:04.437
+Our l points away from the surface.
+
+193
+00:18:04.617 --> 00:18:07.327
+So the Phong r is reflect of minus l and n.
+
+194
+00:18:07.507 --> 00:18:12.115
+Writing reflect of L and N gives minus r, and the highlight disappears.
+
+195
+00:18:12.745 --> 00:18:17.523
+Our objects are made of flat triangles, usually approximating curved surfaces.
+
+196
+00:18:17.703 --> 00:18:22.589
+The lighting model tells us what to compute; now we decide how often to compute it.
+
+197
+00:18:22.769 --> 00:18:30.513
+There are three classic answers, flat, Gouraud and Phong shading, and comparing them is one of the most tested topics of the final.
+
+198
+00:18:31.143 --> 00:18:36.647
+This picture shows one cross-section of a curved surface approximated by four flat segments.
+
+199
+00:18:36.827 --> 00:18:43.291
+On the left, flat shading: one normal per face, one lighting computation per face, one color per face.
+
+200
+00:18:43.471 --> 00:18:53.732
+It is the cheapest, and it is exact when the normal, the light vector and the view vector are all constant, which happens for a flat polygon with a distant light and a distant viewer.
+
+201
+00:18:53.912 --> 00:19:04.152
+In the middle, Gouraud or smooth shading: we put a normal at each vertex, light the vertices, and let the rasterizer blend the resulting colors across the triangle.
+
+202
+00:19:04.332 --> 00:19:14.743
+On the right, Phong shading: we interpolate the normals themselves across each face, shown as the small blue arrows, and evaluate the full lighting model at every fragment.
+
+203
+00:19:14.923 --> 00:19:18.123
+More evaluations means smoother results and more cost.
+
+204
+00:19:18.303 --> 00:19:25.876
+Do not confuse the Phong reflection model, which is the formula, with Phong shading, which is where the formula is evaluated.
+
+205
+00:19:26.506 --> 00:19:30.133
+Why is flat shading so disappointing on curved objects?
+
+206
+00:19:30.313 --> 00:19:36.947
+Each facet gets one constant shade, so the image is a staircase of intensities, the black line in this graph.
+
+207
+00:19:37.127 --> 00:19:40.754
+But our visual system does not report intensities faithfully.
+
+208
+00:19:40.934 --> 00:19:51.345
+Because of lateral inhibition, the way the receptors in the retina are wired together, we see the bright side of every edge as even brighter and the dark side as even darker.
+
+209
+00:19:51.525 --> 00:19:55.514
+That is the orange curve, with its overshoots and undershoots at each step.
+
+210
+00:19:55.694 --> 00:19:58.105
+These perceived stripes are called Mach bands.
+
+211
+00:19:58.285 --> 00:20:04.983
+They make every facet edge stand out, even when the actual difference in shade between neighboring polygons is small.
+
+212
+00:20:05.163 --> 00:20:13.633
+There is little we can do about our eyes, so the cure is a shading method that avoids sharp intensity steps at polygon edges in the first place.
+
+213
+00:20:14.263 --> 00:20:20.684
+Gouraud shading removes most of those steps by making neighboring triangles agree at their shared vertices.
+
+214
+00:20:20.864 --> 00:20:25.536
+Mathematically a vertex where several flat faces meet has no single normal.
+
+215
+00:20:25.716 --> 00:20:35.337
+Gouraud defined one anyway: the normalized average of the normals of all faces that share the vertex, shown here in green between the two face normals.
+
+216
+00:20:35.517 --> 00:20:44.008
+Both triangles use that same normal at the shared vertex, so they compute the same color there, and the interpolated colors join without a jump.
+
+217
+00:20:44.188 --> 00:20:52.209
+To find which faces meet at a vertex you need a mesh data structure; a plain list of triangles does not contain that information.
+
+218
+00:20:52.389 --> 00:21:03.632
+The week ten quiz phrases this as smooth shading requiring interpolation of normals to vertices: you must build vertex normals first, or there is nothing smooth to interpolate.
+
+219
+00:21:04.262 --> 00:21:08.913
+Here is Gouraud shading’s most serious weakness, straight from practice exam two.
+
+220
+00:21:09.093 --> 00:21:16.367
+Imagine a large triangle where the highlight should appear in the middle, but at each vertex the viewer is far from the mirror direction.
+
+221
+00:21:16.547 --> 00:21:18.211
+All the vertex colors are dim.
+
+222
+00:21:18.391 --> 00:21:27.927
+Gouraud interpolates those vertex colors, and blending dim colors can only give dim colors, so the orange line stays flat and the highlight is simply missing.
+
+223
+00:21:28.107 --> 00:21:31.051
+The cause is that Gouraud interpolates vertex colors.
+
+224
+00:21:31.231 --> 00:21:42.346
+Phong shading interpolates the normals instead and runs the lighting model at each interior fragment, where n dot h really is close to one, so it finds the peak, the purple curve.
+
+225
+00:21:42.526 --> 00:21:49.075
+This is also why Phong shading is the best choice for specular effects, while flat shading is the most efficient.
+
+226
+00:21:49.705 --> 00:21:52.585
+Two questions in the style of practice exam two.
+
+227
+00:21:52.765 --> 00:21:59.635
+First, Phong shading is based on interpolating what: vertex positions, colors, halfway vectors, or normals?
+
+228
+00:21:59.815 --> 00:22:04.871
+Second, which shading model is the most efficient and which is best for specular effects?
+
+229
+00:22:05.051 --> 00:22:05.904
+Pause now.
+
+230
+00:22:06.084 --> 00:22:08.687
+For the first, the answer is normal vectors.
+
+231
+00:22:08.867 --> 00:22:10.189
+Colors would be Gouraud.
+
+232
+00:22:10.369 --> 00:22:14.828
+Positions are interpolated in every method, so they do not distinguish anything.
+
+233
+00:22:15.008 --> 00:22:26.741
+For the second, flat shading is the most efficient, with one lighting evaluation per polygon, and Phong shading is best for specular effects, because it evaluates the model at every fragment.
+
+234
+00:22:26.921 --> 00:22:29.737
+A common wrong pick is Gouraud as most efficient.
+
+235
+00:22:29.917 --> 00:22:36.744
+Gouraud is cheaper than Phong shading, but it still lights three vertices per triangle, while flat shading lights once.
+
+236
+00:22:37.374 --> 00:22:41.278
+To test shading on a curved surface, we build a sphere out of triangles.
+
+237
+00:22:41.458 --> 00:22:47.538
+Start with a regular tetrahedron, four equilateral triangles with their vertices on the unit sphere.
+
+238
+00:22:47.718 --> 00:22:51.793
+Split each triangle into four by connecting the midpoints of its sides.
+
+239
+00:22:51.973 --> 00:22:57.946
+The midpoints lie on chords, inside the sphere, so we normalize each one to push it back onto the sphere.
+
+240
+00:22:58.126 --> 00:22:59.043
+Then repeat.
+
+241
+00:22:59.223 --> 00:23:10.893
+Every level multiplies the triangle count by four, so after n levels we have four times four to the n triangles: four, sixteen, sixty four, two hundred fifty six, and so on.
+
+242
+00:23:11.073 --> 00:23:16.769
+The sphere is the perfect test object because we know its true normal: the vertex position itself.
+
+243
+00:23:16.949 --> 00:23:28.661
+In the week ten quiz, the triangle function that pushes the vertices as normals uses the true normal, while the cross product version gives one flat normal per triangle and looks faceted.
+
+244
+00:23:29.291 --> 00:23:32.917
+With programmable shaders nothing about lighting is built in.
+
+245
+00:23:33.097 --> 00:23:41.247
+We choose the parameters, send them to the GPU, and write the formula ourselves, either in the vertex shader or in the fragment shader.
+
+246
+00:23:41.427 --> 00:23:45.267
+Let us see the application side first and then both shader versions.
+
+247
+00:23:45.897 --> 00:23:50.761
+On the application side we describe the light and the material with vec4 colors.
+
+248
+00:23:50.941 --> 00:23:55.250
+Here the light position has w equal to zero, so it is a distant light.
+
+249
+00:23:55.430 --> 00:24:08.379
+The shader never needs the light color and the material color separately, only their product, so we multiply them once in JavaScript with mult, which works component by component, and send the product as a uniform.
+
+250
+00:24:08.559 --> 00:24:11.567
+The same is done for the ambient and specular products.
+
+251
+00:24:11.747 --> 00:24:20.302
+Uniforms are values that are the same for every vertex of a draw call: the three products, the shininess, the light position, and the matrices.
+
+252
+00:24:20.482 --> 00:24:24.130
+Normals are different for every vertex, so they are an attribute.
+
+253
+00:24:24.310 --> 00:24:29.921
+They get their own vertex buffer, bound to a variable called a Normal, exactly like positions.
+
+254
+00:24:30.101 --> 00:24:35.754
+Remember the rule from the week nine quiz: the material properties should match the terms of the light model.
+
+255
+00:24:36.384 --> 00:24:38.795
+This is the heart of the per-vertex shader.
+
+256
+00:24:38.975 --> 00:24:43.220
+First we move the vertex into eye coordinates with the model-view matrix.
+
+257
+00:24:43.400 --> 00:24:47.453
+In that frame the camera sits at the origin, which makes two vectors easy.
+
+258
+00:24:47.633 --> 00:24:53.820
+L, toward a point light whose position is given in eye coordinates, is the light position minus pos.
+
+259
+00:24:54.000 --> 00:24:57.371
+For a distant light we would just normalize the light direction.
+
+260
+00:24:57.551 --> 00:25:01.519
+E, toward the eye, is the origin minus pos, so minus pos.
+
+261
+00:25:01.699 --> 00:25:03.299
+H is the halfway vector.
+
+262
+00:25:03.479 --> 00:25:07.340
+The normal is transformed by the normal matrix and renormalized.
+
+263
+00:25:07.520 --> 00:25:11.531
+Then K d is the Lambert factor and K s the Blinn-Phong factor.
+
+264
+00:25:11.711 --> 00:25:20.415
+If the light is behind the surface, meaning dot L N is negative, we remove the specular term, otherwise a highlight could appear on an unlit side.
+
+265
+00:25:20.595 --> 00:25:23.496
+The color is the sum of the three product-weighted terms.
+
+266
+00:25:23.676 --> 00:25:28.561
+The fragment shader just copies the interpolated vColor, so this is Gouraud shading.
+
+267
+00:25:29.191 --> 00:25:30.962
+Why a separate normal matrix?
+
+268
+00:25:31.142 --> 00:25:38.246
+For rotations, the model-view matrix moves normals correctly, and that is what the textbook’s rotating cube uses.
+
+269
+00:25:38.426 --> 00:25:41.391
+But look at a non-uniform scale by two in x.
+
+270
+00:25:41.571 --> 00:25:43.939
+The surface on the left runs along one, one.
+
+271
+00:25:44.119 --> 00:25:46.274
+After scaling it runs along two, one.
+
+272
+00:25:46.454 --> 00:25:53.153
+Transforming the normal with the same matrix gives the red vector, which is no longer perpendicular to the surface.
+
+273
+00:25:53.333 --> 00:25:55.807
+The fix comes from keeping dot products zero.
+
+274
+00:25:55.987 --> 00:25:59.465
+A tangent t satisfies n transpose t equals zero.
+
+275
+00:25:59.645 --> 00:26:07.922
+After the change we need N n transpose times M t to be zero, which holds when N transpose times M is the identity.
+
+276
+00:26:08.102 --> 00:26:14.694
+So N is the inverse transpose of M, where M is the upper-left three by three of the model-view matrix.
+
+277
+00:26:14.874 --> 00:26:16.367
+That gives the green vector.
+
+278
+00:26:16.547 --> 00:26:22.713
+For a pure rotation, the inverse transpose is the rotation itself, so the model-view suffices.
+
+279
+00:26:23.343 --> 00:26:26.052
+Now compare the two places where lighting can run.
+
+280
+00:26:26.232 --> 00:26:30.584
+In the top row, the vertex shader evaluates the model and outputs a color.
+
+281
+00:26:30.764 --> 00:26:35.308
+The rasterizer interpolates colors and the fragment shader just writes them out.
+
+282
+00:26:35.488 --> 00:26:44.597
+Whether the lighting ran in the application or in the vertex shader makes no visual difference: the rasterizer interpolates the same vertex colors.
+
+283
+00:26:44.777 --> 00:26:52.308
+In the bottom row, the vertex shader outputs three vectors instead: the normal N, the light vector L and the eye vector E.
+
+284
+00:26:52.488 --> 00:27:00.061
+The rasterizer interpolates those vectors for each fragment, and the fragment shader normalizes them and evaluates the model.
+
+285
+00:27:00.241 --> 00:27:02.823
+That is Phong shading, or per-fragment lighting.
+
+286
+00:27:03.003 --> 00:27:09.872
+It costs more, because there are many more fragments than vertices, but it finds highlights inside large triangles.
+
+287
+00:27:10.502 --> 00:27:13.489
+Here is the fragment shader of the per-fragment version.
+
+288
+00:27:13.669 --> 00:27:18.703
+It receives the interpolated vectors vN, vL and vE, declared with in.
+
+289
+00:27:18.883 --> 00:27:21.529
+The first thing it does is normalize them again.
+
+290
+00:27:21.709 --> 00:27:26.893
+That is essential: linear interpolation of unit vectors produces shorter vectors.
+
+291
+00:27:27.073 --> 00:27:37.121
+Halfway between one, zero, zero and zero, one, zero is zero point five, zero point five, zero, whose length is only about zero point seven.
+
+292
+00:27:37.301 --> 00:27:41.162
+Without renormalizing, the middle of every triangle would be too dark.
+
+293
+00:27:41.342 --> 00:27:52.179
+After that, the code is the same Blinn-Phong model as before: halfway vector, Lambert factor, specular factor, the light behind the surface test, and the sum of the three terms.
+
+294
+00:27:52.359 --> 00:27:59.207
+The output goes to our declared out variable f Color, as required in GLSL ES three hundred.
+
+295
+00:27:59.387 --> 00:28:02.865
+The uniform declarations are omitted here to fit the slide.
+
+296
+00:28:03.495 --> 00:28:07.377
+This one follows the style of practice exam two question seven.
+
+297
+00:28:07.557 --> 00:28:16.432
+A sphere of radius three at the origin, a viewer at zero, zero, ten, and the brightest diffuse point is observed at three, zero, zero.
+
+298
+00:28:16.612 --> 00:28:17.913
+Where can the light be?
+
+299
+00:28:18.093 --> 00:28:19.459
+Think before I answer.
+
+300
+00:28:19.639 --> 00:28:25.719
+The diffuse term is largest where l dot n equals one, which means the normal points straight at the light.
+
+301
+00:28:25.899 --> 00:28:37.269
+The normal at three, zero, zero is one, zero, zero, so the light must be on the positive x axis, and outside the sphere: x, zero, zero with x greater than three.
+
+302
+00:28:37.449 --> 00:28:39.007
+The viewer is a distractor.
+
+303
+00:28:39.187 --> 00:28:45.779
+Diffuse reflection does not depend on the viewer at all; the viewer only affects where the specular highlight appears.
+
+304
+00:28:45.959 --> 00:28:51.057
+If you picked zero, zero, z, you were thinking of the highlight, not the diffuse maximum.
+
+305
+00:28:51.687 --> 00:28:52.967
+Two short extensions.
+
+306
+00:28:53.147 --> 00:28:55.195
+Shaders do not have to be realistic.
+
+307
+00:28:55.375 --> 00:29:03.290
+For a cartoon look, threshold the diffuse factor: if l dot n is above one half use a bright color, otherwise a darker one.
+
+308
+00:29:03.470 --> 00:29:05.987
+The boundary still follows the shape and the light.
+
+309
+00:29:06.167 --> 00:29:13.869
+Where v dot n is near zero, the surface is edge-on to the viewer, so painting those fragments black draws a silhouette outline.
+
+310
+00:29:14.049 --> 00:29:16.310
+On the other end, global illumination.
+
+311
+00:29:16.490 --> 00:29:24.789
+A local model shades a row of spheres identically, even though the front sphere should shadow the others and shiny spheres should reflect each other.
+
+312
+00:29:24.969 --> 00:29:32.734
+Ray tracing follows rays from the eye, tests for shadows and follows reflections, and it is best for highly specular scenes.
+
+313
+00:29:32.914 --> 00:29:39.058
+Radiosity balances light energy between all surfaces and is best for perfectly diffuse scenes.
+
+314
+00:29:39.238 --> 00:29:41.393
+Both are hard to fit into the pipeline.
+
+315
+00:29:42.023 --> 00:29:44.177
+Here are the traps that cost the most points.
+
+316
+00:29:44.357 --> 00:29:50.181
+First, direction: l points from the surface toward the light, and the same for v toward the viewer.
+
+317
+00:29:50.361 --> 00:29:53.881
+Only the GLSL reflect function wants the opposite.
+
+318
+00:29:54.061 --> 00:30:01.763
+Second, the diffuse term has no v in it, so moving the viewer does not change diffuse shading, while the specular highlight moves with you.
+
+319
+00:30:01.943 --> 00:30:08.833
+Third, the shininess exponent works backwards from intuition: a bigger exponent means a smaller, sharper highlight.
+
+320
+00:30:09.013 --> 00:30:16.373
+Fourth, Blinn-Phong uses the halfway vector only in the specular term; a statement putting it in the diffuse term is false.
+
+321
+00:30:16.553 --> 00:30:24.361
+Fifth, Gouraud shading interpolates colors and Phong shading interpolates normals, and that difference explains the missing highlight.
+
+322
+00:30:24.541 --> 00:30:29.640
+Sixth, distance attenuation multiplies diffuse and specular, never ambient.
+
+323
+00:30:29.820 --> 00:30:36.455
+Also remember to renormalize interpolated normals and to use the normal matrix for non-uniform scaling.
+
+324
+00:30:37.085 --> 00:30:39.538
+A few strategies for the quizzes and the final.
+
+325
+00:30:39.718 --> 00:30:44.838
+Many questions give two statements and ask whether they are true or false, respectively.
+
+326
+00:30:45.018 --> 00:30:53.061
+Decide each statement on its own, write T or F next to it, and only then look at the options, because the answer order is shuffled.
+
+327
+00:30:53.241 --> 00:31:05.337
+For numeric Phong questions, compute ambient, diffuse and specular separately, apply the exponent before multiplying by k s, and apply attenuation only to diffuse and specular.
+
+328
+00:31:05.517 --> 00:31:12.407
+For color questions, multiply the light color and material color channel by channel and see which channels survive.
+
+329
+00:31:12.587 --> 00:31:20.715
+For sphere questions, remember that the normal at p is p, and that the brightest diffuse point faces the light, whatever the viewer does.
+
+330
+00:31:20.895 --> 00:31:25.098
+And for subdivision questions, count four times four to the n triangles.
+
+331
+00:31:25.728 --> 00:31:26.773
+To summarize.
+
+332
+00:31:26.953 --> 00:31:32.415
+We use a local lighting model that looks only at the material, the normal, the lights and the viewer.
+
+333
+00:31:32.595 --> 00:31:47.720
+The Phong model adds an ambient term, a diffuse term following Lambert’s cosine law, and a specular term whose size is controlled by the shininess exponent, all evaluated per color channel, with attenuation on diffuse and specular.
+
+334
+00:31:47.900 --> 00:31:56.689
+The reflection vector is two l dot n times n minus l, and Blinn-Phong replaces r dot v by n dot h with the halfway vector.
+
+335
+00:31:56.869 --> 00:32:06.469
+Flat shading lights once per polygon, Gouraud lights the vertices and interpolates colors, and Phong shading interpolates normals and lights every fragment.
+
+336
+00:32:06.649 --> 00:32:15.652
+In WebGL we work in eye coordinates, transform normals with the normal matrix, and renormalize interpolated vectors in the fragment shader.
+
+337
+00:32:15.832 --> 00:32:17.752
+Next chapter: texture mapping.
+

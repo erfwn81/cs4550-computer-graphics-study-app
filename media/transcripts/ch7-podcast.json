@@ -1,0 +1,312 @@
+[
+{
+"t": 0.4,
+"speaker": "Teacher",
+"text": "Today we are talking about Chapter 7, discrete techniques. That covers texture mapping, environment mapping, bump mapping, and blending. It is a big part of the final, so we will go slowly and do some numbers out loud."
+},
+{
+"t": 14.81,
+"speaker": "Student",
+"text": "Let me start with the obvious question. Why do we need any of this? We already have lighting and shading."
+},
+{
+"t": 20.84,
+"speaker": "Teacher",
+"text": "Because real objects have detail that lighting alone cannot produce. Think of a brick wall, a wooden crate, a chrome ball, or the skin of an orange. You could model every brick and every dimple with triangles, but you would need millions of them, and the pipeline would choke. So the idea of this chapter is to keep the geometry simple and add the detail while each fragment is being shaded, by looking up values in an array stored on the GPU."
+},
+{
+"t": 50.27,
+"speaker": "Student",
+"text": "An array of what, exactly?"
+},
+{
+"t": 52.41,
+"speaker": "Teacher",
+"text": "It depends on the technique. For texture mapping the array holds colors, like a photo of bricks. For environment mapping it holds a picture of the surroundings. For bump mapping it holds small tilts for the surface normal. All three keep the polygon count low, all three happen during fragment processing, and all three can suffer from aliasing."
+},
+{
+"t": 75.46,
+"speaker": "Student",
+"text": "Before we get to textures, the chapter starts with buffers. What should I know there?"
+},
+{
+"t": 80.59,
+"speaker": "Teacher",
+"text": "A buffer is a grid of n by m elements, each k bits deep. Picture k sheets stacked up, each sheet holding one bit per position. Each sheet is a bitplane, and the k bits at one position form a pixel. The framebuffer is the whole set: front and back color buffers, the depth buffer, and usually a stencil buffer. For the screen, n and m match the display resolution, and the total depth can be a few hundred bits."
+},
+{
+"t": 108.12,
+"speaker": "Student",
+"text": "And the quiz asked about precision."
+},
+{
+"t": 110.44,
+"speaker": "Teacher",
+"text": "Right. Precision comes from depth. If the color buffer has thirty two bits per pixel for red, green, blue and alpha, each component gets eight bits, which is two hundred fifty six levels. The same quiz asked about readPixels. It reads from the framebuffer back to the CPU, and it is slow because it goes against the direction of the pipeline. And yes, GPUs have their own memory. That is where textures live."
+},
+{
+"t": 138.33,
+"speaker": "Student",
+"text": "Okay. So how does an image get from a file into the GPU?"
+},
+{
+"t": 142.95,
+"speaker": "Teacher",
+"text": "WebGL does not understand file formats at all. It only accepts blocks of pixels. So the browser decodes the PNG or JPEG into an Image object, and once the image has loaded, we hand it to WebGL. Inside the GPU it travels through what the book calls the pixel pipeline, into texture memory. Meanwhile the vertices, with their texture coordinates, travel through the geometry pipeline."
+},
+{
+"t": 171.64,
+"speaker": "Student",
+"text": "This is the question about where the two pipelines merge, right? I have seen fragment processor and rasterizer both suggested."
+},
+{
+"t": 179.39,
+"speaker": "Teacher",
+"text": "Yes, and for this course the answer is the rasterizer. On the week ten quiz, fragment processor was marked wrong and rasterizer was the key, and practice exam two asks it again. The reasoning is that the rasterizer interpolates texture coordinates across each triangle and the texels are applied to the fragments it produces. The newest book wording mentions fragment processing after rasterization, but on this course you answer rasterizer."
+},
+{
+"t": 209.01,
+"speaker": "Student",
+"text": "Got it. Now texture coordinates. What are s and t?"
+},
+{
+"t": 213.33,
+"speaker": "Teacher",
+"text": "They are coordinates in the texture image, both running from zero to one no matter how many texels the image has. Zero zero is one corner, one one is the opposite corner. We call the elements texels, short for texture elements, so we never confuse them with screen pixels."
+},
+{
+"t": 232.67,
+"speaker": "Student",
+"text": "And how do I find the actual texel for a given s and t?"
+},
+{
+"t": 236.56,
+"speaker": "Teacher",
+"text": "Multiply and round down. Take the textbook checkerboard, sixty four by sixty four texels. At s equals point four zero and t equals point eight three, s times sixty four is twenty five point six and t times sixty four is fifty three point one two. Nearest sampling takes column twenty five and row fifty three."
+},
+{
+"t": 259.68,
+"speaker": "Student",
+"text": "The book keeps talking about the inverse mapping problem. Why inverse?"
+},
+{
+"t": 264.08,
+"speaker": "Teacher",
+"text": "Because rendering works one fragment at a time. It is natural to imagine painting the texture onto the object, which is the forward direction. But when the GPU shades a fragment, the question is the reverse: for this point on the screen, which texel should I use? That is the inverse map. And since a pixel is a small square, its footprint in texture space can cover many texels or just part of one. That is where aliasing comes from."
+},
+{
+"t": 292.77,
+"speaker": "Student",
+"text": "Then there is two step mapping, with cylinders. Can you describe it without a picture?"
+},
+{
+"t": 297.62,
+"speaker": "Teacher",
+"text": "Sure. Imagine wrapping a sheet of paper around a tin can. That is step one: the texture goes onto a simple intermediate surface, here a cylinder. The equations are x equals r cosine of two pi u, y equals r sine of two pi u, and z grows with v, so u goes around and v goes up, with s equal to u and t equal to v. Because the side of a can unrolls flat, there is no distortion. Then step two moves the texture from the can onto the real object, say a teapot sitting inside the can."
+},
+{
+"t": 333.98,
+"speaker": "Student",
+"text": "And step two has three options."
+},
+{
+"t": 336.25,
+"speaker": "Teacher",
+"text": "Three. One, start on the can and follow the can normal inward until you hit the teapot. Two, start on the teapot and follow the teapot normal outward until you hit the can. Three, draw a line from the teapot center through the teapot point out to the can. The week eleven quiz showed lines leaving the cylinder along the cylinder normals and landing on the teapot, so the answer was option one, normals from the intermediate surface."
+},
+{
+"t": 365.62,
+"speaker": "Student",
+"text": "What about spheres? The practice exam had a nasty list of sphere equations."
+},
+{
+"t": 370.62,
+"speaker": "Teacher",
+"text": "The one to know is x equals r cosine two pi u, y equals r sine two pi u times cosine two pi v, and z equals r sine two pi u times sine two pi v. My advice is to square and add. If x squared plus y squared plus z squared does not come out to r squared, the option is wrong. And spheres always distort somewhere; here it is worst at the poles."
+},
+{
+"t": 397.39,
+"speaker": "Student",
+"text": "Let us move to the WebGL code. What is the minimum I need?"
+},
+{
+"t": 401.54,
+"speaker": "Teacher",
+"text": "Create a texture object, bind it to TEXTURE_2D, flip the rows with pixelStorei and UNPACK_FLIP_Y_WEBGL so photos are not upside down, upload with texImage2D, and set the filters with texParameteri. Then in the shaders: the vertex shader takes the texture coordinate as an in vec two and passes it out, the rasterizer interpolates it, and the fragment shader declares a uniform sampler two D and calls texture of the sampler and the coordinates."
+},
+{
+"t": 434.57,
+"speaker": "Student",
+"text": "How does the sampler know which texture to read?"
+},
+{
+"t": 437.37,
+"speaker": "Teacher",
+"text": "Through a texture unit. You call activeTexture with TEXTURE0, bind your texture, and then set the sampler uniform with uniform one i to the number zero. Not the constant TEXTURE0, the plain integer zero. That is a very common bug. And samplers are always uniforms, never in or out."
+},
+{
+"t": 458.51,
+"speaker": "Student",
+"text": "That reminds me of the diffusion shader on the practice exam."
+},
+{
+"t": 462.61,
+"speaker": "Teacher",
+"text": "Exactly. That shader averaged a texel with its four neighbors, offset by one over the texture size, which is one texel. The errors were the qualifiers: the texture coordinate was declared uniform when it should be in, because it comes interpolated from the rasterizer, and the sampler was declared in when it must be uniform."
+},
+{
+"t": 484.98,
+"speaker": "Student",
+"text": "What happens if s is bigger than one?"
+},
+{
+"t": 487.53,
+"speaker": "Teacher",
+"text": "The wrap mode decides. Take s equals one point three. With REPEAT, the default, you keep the fractional part, so point three. With MIRRORED_REPEAT, the integer part is one, which is odd, so you flip and use one minus point three, which is point seven. With CLAMP_TO_EDGE, you just use the last column of texels at the edge."
+},
+{
+"t": 509.09,
+"speaker": "Student",
+"text": "And filtering? I always mix up magnification and minification."
+},
+{
+"t": 513.66,
+"speaker": "Teacher",
+"text": "Think about distance. Close to the camera, one texel is spread over many pixels: that is magnification, and nearest sampling looks blocky. Far away, many texels crowd into one pixel: that is minification, and you get aliasing, shimmering, and moire patterns. For magnification, use LINEAR, which averages the four nearest texels. That is the answer to the practice exam question about which call gives a smoother texture value: texParameteri with LINEAR."
+},
+{
+"t": 545.4,
+"speaker": "Student",
+"text": "Can you do a bilinear example out loud?"
+},
+{
+"t": 548.03,
+"speaker": "Teacher",
+"text": "Sure. Suppose the sample sits a quarter of the way from a texel of forty to a texel of two hundred, and halfway up to a row with eighty and one hundred twenty. On the bottom row, forty plus a quarter of one hundred sixty is eighty. On the top row, eighty plus a quarter of forty is ninety. Halfway between eighty and ninety is eighty five. Nearest sampling would have just picked one of the four."
+},
+{
+"t": 574.47,
+"speaker": "Student",
+"text": "And for minification you use mipmaps."
+},
+{
+"t": 577.21,
+"speaker": "Teacher",
+"text": "Yes. A mipmap is a pyramid of smaller copies, each half the width and half the height, down to one texel. A one thousand twenty four square texture has eleven levels: log base two of one thousand twenty four is ten, plus level zero. Each level has a quarter of the texels, so the whole pyramid costs one third more memory. At draw time, if about eight texels land in a pixel, the GPU uses level three, log base two of eight. The quiz said mipmapping increases performance, reduces interpolation errors and reduces moire, and that was the correct option."
+},
+{
+"t": 616.24,
+"speaker": "Student",
+"text": "What does trilinear mean?"
+},
+{
+"t": 618.2,
+"speaker": "Teacher",
+"text": "LINEAR_MIPMAP_LINEAR. Bilinear filtering inside two neighboring levels, then a linear blend between them. Read the name as filter within a level, mipmap, then how to combine levels. And one warning: the default minification filter expects mipmaps, so if you never generate them your texture samples as black."
+},
+{
+"t": 638.73,
+"speaker": "Student",
+"text": "Environment maps next. How does a cube map work?"
+},
+{
+"t": 642.22,
+"speaker": "Teacher",
+"text": "Put six cameras at the center of the object, each with a ninety degree view, looking along plus and minus x, y and z. The six pictures are the faces of a cube. To shade a point on a shiny object, take the vector from the eye to the point, reflect it about the normal with the reflect function, and look up the cube map in that direction. In the shader the reflection vector is an in variable and the samplerCube is a uniform."
+},
+{
+"t": 670.9,
+"speaker": "Student",
+"text": "How does the GPU know which of the six faces to use?"
+},
+{
+"t": 674.98,
+"speaker": "Teacher",
+"text": "It looks for the component with the largest magnitude, and its sign. For the direction four, one, minus eight, the biggest magnitude is eight, in z, and it is negative, so the minus Z face. The length of the vector does not matter at all."
+},
+{
+"t": 690.74,
+"speaker": "Student",
+"text": "Are there limitations?"
+},
+{
+"t": 692.52,
+"speaker": "Teacher",
+"text": "Four classic ones, and the quiz said all four count. The environment is assumed to be far away. An object cannot reflect itself. There are no multiple reflections between objects. And each reflective object needs its own map. So if a statement says an environment map shows the teapot reflecting its own spout, that is false."
+},
+{
+"t": 715.12,
+"speaker": "Student",
+"text": "Now bump mapping, the week fourteen material. Why not just use a photo of an orange?"
+},
+{
+"t": 720.55,
+"speaker": "Teacher",
+"text": "Because a photo contains the shading of the dimples for one particular light. Move the light, and the dimples keep their old shadows, which looks wrong. A real orange is mostly small variations in shape. Bump mapping keeps the smooth sphere but tilts the normal at each fragment, so the lighting equations treat the surface as if it were dimpled."
+},
+{
+"t": 742.96,
+"speaker": "Student",
+"text": "How do we compute the tilt?"
+},
+{
+"t": 744.91,
+"speaker": "Teacher",
+"text": "Imagine displacing the surface along its normal by a small height function d of u and v. If you differentiate and drop the tiny terms, the new normal is the old normal plus the slope of d in u times n cross p v, plus the slope in v times n cross p u. Both extra vectors lie in the tangent plane. So only the slopes of d matter, and they can be computed from neighboring texels of a height image."
+},
+{
+"t": 773.66,
+"speaker": "Student",
+"text": "And tangent space?"
+},
+{
+"t": 775.4,
+"speaker": "Teacher",
+"text": "It is a little frame that rides on the surface: the tangent t, the normal n, and the binormal b, which is n cross t. In that frame the flat normal is always zero, zero, one. So we store perturbed normals in a normal map, as colors, using two fifty five times n plus one over two. The flat normal becomes one twenty eight, one twenty eight, two fifty five, which is why normal maps look light blue. The shader decodes with two times the color minus one."
+},
+{
+"t": 807.92,
+"speaker": "Student",
+"text": "Where does that happen, the vertex shader or the fragment shader?"
+},
+{
+"t": 811.54,
+"speaker": "Teacher",
+"text": "The fragment shader. The normal has to change inside each triangle, and vertex lighting would only see the bumps at the corners. That is also why bump mapping needs programmable shaders, while environment mapping could be done on older fixed hardware. And because positions never move, the silhouette stays smooth. Displacement mapping, which really moves vertices, is the one that changes the outline."
+},
+{
+"t": 838.0,
+"speaker": "Student",
+"text": "Last topic, blending. What is the formula?"
+},
+{
+"t": 841.32,
+"speaker": "Teacher",
+"text": "The result is alpha times the source color plus one minus alpha times the destination color. You turn it on with enable BLEND and blendFunc with SRC_ALPHA and ONE_MINUS_SRC_ALPHA. Red at alpha a quarter over blue gives a quarter red plus three quarters blue: point two five, zero, point seven five."
+},
+{
+"t": 863.92,
+"speaker": "Student",
+"text": "And order matters?"
+},
+{
+"t": 865.53,
+"speaker": "Teacher",
+"text": "Yes. Draw red then blue at half alpha over white and you get point five, point two five, point seven five. Draw blue then red and you get point seven five, point two five, point five. So draw opaque objects first, then translucent ones from back to front with depthMask false, so they do not block each other in the depth buffer. And framebuffer objects let you render into a texture, for dynamic environment maps, shadows, picking, or image processing like that diffusion shader."
+},
+{
+"t": 899.29,
+"speaker": "Student",
+"text": "Can you give me the exam summary?"
+},
+{
+"t": 901.56,
+"speaker": "Teacher",
+"text": "Here it is. Precision comes from buffer depth, and thirty two bit color means eight bits per channel. The pipelines merge at the rasterizer. Two step mapping uses a cylinder, sphere or box, and the teapot picture used normals from the intermediate surface. Samplers are uniforms and texture coordinates are in variables. LINEAR with texParameteri gives smoother values; many texels per pixel is minification, fixed by mipmaps that cost one third extra. Cube map faces come from the largest component, and environment maps cannot show self reflections. Bump mapping perturbs normals in the fragment shader and leaves the silhouette smooth. And with statement pair questions, judge each statement separately and keep the order."
+},
+{
+"t": 950.15,
+"speaker": "Student",
+"text": "That helps a lot. Thanks."
+}
+]

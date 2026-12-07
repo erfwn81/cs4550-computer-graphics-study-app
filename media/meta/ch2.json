@@ -1,0 +1,410 @@
+{
+ "videos": [
+  {
+   "id": "ch2-lecture",
+   "chapter": "ch2",
+   "kind": "lecture",
+   "title": "Chapter 2: Graphics Programming",
+   "file": "ch2-lecture.mp4",
+   "duration": 1919.8,
+   "size": 28553964,
+   "poster": "media/posters/ch2-lecture.jpg",
+   "vtt": "media/captions/ch2-lecture.vtt",
+   "transcript": "media/transcripts/ch2-lecture.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Graphics Programming",
+     "slide": 0
+    },
+    {
+     "t": 42.97,
+     "title": "Roadmap",
+     "slide": 1
+    },
+    {
+     "t": 86.2,
+     "title": "The Sierpinski gasket",
+     "slide": 2
+    },
+    {
+     "t": 95.12,
+     "title": "The random algorithm",
+     "slide": 3
+    },
+    {
+     "t": 154.16,
+     "title": "Three ways to organize the program",
+     "slide": 4
+    },
+    {
+     "t": 211.56,
+     "title": "Generating the points",
+     "slide": 5
+    },
+    {
+     "t": 275.59,
+     "title": "The WebGL API",
+     "slide": 6
+    },
+    {
+     "t": 289.37,
+     "title": "Seven categories of graphics functions",
+     "slide": 7
+    },
+    {
+     "t": 346.58,
+     "title": "The pipeline as a state machine",
+     "slide": 8
+    },
+    {
+     "t": 399.79,
+     "title": "The pipeline a draw call runs",
+     "slide": 9
+    },
+    {
+     "t": 471.84,
+     "title": "From your numbers to pixels",
+     "slide": 10
+    },
+    {
+     "t": 525.36,
+     "title": "Mouse pixels to NDC",
+     "slide": 11
+    },
+    {
+     "t": 596.58,
+     "title": "Primitives and attributes",
+     "slide": 12
+    },
+    {
+     "t": 606.5,
+     "title": "Points and the three line modes",
+     "slide": 13
+    },
+    {
+     "t": 655.35,
+     "title": "The three triangle modes",
+     "slide": 14
+    },
+    {
+     "t": 707.18,
+     "title": "Counting with n vertices",
+     "slide": 15
+    },
+    {
+     "t": 767.88,
+     "title": "Simple, convex and flat",
+     "slide": 16
+    },
+    {
+     "t": 821.26,
+     "title": "Triangulation, text and curves",
+     "slide": 17
+    },
+    {
+     "t": 880.89,
+     "title": "Check yourself: strips",
+     "slide": 18
+    },
+    {
+     "t": 913.94,
+     "title": "Color and viewing",
+     "slide": 19
+    },
+    {
+     "t": 920.84,
+     "title": "Additive and subtractive color",
+     "slide": 20
+    },
+    {
+     "t": 977.85,
+     "title": "Indexed color by the numbers",
+     "slide": 21
+    },
+    {
+     "t": 1038.02,
+     "title": "Four ways to set a color",
+     "slide": 22
+    },
+    {
+     "t": 1092.16,
+     "title": "The default view volume",
+     "slide": 23
+    },
+    {
+     "t": 1151.27,
+     "title": "Canvas, aspect ratio and viewport",
+     "slide": 24
+    },
+    {
+     "t": 1202.21,
+     "title": "Viewport arithmetic",
+     "slide": 25
+    },
+    {
+     "t": 1267.37,
+     "title": "The gasket program",
+     "slide": 26
+    },
+    {
+     "t": 1274.02,
+     "title": "The HTML file",
+     "slide": 27
+    },
+    {
+     "t": 1337.98,
+     "title": "init: context, state, shaders",
+     "slide": 28
+    },
+    {
+     "t": 1402.11,
+     "title": "Buffer and attribute: the data path",
+     "slide": 29
+    },
+    {
+     "t": 1463.66,
+     "title": "The two shaders",
+     "slide": 30
+    },
+    {
+     "t": 1535.27,
+     "title": "Check yourself: qualifiers",
+     "slide": 31
+    },
+    {
+     "t": 1578.62,
+     "title": "Render, and the recursive version",
+     "slide": 32
+    },
+    {
+     "t": 1639.82,
+     "title": "The 3D gasket needs hidden-surface removal",
+     "slide": 33
+    },
+    {
+     "t": 1711.98,
+     "title": "Common mistakes",
+     "slide": 34
+    },
+    {
+     "t": 1763.62,
+     "title": "Exam tips",
+     "slide": 35
+    },
+    {
+     "t": 1822.64,
+     "title": "Check yourself: hidden surfaces",
+     "slide": 36
+    },
+    {
+     "t": 1851.27,
+     "title": "Summary",
+     "slide": 37
+    }
+   ]
+  },
+  {
+   "id": "ch2-review",
+   "chapter": "ch2",
+   "kind": "review",
+   "title": "Chapter 2 quick review",
+   "file": "ch2-review.mp4",
+   "duration": 342.0,
+   "size": 4810144,
+   "poster": "media/posters/ch2-review.jpg",
+   "vtt": "media/captions/ch2-review.vtt",
+   "transcript": "media/transcripts/ch2-review.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Chapter 2 in ten slides",
+     "slide": 0
+    },
+    {
+     "t": 14.25,
+     "title": "Counting formulas",
+     "slide": 1
+    },
+    {
+     "t": 54.5,
+     "title": "The buffer calls, in order",
+     "slide": 2
+    },
+    {
+     "t": 96.05,
+     "title": "Stride and offset in bytes",
+     "slide": 3
+    },
+    {
+     "t": 120.31,
+     "title": "Shader qualifiers",
+     "slide": 4
+    },
+    {
+     "t": 157.84,
+     "title": "Pipeline and modes",
+     "slide": 5
+    },
+    {
+     "t": 194.64,
+     "title": "Viewing and the canvas",
+     "slide": 6
+    },
+    {
+     "t": 233.49,
+     "title": "Color facts",
+     "slide": 7
+    },
+    {
+     "t": 274.33,
+     "title": "Typical traps",
+     "slide": 8
+    },
+    {
+     "t": 312.89,
+     "title": "Before the quiz",
+     "slide": 9
+    }
+   ]
+  },
+  {
+   "id": "ch2-buffer-path",
+   "chapter": "ch2",
+   "kind": "explainer",
+   "title": "From a JavaScript array to a shader input",
+   "file": "ch2-buffer-path.mp4",
+   "duration": 239.2,
+   "size": 3449077,
+   "poster": "media/posters/ch2-buffer-path.jpg",
+   "vtt": "media/captions/ch2-buffer-path.vtt",
+   "transcript": "media/transcripts/ch2-buffer-path.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "The problem",
+     "slide": 0
+    },
+    {
+     "t": 33.87,
+     "title": "Step 1: raw floats",
+     "slide": 1
+    },
+    {
+     "t": 76.88,
+     "title": "Step 2: create, bind, fill",
+     "slide": 2
+    },
+    {
+     "t": 113.26,
+     "title": "Step 3: find and describe the input",
+     "slide": 3
+    },
+    {
+     "t": 167.03,
+     "title": "Interleaving: stride and offset",
+     "slide": 4
+    },
+    {
+     "t": 198.11,
+     "title": "Where the path breaks",
+     "slide": 5
+    }
+   ]
+  },
+  {
+   "id": "ch2-strips-fans",
+   "chapter": "ch2",
+   "kind": "explainer",
+   "title": "Strips versus fans: counting triangles",
+   "file": "ch2-strips-fans.mp4",
+   "duration": 237.8,
+   "size": 3374056,
+   "poster": "media/posters/ch2-strips-fans.jpg",
+   "vtt": "media/captions/ch2-strips-fans.vtt",
+   "transcript": "media/transcripts/ch2-strips-fans.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Three ways to read the same list",
+     "slide": 0
+    },
+    {
+     "t": 28.59,
+     "title": "The strip rule",
+     "slide": 1
+    },
+    {
+     "t": 81.03,
+     "title": "The fan rule",
+     "slide": 2
+    },
+    {
+     "t": 124.3,
+     "title": "One square, three ways",
+     "slide": 3
+    },
+    {
+     "t": 163.81,
+     "title": "Why it matters: a grid",
+     "slide": 4
+    },
+    {
+     "t": 202.47,
+     "title": "Sphere: strips and fans together",
+     "slide": 5
+    }
+   ]
+  },
+  {
+   "id": "ch2-qualifiers",
+   "chapter": "ch2",
+   "kind": "explainer",
+   "title": "Shader qualifiers: in, out and uniform",
+   "file": "ch2-qualifiers.mp4",
+   "duration": 218.1,
+   "size": 3048635,
+   "poster": "media/posters/ch2-qualifiers.jpg",
+   "vtt": "media/captions/ch2-qualifiers.vtt",
+   "transcript": "media/transcripts/ch2-qualifiers.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Who writes, who reads",
+     "slide": 0
+    },
+    {
+     "t": 35.12,
+     "title": "The decision rule",
+     "slide": 1
+    },
+    {
+     "t": 86.18,
+     "title": "Interpolation in action",
+     "slide": 2
+    },
+    {
+     "t": 133.23,
+     "title": "Sending a uniform",
+     "slide": 3
+    },
+    {
+     "t": 179.54,
+     "title": "Qualifier traps",
+     "slide": 4
+    }
+   ]
+  }
+ ],
+ "audio": [
+  {
+   "id": "ch2-podcast",
+   "chapter": "ch2",
+   "title": "Chapter 2 podcast: Graphics Programming",
+   "file": "ch2-podcast.mp3",
+   "duration": 1010.5,
+   "size": 8084494,
+   "transcript": "media/transcripts/ch2-podcast.json"
+  }
+ ]
+}

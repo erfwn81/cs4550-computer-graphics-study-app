@@ -1,0 +1,158 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:04.994
+Picking means the user points at something and the program learns which object it was.
+
+2
+00:00:05.174 --> 00:00:08.097
+The answer we want is an object, not a position.
+
+3
+00:00:08.277 --> 00:00:12.095
+That is hard because the rendering pipeline is a one way street.
+
+4
+00:00:12.275 --> 00:00:20.126
+Vertices become primitives, primitives become fragments, fragments become pixels, and the hardware cannot run that backwards.
+
+5
+00:00:20.306 --> 00:00:23.890
+A finished pixel has no memory of which primitive produced it.
+
+6
+00:00:24.070 --> 00:00:28.891
+And the answer may not even be unique, since several objects can cover the same pixel.
+
+7
+00:00:29.071 --> 00:00:34.725
+Long ago, light pens made picking easy because the display list was drawn at precise times.
+
+8
+00:00:34.905 --> 00:00:36.270
+Today we need a trick.
+
+9
+00:00:36.900 --> 00:00:38.671
+There are four classic approaches.
+
+10
+00:00:38.851 --> 00:00:44.952
+Selection shrinks the clipping region around the cursor and records which primitives survive into a hit list.
+
+11
+00:00:45.132 --> 00:00:48.801
+It existed in old OpenGL and is deprecated now.
+
+12
+00:00:48.981 --> 00:00:59.264
+Ray casting shoots a ray from the center of projection through the mouse position and finds the nearest intersection: natural for ray tracers, extra work for a pipeline.
+
+13
+00:00:59.444 --> 00:01:09.023
+Bounding boxes test the click against each object's axis-aligned extent; it is fast, but a click in the empty corner of a box still counts as a hit.
+
+14
+00:01:09.203 --> 00:01:17.053
+Picking with color costs one extra render pass, but it is exact to the pixel and uses only what WebGL already offers.
+
+15
+00:01:17.683 --> 00:01:19.305
+The idea in one picture.
+
+16
+00:01:19.485 --> 00:01:23.623
+Render the scene a second time into a color buffer that is never displayed.
+
+17
+00:01:23.803 --> 00:01:29.307
+In that pass, every object is drawn in its own unique flat color, which acts as its ID.
+
+18
+00:01:29.487 --> 00:01:33.647
+When the user clicks, read the one pixel under the cursor from the hidden buffer.
+
+19
+00:01:33.827 --> 00:01:38.414
+Here it is pure green, and the table says green is object two, the triangle.
+
+20
+00:01:38.594 --> 00:01:40.685
+Then render the real scene as usual.
+
+21
+00:01:40.865 --> 00:01:43.489
+The user never sees the strange flat colors.
+
+22
+00:01:44.119 --> 00:01:45.761
+Let us do the read with numbers.
+
+23
+00:01:45.941 --> 00:01:58.272
+The canvas is four hundred by three hundred, the mouse is at pixel one twenty, fifty measured from the top left, and each object's id is stored in the red channel as id over two fifty five.
+
+24
+00:01:58.702 --> 00:02:03.694
+Read pixels uses WebGL's convention, with rows counted from the bottom.
+
+25
+00:02:03.874 --> 00:02:10.701
+Row fifty from the top is row three hundred minus one minus fifty, which is two forty nine, from the bottom.
+
+26
+00:02:11.131 --> 00:02:20.005
+So we call read pixels at one twenty, two forty nine, for a one by one block, in RGBA unsigned bytes, into a four byte array.
+
+27
+00:02:20.435 --> 00:02:27.027
+If it returns two, zero, zero, two fifty five, the red byte is two, so the user clicked object two.
+
+28
+00:02:27.207 --> 00:02:31.026
+All zeros in red means the black background: nothing was picked.
+
+29
+00:02:31.656 --> 00:02:32.957
+Here is the pick pass.
+
+30
+00:02:33.137 --> 00:02:41.095
+Bind the off-screen framebuffer, clear it to black, and draw every object with a uniform color whose red byte is its index plus one.
+
+31
+00:02:41.275 --> 00:02:48.848
+Then read the pixel under the mouse, flipping y, and unbind the framebuffer so normal rendering goes back to the visible canvas.
+
+32
+00:02:49.278 --> 00:02:55.529
+The hidden buffer is a framebuffer object with a texture or renderbuffer attached as its color attachment.
+
+33
+00:02:55.709 --> 00:03:02.301
+Chapter 7 covers framebuffer objects in detail, and it is where the textbook finishes developing this method.
+
+34
+00:03:02.931 --> 00:03:04.232
+Pitfalls to avoid.
+
+35
+00:03:04.412 --> 00:03:11.089
+Use flat colors only: lighting, blending or antialiasing would change the stored color and break the lookup.
+
+36
+00:03:11.269 --> 00:03:15.451
+Keep the depth test on so that where objects overlap, the front one wins.
+
+37
+00:03:15.631 --> 00:03:18.703
+Flip y, because read pixels counts from the bottom.
+
+38
+00:03:18.883 --> 00:03:26.157
+Remember that read pixels is slow, since it pulls data back against the pipeline; call it once per click, not every frame.
+
+39
+00:03:26.337 --> 00:03:31.927
+And reserve black, id zero, for the background, so that clicking empty space returns nothing.
+

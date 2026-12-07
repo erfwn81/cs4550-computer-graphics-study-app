@@ -1,0 +1,174 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:04.418
+Every lighting term except ambient needs a correct unit normal.
+
+2
+00:00:04.598 --> 00:00:13.729
+In this explainer we compute normals for triangles and spheres, average them for smooth shading, and then see why transforming them needs a special matrix.
+
+3
+00:00:14.359 --> 00:00:23.425
+Take the front face of a pyramid with apex A at zero, one, zero and base corners B and C, listed counter-clockwise as seen from the front.
+
+4
+00:00:23.855 --> 00:00:31.578
+The edge vectors are B minus A, which is minus one, minus one, one, and C minus A, which is one, minus one, one.
+
+5
+00:00:32.008 --> 00:00:39.048
+Their cross product: the x component is minus one times one minus one times minus one, which is zero.
+
+6
+00:00:39.228 --> 00:00:44.092
+The y component is one times one minus minus one times one, which is two.
+
+7
+00:00:44.272 --> 00:00:50.053
+The z component is minus one times minus one minus minus one times one, which is two.
+
+8
+00:00:50.233 --> 00:00:51.535
+So zero, two, two.
+
+9
+00:00:51.965 --> 00:00:58.365
+Divide by root eight to get zero, zero point seven zero seven, zero point seven zero seven.
+
+10
+00:00:58.545 --> 00:01:01.425
+It points up and forward, out of the face, as it should.
+
+11
+00:01:01.605 --> 00:01:03.759
+Swapping B and C would point it inward.
+
+12
+00:01:04.389 --> 00:01:12.411
+For Gouraud or Phong shading, a vertex shared by several faces gets one normal: the normalized average of the face normals.
+
+13
+00:01:12.591 --> 00:01:26.308
+Suppose a vertex is shared by two faces with normals zero, zero point seven zero seven, zero point seven zero seven and zero point seven zero seven, zero point seven zero seven, zero.
+
+14
+00:01:26.488 --> 00:01:34.829
+The sum is zero point seven zero seven, one point four one four, zero point seven zero seven, whose length is root three.
+
+15
+00:01:35.009 --> 00:01:41.943
+Dividing gives about zero point four zero eight, zero point eight one six, zero point four zero eight.
+
+16
+00:01:42.123 --> 00:01:46.283
+For a sphere we can skip all this, because the exact normal at p is p.
+
+17
+00:01:46.913 --> 00:01:48.534
+Now transform the object.
+
+18
+00:01:48.714 --> 00:01:54.111
+On the left, a surface runs along one, one with normal minus one, one over root two.
+
+19
+00:01:54.291 --> 00:01:55.785
+Scale by two in x.
+
+20
+00:01:55.965 --> 00:01:58.098
+The surface now runs along two, one.
+
+21
+00:01:58.278 --> 00:02:07.771
+If we apply the same scaling to the normal, we get minus two, one, the red vector, and its dot product with two, one is minus four plus one, minus three.
+
+22
+00:02:07.951 --> 00:02:09.189
+Not perpendicular.
+
+23
+00:02:09.369 --> 00:02:12.697
+The lighting would use a wrong normal and the shading would be wrong.
+
+24
+00:02:12.877 --> 00:02:15.095
+The green vector is the correct normal.
+
+25
+00:02:15.275 --> 00:02:16.363
+How do we get it?
+
+26
+00:02:16.993 --> 00:02:19.681
+We want dot products with tangents to stay zero.
+
+27
+00:02:20.111 --> 00:02:28.005
+A tangent t satisfies n transpose t equals zero, and tangents transform like positions, t prime equals M t.
+
+28
+00:02:28.435 --> 00:02:30.376
+We look for a matrix N for normals.
+
+29
+00:02:30.556 --> 00:02:38.193
+The new dot product is N n transpose times M t, which equals n transpose times N transpose M times t.
+
+30
+00:02:38.623 --> 00:02:44.277
+If N transpose times M is the identity, this is n transpose t, which is zero.
+
+31
+00:02:44.457 --> 00:02:47.102
+So N is the inverse of M, transposed.
+
+32
+00:02:47.282 --> 00:02:51.101
+M here is the upper-left three by three of the model-view matrix.
+
+33
+00:02:51.531 --> 00:02:52.832
+Check with our example.
+
+34
+00:02:53.012 --> 00:02:59.263
+The inverse of the scale two, one is one half, one, and transposing a diagonal matrix changes nothing.
+
+35
+00:02:59.443 --> 00:03:06.611
+N n is proportional to minus one half, one, and its dot product with two, one is minus one plus one, zero.
+
+36
+00:03:06.791 --> 00:03:07.836
+Perpendicular.
+
+37
+00:03:08.466 --> 00:03:10.599
+When can we skip the inverse transpose?
+
+38
+00:03:10.779 --> 00:03:16.966
+For a rotation, the inverse is the transpose, so the inverse transpose is the rotation itself.
+
+39
+00:03:17.146 --> 00:03:22.650
+That is why the textbook’s rotating cube simply multiplies the normal by the model-view matrix.
+
+40
+00:03:22.830 --> 00:03:26.755
+Translations do not affect vectors, because their w is zero.
+
+41
+00:03:26.935 --> 00:03:31.095
+A uniform scale changes only the length, and normalize fixes that.
+
+42
+00:03:31.275 --> 00:03:35.265
+Only non-uniform scaling and shear really need the normal matrix.
+
+43
+00:03:35.445 --> 00:03:46.261
+In MV.js, normal matrix of the model-view with the flag true returns the three by three inverse transpose, which you send with uniform matrix three f v.
+

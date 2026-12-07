@@ -1,0 +1,158 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:13.207
+This explainer derives the perspective matrix step by step and then uses the result to explain one of the most practical facts in real-time graphics: depth precision is uneven, and the near plane controls it.
+
+2
+00:00:13.837 --> 00:00:15.907
+Perspective needs a division by z.
+
+3
+00:00:16.087 --> 00:00:23.831
+A matrix cannot divide, but it can put minus z into the w component, and the hardware divides by w afterwards.
+
+4
+00:00:24.011 --> 00:00:33.653
+With the projection plane at z equals minus one, this matrix gives minus x over z and minus y over z, exactly the perspective projection.
+
+5
+00:00:33.833 --> 00:00:38.569
+The problem is the third component: after the divide it is always minus one.
+
+6
+00:00:38.749 --> 00:00:44.445
+Every point loses its depth, the matrix is singular, and the z-buffer would have nothing to compare.
+
+7
+00:00:45.075 --> 00:00:52.073
+Keep the first, second and fourth rows, which do the projection, and put two unknowns, alpha and beta, in the third row.
+
+8
+00:00:52.253 --> 00:01:08.189
+Now z goes to alpha z plus beta, and after dividing by minus z, the new depth is minus alpha minus beta over z. x and y are still projected exactly as before, but the depth survives, and the matrix is no longer singular.
+
+9
+00:01:08.369 --> 00:01:12.913
+We get to choose alpha and beta so that the frustum lands in the canonical cube.
+
+10
+00:01:13.543 --> 00:01:17.617
+We want the near plane to land at minus one and the far plane at plus one.
+
+11
+00:01:18.047 --> 00:01:23.125
+At z equals minus n, minus beta over z becomes plus beta over n.
+
+12
+00:01:23.305 --> 00:01:27.145
+So minus alpha plus beta over n must equal minus one.
+
+13
+00:01:27.575 --> 00:01:33.036
+At z equals minus f, minus alpha plus beta over f must equal plus one.
+
+14
+00:01:33.466 --> 00:01:40.485
+Subtract the second equation from the first: beta times one over n minus one over f equals minus two.
+
+15
+00:01:40.665 --> 00:01:49.006
+One over n minus one over f is f minus n over f n, so beta equals minus two f n over f minus n.
+
+16
+00:01:49.436 --> 00:01:59.889
+Substitute back: alpha equals beta over n plus one, which is minus two f over f minus n plus one, giving minus f plus n over f minus n.
+
+17
+00:02:00.069 --> 00:02:05.019
+These are exactly the entries in the third row of the WebGL perspective matrix.
+
+18
+00:02:05.649 --> 00:02:14.374
+Our N assumed a frustum with sides at forty five degrees, the planes x equals plus or minus z and y equals plus or minus z.
+
+19
+00:02:14.554 --> 00:02:17.775
+A real frustum may be narrower, wider, or off center.
+
+20
+00:02:17.955 --> 00:02:24.654
+So the textbook first shears it, moving the center of the near rectangle onto the z axis, which makes it symmetric.
+
+21
+00:02:24.834 --> 00:02:29.719
+Then it scales x and y so the sides sit at forty five degrees, without touching z.
+
+22
+00:02:29.899 --> 00:02:31.414
+Finally it applies N.
+
+23
+00:02:31.594 --> 00:02:43.029
+The product N times S times H is the perspective matrix that frustum returns, and with a symmetric frustum the shear disappears, giving the simpler matrix that perspective returns.
+
+24
+00:02:43.659 --> 00:02:50.293
+Plug alpha and beta back in and the depth after the divide is a constant plus a multiple of one over z.
+
+25
+00:02:50.473 --> 00:02:51.796
+That is a hyperbola.
+
+26
+00:02:51.976 --> 00:02:53.192
+Two consequences.
+
+27
+00:02:53.372 --> 00:03:00.967
+First, it is monotonic: if one point is farther than another, its depth is larger, so the z-buffer still sorts correctly.
+
+28
+00:03:01.147 --> 00:03:02.896
+Second, it is very uneven.
+
+29
+00:03:03.076 --> 00:03:06.425
+The curve shoots up right after the near plane and then flattens.
+
+30
+00:03:06.605 --> 00:03:14.307
+Most of the range from minus one to one is used up close to the camera, and distant objects share a thin slice near plus one.
+
+31
+00:03:14.487 --> 00:03:18.775
+Compare the dashed straight line, which is what orthographic projection gives.
+
+32
+00:03:19.405 --> 00:03:20.834
+Let us put numbers on it.
+
+33
+00:03:21.264 --> 00:03:31.717
+With near one and far one hundred, distance two maps to zero point zero one, distance ten to zero point eight one eight, and distance fifty to zero point nine eight.
+
+34
+00:03:31.897 --> 00:03:34.969
+Half the range is spent between distances one and two.
+
+35
+00:03:35.399 --> 00:03:42.461
+With near one tenth, distance one already maps to zero point eight, and distance ten to zero point nine eight two.
+
+36
+00:03:42.891 --> 00:03:46.624
+With near one hundredth, distance one maps to zero point nine eight.
+
+37
+00:03:46.804 --> 00:03:56.297
+The entire visible scene must share the last one percent of the range, and with a fixed number of depth bits, distant surfaces round to the same value and fight.
+
+38
+00:03:56.727 --> 00:04:02.231
+The rule: precision depends on the ratio far over near, and near matters far more than far.
+
+39
+00:04:02.411 --> 00:04:06.166
+Push near out as far as your scene allows before worrying about far.
+

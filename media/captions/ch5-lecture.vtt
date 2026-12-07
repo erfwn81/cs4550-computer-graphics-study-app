@@ -1,0 +1,1282 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:06.359
+This chapter answers one question: how does a three dimensional scene become a flat picture on the screen?
+
+2
+00:00:06.539 --> 00:00:14.070
+We will start with the classical views that architects and engineers draw by hand, because the names of those views show up on quizzes.
+
+3
+00:00:14.250 --> 00:00:27.135
+Then we will place a camera with the lookAt function, choose a lens with ortho, frustum or perspective, and see how every projection is squeezed into the same standard cube so the rest of the pipeline never changes.
+
+4
+00:00:27.315 --> 00:00:33.630
+We will finish with hidden-surface removal: how the GPU decides which surface is in front at each pixel.
+
+5
+00:00:33.810 --> 00:00:41.874
+This is final exam material, and the Week 8 and Week 9 quizzes were built around it, so we will go slowly and work through real numbers.
+
+6
+00:00:42.504 --> 00:00:43.592
+Here is the plan.
+
+7
+00:00:43.772 --> 00:00:51.324
+First, classical viewing: what a projector is, what the center of projection is, and how parallel and perspective views differ.
+
+8
+00:00:51.504 --> 00:01:00.037
+Second, the camera: why moving the camera is the same as moving the world the opposite way, and how lookAt builds the camera frame from three points.
+
+9
+00:01:00.217 --> 00:01:10.052
+Third, the lens: the orthographic and perspective projection matrices, and the idea of normalization, which turns every view volume into the same cube.
+
+10
+00:01:10.232 --> 00:01:15.437
+We will also see why perspective depth is nonlinear and why that matters for the depth buffer.
+
+11
+00:01:15.617 --> 00:01:21.143
+Fourth, hidden-surface removal with back-face culling, the z-buffer and the painter's algorithm.
+
+12
+00:01:21.323 --> 00:01:27.488
+Finally, two applications: drawing meshes with polygon offset, and making shadows by projection.
+
+13
+00:01:28.118 --> 00:01:30.123
+Let us begin with classical viewing.
+
+14
+00:01:30.303 --> 00:01:36.277
+Long before computers, architects and engineers drew views by hand, and they gave those views names.
+
+15
+00:01:36.457 --> 00:01:40.403
+Computer graphics can produce all of them, but it thinks about them differently.
+
+16
+00:01:40.583 --> 00:01:45.149
+Knowing the names and what each view preserves is the first thing the quizzes test.
+
+17
+00:01:45.779 --> 00:01:49.704
+Every view has objects, a viewer, projectors and a projection plane.
+
+18
+00:01:49.884 --> 00:01:54.215
+A projector is a straight line that carries a point of the object to the picture.
+
+19
+00:01:54.395 --> 00:01:59.152
+On the left, all projectors meet at one point, the center of projection, or COP.
+
+20
+00:01:59.332 --> 00:02:03.641
+That is a perspective view, and the COP plays the role of the lens center.
+
+21
+00:02:03.821 --> 00:02:07.171
+Now imagine sliding the COP farther and farther away.
+
+22
+00:02:07.351 --> 00:02:13.175
+The projectors become more and more parallel, and in the limit they all share one direction of projection.
+
+23
+00:02:13.355 --> 00:02:15.360
+That is a parallel view, on the right.
+
+24
+00:02:15.540 --> 00:02:21.961
+Because the surface is a plane and the projectors are lines, both are called planar geometric projections.
+
+25
+00:02:22.141 --> 00:02:23.720
+Both map lines to lines.
+
+26
+00:02:23.900 --> 00:02:28.103
+Parallel views keep parallel lines parallel; perspective views do not.
+
+27
+00:02:28.733 --> 00:02:31.079
+This tree organizes all the named views.
+
+28
+00:02:31.259 --> 00:02:39.259
+Parallel views split into orthographic, where the projectors are perpendicular to the plane, and oblique, where they hit the plane at an angle.
+
+29
+00:02:39.439 --> 00:02:50.831
+Orthographic views are either multiview, the front, top and side drawings used in engineering, or axonometric, where the object is tilted so you see several faces at once.
+
+30
+00:02:51.011 --> 00:02:55.065
+Axonometric views are isometric, dimetric or trimetric.
+
+31
+00:02:55.245 --> 00:03:00.898
+On the perspective side, the views are named by the number of vanishing points: one, two or three.
+
+32
+00:03:01.078 --> 00:03:07.158
+The rule is simple: count the principal directions of the object that are not parallel to the projection plane.
+
+33
+00:03:07.338 --> 00:03:09.791
+That count is the number of vanishing points.
+
+34
+00:03:09.971 --> 00:03:15.923
+In computer graphics, all of these are just one of two projection types with a particular camera placement.
+
+35
+00:03:16.553 --> 00:03:20.564
+Look at the corner of the cube nearest to you and the three edges that meet there.
+
+36
+00:03:20.744 --> 00:03:34.504
+In an isometric view the projection plane is placed symmetrically with respect to all three faces at that corner, so the three projected edges make equal angles of one hundred twenty degrees and are shortened by the same factor.
+
+37
+00:03:34.684 --> 00:03:37.521
+That is why lengths can still be measured along the axes.
+
+38
+00:03:37.701 --> 00:03:42.544
+In a dimetric view the plane is symmetric to two faces, so two angles are equal.
+
+39
+00:03:42.724 --> 00:03:45.348
+In a trimetric view no angles are equal.
+
+40
+00:03:45.528 --> 00:03:49.795
+All three keep parallel lines parallel, but a circle turns into an ellipse.
+
+41
+00:03:49.975 --> 00:03:54.284
+These pictures were computed as true orthographic projections of a cube.
+
+42
+00:03:54.464 --> 00:04:03.168
+A Week 8 quiz showed exactly this kind of figure with theta one equal to theta two equal to theta three; the answer was isometric.
+
+43
+00:04:03.798 --> 00:04:10.198
+Perspective views shrink objects with distance, which looks natural but means you cannot measure from the picture.
+
+44
+00:04:10.378 --> 00:04:16.202
+Lines that are parallel in space but not parallel to the projection plane meet at a vanishing point.
+
+45
+00:04:16.382 --> 00:04:18.707
+On the left, the box faces us square on.
+
+46
+00:04:18.887 --> 00:04:25.927
+Its width and height directions are parallel to the plane, so only the depth edges converge: one-point perspective.
+
+47
+00:04:26.107 --> 00:04:31.398
+On the right, the box is turned so that only the vertical direction is parallel to the plane.
+
+48
+00:04:31.578 --> 00:04:39.045
+Vertical edges stay vertical, and the two horizontal directions run to two points on the horizon: two-point perspective.
+
+49
+00:04:39.225 --> 00:04:44.835
+Tilt the camera up at a skyscraper and the verticals converge too, giving three-point perspective.
+
+50
+00:04:45.015 --> 00:04:48.279
+Both pictures were drawn with a real perspective projection.
+
+51
+00:04:48.909 --> 00:04:50.125
+Pause and decide.
+
+52
+00:04:50.305 --> 00:04:55.639
+A circle on the front face must stay a circle, and you must still see the top and side faces.
+
+53
+00:04:55.819 --> 00:04:57.525
+Take a moment before the answer.
+
+54
+00:04:57.955 --> 00:04:59.705
+The answer is B, oblique.
+
+55
+00:04:59.885 --> 00:05:11.831
+In an oblique projection the projectors are parallel but not perpendicular to the plane, so any face parallel to the plane keeps its true shape, and the slanted projectors also reveal the other faces.
+
+56
+00:05:12.011 --> 00:05:19.094
+Isometric shows several faces, but because every face is tilted relative to the plane, circles become ellipses.
+
+57
+00:05:19.274 --> 00:05:26.421
+Two-point perspective tilts the front face away from the plane and adds foreshortening, so the circle is distorted as well.
+
+58
+00:05:26.601 --> 00:05:33.257
+The price of oblique views is that they look a little unnatural, because real lenses keep the film parallel to the lens.
+
+59
+00:05:33.887 --> 00:05:36.425
+Now we move from drawing boards to computers.
+
+60
+00:05:36.605 --> 00:05:39.720
+A graphics API does not have an isometric button.
+
+61
+00:05:39.900 --> 00:05:44.721
+Instead it separates two jobs: placing and aiming the camera, and choosing the lens.
+
+62
+00:05:44.901 --> 00:05:46.992
+This section is about the first job.
+
+63
+00:05:47.622 --> 00:05:49.563
+Here is the whole viewing pipeline.
+
+64
+00:05:49.743 --> 00:05:59.023
+The model-view matrix takes vertices from object coordinates to eye coordinates, where the camera sits at the origin looking down the negative z axis.
+
+65
+00:05:59.203 --> 00:06:07.353
+The projection matrix then applies the lens and produces clip coordinates, which is what the vertex shader writes into gl Position.
+
+66
+00:06:07.533 --> 00:06:17.431
+After that the hardware clips, divides by w to get normalized device coordinates in the cube from minus one to one, and the viewport maps that cube to pixels.
+
+67
+00:06:17.611 --> 00:06:24.630
+In the shader, the order matters: matrices act on column vectors, so the matrix next to the vertex acts first.
+
+68
+00:06:24.810 --> 00:06:28.266
+Projection times model-view times position is correct.
+
+69
+00:06:28.446 --> 00:06:31.902
+A Week 8 quiz asked you to spot the reversed order as a bug.
+
+70
+00:06:32.532 --> 00:06:39.871
+With an identity model-view matrix the camera sits at the origin, inside the objects we usually build around the origin.
+
+71
+00:06:40.051 --> 00:06:41.480
+We have to separate them.
+
+72
+00:06:41.660 --> 00:06:46.695
+We can move the camera back along plus z, or move the objects forward along minus z.
+
+73
+00:06:46.875 --> 00:06:51.056
+The picture is identical, because only the relative position matters.
+
+74
+00:06:51.236 --> 00:06:57.337
+The matrix we load moves the objects, so backing the camera up by d means translate by minus d.
+
+75
+00:06:57.517 --> 00:07:02.168
+In general, if the camera moves by C, the model-view matrix is C inverse.
+
+76
+00:07:02.348 --> 00:07:13.975
+To view an object from the plus x axis, rotate the objects by minus ninety degrees about y and then push them away; in code, the transformation applied last is written first.
+
+77
+00:07:14.155 --> 00:07:22.944
+Since we only use rotations and translations, the camera transformation is a rigid body transformation, which was a Week 8 quiz answer.
+
+78
+00:07:23.574 --> 00:07:40.171
+Working out rotation angles by hand is painful, so APIs let you describe the camera with three things you know: the eye position, a point to look at, and roughly which way is up. lookAt builds an orthonormal frame from them. n is eye minus at, normalized.
+
+79
+00:07:40.351 --> 00:07:58.037
+It points from the target back toward the camera, so the camera looks along minus n, and in eye coordinates n becomes the z axis. u is up cross n, normalized: the camera's right direction, which becomes x. v is n cross u: the true up direction of the camera, which becomes y.
+
+80
+00:07:58.217 --> 00:08:06.025
+The up vector you pass does not need to be perpendicular to the viewing direction; lookAt keeps only the part that lies in the image plane.
+
+81
+00:08:06.205 --> 00:08:10.407
+The three vectors form a right-handed frame: u cross v equals n.
+
+82
+00:08:11.037 --> 00:08:12.552
+Here is a concrete camera.
+
+83
+00:08:12.732 --> 00:08:17.361
+The eye is at three, zero, four and it looks at the origin, with up along y.
+
+84
+00:08:17.541 --> 00:08:19.632
+The thin axes are the world axes.
+
+85
+00:08:19.812 --> 00:08:38.031
+At the eye we attach the camera frame. n, in blue, points back away from the target, along zero point six, zero, zero point eight. u, in red, points to the camera's right: zero point eight, zero, minus zero point six. v, in green, points straight up because this camera is level.
+
+86
+00:08:38.211 --> 00:08:42.627
+The dashed line is the viewing direction, minus n, from the eye to the at point.
+
+87
+00:08:42.807 --> 00:08:52.684
+Notice the colors: u, v and n will become x, y and z in eye coordinates, which is why they are drawn in the red, green, blue axis colors.
+
+88
+00:08:53.314 --> 00:09:00.717
+Let us compute the frame for this camera step by step: eye at three, zero, four, looking at the origin, with up along y.
+
+89
+00:09:01.147 --> 00:09:03.771
+First, eye minus at is three, zero, four.
+
+90
+00:09:03.951 --> 00:09:07.620
+Its length is the square root of nine plus sixteen, which is five.
+
+91
+00:09:07.800 --> 00:09:13.005
+Dividing by five gives n equals zero point six, zero, zero point eight.
+
+92
+00:09:13.435 --> 00:09:15.035
+Next, u is up cross n.
+
+93
+00:09:15.215 --> 00:09:24.261
+With up equal to zero, one, zero, the x component is one times zero point eight minus zero times zero, which is zero point eight.
+
+94
+00:09:24.441 --> 00:09:26.083
+The y component is zero.
+
+95
+00:09:26.263 --> 00:09:33.389
+The z component is zero times zero minus one times zero point six, which is minus zero point six.
+
+96
+00:09:33.569 --> 00:09:35.062
+Its length is already one.
+
+97
+00:09:35.492 --> 00:09:37.007
+Then v is n cross u.
+
+98
+00:09:37.187 --> 00:09:52.781
+Working through the components, x is zero, y is zero point eight times zero point eight minus zero point six times minus zero point six, which is zero point six four plus zero point three six, equal to one, and z is zero.
+
+99
+00:09:52.961 --> 00:09:54.839
+So v is zero, one, zero.
+
+100
+00:09:55.269 --> 00:10:01.178
+Always check. u dot n is zero point four eight minus zero point four eight, which is zero.
+
+101
+00:10:01.358 --> 00:10:04.771
+And u cross v gives back n, so the frame is right-handed.
+
+102
+00:10:04.951 --> 00:10:08.130
+If a check fails, recheck the order of the cross product.
+
+103
+00:10:08.760 --> 00:10:10.637
+Now turn the frame into a matrix.
+
+104
+00:10:10.817 --> 00:10:19.799
+To bring a world point into camera coordinates, first move the eye to the origin, then rotate so u, v and n line up with x, y and z.
+
+105
+00:10:20.229 --> 00:10:23.130
+The rotation has u, v and n as its rows.
+
+106
+00:10:23.310 --> 00:10:28.878
+The translation column is minus u dot eye, minus v dot eye and minus n dot eye.
+
+107
+00:10:29.058 --> 00:10:39.085
+Here u dot eye is two point four minus two point four, which is zero. v dot eye is zero. n dot eye is one point eight plus three point two, which is five.
+
+108
+00:10:39.265 --> 00:10:42.337
+So the last column is zero, zero, minus five.
+
+109
+00:10:42.767 --> 00:10:43.577
+Test it.
+
+110
+00:10:43.757 --> 00:10:55.085
+The at point, the origin, goes to zero, zero, minus five: directly in front of the camera on the negative z axis, five units away, which matches the distance from eye to at.
+
+111
+00:10:55.515 --> 00:11:00.465
+The point three, zero, zero goes to two point four, zero, minus three point two.
+
+112
+00:11:00.645 --> 00:11:03.418
+It is to the right of center and in front of the camera.
+
+113
+00:11:03.598 --> 00:11:13.689
+Its distance from the origin is the square root of five point seven six plus ten point two four, which is four, the same as its distance from the eye in world space.
+
+114
+00:11:13.869 --> 00:11:17.687
+A rigid transformation keeps distances, so this is a good check.
+
+115
+00:11:18.317 --> 00:11:19.384
+Here is the trap.
+
+116
+00:11:19.564 --> 00:11:29.868
+The textbook's look-at section starts from the viewing direction, at minus eye, and some instructor exam options define n that way, pointing from the eye toward the target.
+
+117
+00:11:30.048 --> 00:11:38.709
+If you keep the same formulas, u equals up cross n and v equals n cross u, then flipping n flips u, because u is computed from n.
+
+118
+00:11:38.889 --> 00:11:43.497
+But v is n cross u, and two sign flips cancel, so v stays the same.
+
+119
+00:11:43.677 --> 00:11:48.115
+On Practice Exam 2, the correct option used n equals at minus eye.
+
+120
+00:11:48.295 --> 00:11:56.636
+So when you see answer options, compute both eye minus at and at minus eye, look at the sign of n in the options, and stay consistent.
+
+121
+00:11:56.816 --> 00:12:01.211
+The matrix that lookAt builds is the same either way; only the labels change.
+
+122
+00:12:01.841 --> 00:12:06.897
+A Week 8 quiz described a pilot looking at a bird that flies ahead at the same speed.
+
+123
+00:12:07.077 --> 00:12:08.570
+The plane starts to spin.
+
+124
+00:12:08.750 --> 00:12:15.193
+The pilot has not moved and the bird has not moved, so eye and at are unchanged, but the picture rotates.
+
+125
+00:12:15.373 --> 00:12:20.685
+The only lookAt parameter that changed is up: it controls the twist about the line of sight.
+
+126
+00:12:20.865 --> 00:12:30.763
+One warning: if up is parallel to the viewing direction, for example looking straight down with up along y, then up cross n is zero and the frame is undefined.
+
+127
+00:12:30.943 --> 00:12:32.437
+Choose another up vector.
+
+128
+00:12:32.617 --> 00:12:48.083
+Other APIs describe the same camera differently: the older PHIGS style with a view reference point, a view plane normal and a view up vector; roll, pitch and yaw for flight simulators; and elevation, azimuth and twist for orbiting a target.
+
+129
+00:12:48.713 --> 00:12:50.015
+The camera is placed.
+
+130
+00:12:50.195 --> 00:12:51.539
+Now we choose the lens.
+
+131
+00:12:51.719 --> 00:13:03.153
+We will build the orthographic projection, then perspective, and we will see the key idea of normalization: every projection becomes an orthographic projection of one standard cube.
+
+132
+00:13:03.783 --> 00:13:07.069
+A lens decides what the camera can see, the view volume.
+
+133
+00:13:07.249 --> 00:13:08.849
+For ortho it is a box.
+
+134
+00:13:09.029 --> 00:13:12.698
+For perspective it is a frustum, a pyramid with its tip cut off.
+
+135
+00:13:12.878 --> 00:13:20.878
+The GPU, however, only knows one volume: the cube from minus one to one in every axis, the canonical view volume.
+
+136
+00:13:21.058 --> 00:13:26.029
+So the projection matrix distorts the scene until the chosen volume fills that cube.
+
+137
+00:13:26.209 --> 00:13:28.470
+This is called projection normalization.
+
+138
+00:13:28.650 --> 00:13:39.039
+The payoff is big: one pipeline handles both parallel and perspective views, since you just load a different matrix, and clipping against the flat sides of a cube is simple.
+
+139
+00:13:39.219 --> 00:13:50.995
+The Week 8 quiz stated both facts, that normalization allows a single pipeline and that it converts every projection into an orthogonal projection of the default volume, and both were true.
+
+140
+00:13:51.625 --> 00:13:55.231
+The ortho function builds its matrix from two simple steps.
+
+141
+00:13:55.411 --> 00:13:58.376
+First translate the center of the box to the origin.
+
+142
+00:13:58.556 --> 00:14:00.433
+Then scale each side to length two.
+
+143
+00:14:00.613 --> 00:14:03.003
+Multiply them and you get this matrix.
+
+144
+00:14:03.183 --> 00:14:04.441
+Two details matter.
+
+145
+00:14:04.621 --> 00:14:13.517
+First, near and far are positive distances in front of the camera, so the actual planes are z equals minus near and z equals minus far.
+
+146
+00:14:13.697 --> 00:14:15.745
+Second, the z scale is negative.
+
+147
+00:14:15.925 --> 00:14:26.571
+That flips from right-handed camera coordinates to left-handed clip coordinates, so the near plane goes to minus one and the far plane to plus one: bigger depth means farther.
+
+148
+00:14:26.751 --> 00:14:32.532
+The bottom row is zero, zero, zero, one, so w stays one and the mapping is affine.
+
+149
+00:14:32.712 --> 00:14:33.757
+Depth is linear.
+
+150
+00:14:33.937 --> 00:14:38.951
+Practice Exam 2 asked which two operations this needs: translation and scaling.
+
+151
+00:14:39.581 --> 00:14:48.861
+Let us apply ortho with left minus four, right four, bottom minus two, top two, near two and far ten, to the point two, minus one, minus six.
+
+152
+00:14:49.291 --> 00:14:51.787
+The x scale is two over eight, a quarter.
+
+153
+00:14:51.967 --> 00:14:54.249
+The y scale is two over four, a half.
+
+154
+00:14:54.429 --> 00:14:57.565
+The z scale is minus two over eight, minus a quarter.
+
+155
+00:14:57.745 --> 00:15:01.287
+The box is centered in x and y, so those offsets are zero.
+
+156
+00:15:01.467 --> 00:15:08.763
+The z offset is minus far plus near over far minus near, minus twelve over eight, which is minus one point five.
+
+157
+00:15:09.193 --> 00:15:16.595
+So x is a quarter times two, zero point five, and y is a half times minus one, minus zero point five.
+
+158
+00:15:17.025 --> 00:15:24.279
+For z: minus a quarter times minus six is plus one point five, and adding minus one point five gives zero.
+
+159
+00:15:24.709 --> 00:15:29.765
+The result in NDC is zero point five, minus zero point five, zero.
+
+160
+00:15:29.945 --> 00:15:37.838
+Notice that depth six is exactly halfway between near two and far ten, and it lands exactly halfway in NDC, at zero.
+
+161
+00:15:38.018 --> 00:15:39.682
+That is what linear depth means.
+
+162
+00:15:39.862 --> 00:15:43.425
+Hold on to this, because perspective will behave very differently.
+
+163
+00:15:44.055 --> 00:15:49.665
+An oblique projector hits the plane at an angle theta in the top view and phi in the side view.
+
+164
+00:15:49.845 --> 00:15:59.851
+From the right triangle in the top view, x p equals x plus z times cotangent theta, and likewise y p equals y plus z times cotangent phi.
+
+165
+00:16:00.031 --> 00:16:01.503
+That is exactly a shear.
+
+166
+00:16:01.683 --> 00:16:09.491
+So the oblique projection matrix factors as a shear H of theta and phi, followed by the ordinary orthographic projection.
+
+167
+00:16:09.671 --> 00:16:19.825
+The shear tilts the scene so the projectors become perpendicular to the plane; then orthographic projection of the sheared scene equals the oblique view of the original.
+
+168
+00:16:20.005 --> 00:16:26.619
+For example, with both cotangents equal to one half, the point two, one, minus two goes to one, zero.
+
+169
+00:16:26.799 --> 00:16:33.860
+When theta and phi are ninety degrees the cotangents are zero, the shear disappears, and we are back to orthographic.
+
+170
+00:16:34.490 --> 00:16:35.621
+Now perspective.
+
+171
+00:16:35.801 --> 00:16:42.563
+Put the center of projection at the origin, looking down minus z, and put the projection plane at z equals d.
+
+172
+00:16:42.743 --> 00:16:45.794
+Since the plane is in front of the camera, d is negative.
+
+173
+00:16:45.974 --> 00:16:55.958
+Similar triangles in the side view give y p over d equals y over z, so y p equals y divided by z over d, and the same for x.
+
+174
+00:16:56.138 --> 00:17:02.730
+Dividing by z is what makes distant objects small, and it is not linear, so no affine matrix can do it.
+
+175
+00:17:02.910 --> 00:17:04.958
+Homogeneous coordinates rescue us.
+
+176
+00:17:05.138 --> 00:17:08.999
+The matrix M copies z over d into the w component.
+
+177
+00:17:09.179 --> 00:17:12.529
+The hardware then divides x, y and z by w.
+
+178
+00:17:12.709 --> 00:17:15.269
+That final step is the perspective division.
+
+179
+00:17:15.449 --> 00:17:25.774
+Perspective projection preserves lines, but it is not affine and, in this simple form, not invertible, because every point on a projector lands on the same image point.
+
+180
+00:17:26.404 --> 00:17:29.519
+Two points with the same x and y but different depths.
+
+181
+00:17:29.699 --> 00:17:35.416
+The plane is at z equals minus one, so w equals z over d, which is minus z.
+
+182
+00:17:35.846 --> 00:17:43.270
+For A at three, minus one point five, minus six, the matrix leaves x, y and z alone and sets w to six.
+
+183
+00:17:43.700 --> 00:17:48.991
+Dividing by six gives zero point five, minus zero point two five, minus one.
+
+184
+00:17:49.171 --> 00:17:57.768
+You can check with the formula: x p equals three divided by minus six over minus one, which is three over six, zero point five.
+
+185
+00:17:58.198 --> 00:18:04.641
+For B at depth minus three, w is three, so B lands at one, minus zero point five, minus one.
+
+186
+00:18:05.071 --> 00:18:09.508
+A is twice as far away as B, and its image is half as far from the center.
+
+187
+00:18:09.688 --> 00:18:12.419
+That is diminution, the hallmark of perspective.
+
+188
+00:18:12.599 --> 00:18:22.028
+Notice also that both images have z equal to minus one: this simple version throws away depth, which is why WebGL needs a better matrix.
+
+189
+00:18:22.658 --> 00:18:32.898
+WebGL style code offers two perspective functions. frustum takes left, right, bottom and top measured on the near plane, plus the near and far distances.
+
+190
+00:18:33.078 --> 00:18:42.657
+The frustum does not have to be symmetric, which helps for stereo or tiled displays. perspective is the simplified version that a Week 8 quiz asked about.
+
+191
+00:18:42.837 --> 00:18:54.271
+It always gives a frustum symmetric about the z axis, and you describe it with an angle: fovy, the full vertical field of view, the aspect ratio width over height, and near and far.
+
+192
+00:18:54.451 --> 00:19:00.851
+From the side view, half of fovy relates top to near: top equals near times tangent of half of fovy.
+
+193
+00:19:01.031 --> 00:19:02.994
+Then right is top times aspect.
+
+194
+00:19:03.174 --> 00:19:09.745
+Remember far greater than near greater than zero, and set aspect from the canvas, or circles become ellipses.
+
+195
+00:19:10.375 --> 00:19:13.895
+Let us go both directions between perspective and frustum.
+
+196
+00:19:14.325 --> 00:19:19.146
+Perspective with fovy ninety, aspect one point five, near two, far fifty.
+
+197
+00:19:19.326 --> 00:19:25.619
+Half of ninety is forty five, and tangent of forty five is one, so top is two times one, which is two.
+
+198
+00:19:25.799 --> 00:19:27.847
+Right is top times aspect, three.
+
+199
+00:19:28.277 --> 00:19:36.363
+So this is the same volume as frustum with left minus three, right three, bottom minus two, top two, near two and far fifty.
+
+200
+00:19:36.793 --> 00:19:37.859
+Now backwards.
+
+201
+00:19:38.039 --> 00:19:41.794
+Suppose a symmetric frustum has top two and near two root three.
+
+202
+00:19:41.974 --> 00:19:46.539
+Then tangent of half of fovy is top over near, which is one over root three.
+
+203
+00:19:46.719 --> 00:19:52.415
+The angle whose tangent is one over root three is thirty degrees, so fovy is sixty degrees.
+
+204
+00:19:52.845 --> 00:20:02.616
+The aspect ratio is the width of the near rectangle over its height: right minus left is six, top minus bottom is four, so aspect is one point five.
+
+205
+00:20:02.796 --> 00:20:07.148
+Same window, closer near plane in the first case, so a wider field of view.
+
+206
+00:20:07.778 --> 00:20:09.911
+This is the matrix that frustum builds.
+
+207
+00:20:10.091 --> 00:20:21.483
+The textbook derives it by shearing the frustum to make it symmetric, scaling its sides to forty five degrees, and then applying a perspective normalization matrix that keeps a depth value.
+
+208
+00:20:21.663 --> 00:20:25.994
+The explainer on the perspective matrix goes through that derivation slowly.
+
+209
+00:20:26.174 --> 00:20:27.838
+For now, read off two things.
+
+210
+00:20:28.018 --> 00:20:31.111
+The bottom row is zero, zero, minus one, zero.
+
+211
+00:20:31.291 --> 00:20:38.118
+It copies minus z into w, and that sets up the divide; it is the signature of a perspective matrix.
+
+212
+00:20:38.298 --> 00:20:45.338
+And the third row maps z so that the near plane goes to minus one and the far plane to plus one after the divide.
+
+213
+00:20:45.518 --> 00:20:55.097
+For the symmetric perspective function, the third column entries in the first two rows are zero, and the diagonal becomes near over right and near over top.
+
+214
+00:20:55.727 --> 00:21:05.135
+Divide the third row by w, which is minus z, and you get this formula for depth in NDC: a constant plus a multiple of one over z.
+
+215
+00:21:05.315 --> 00:21:07.661
+That is a hyperbola, not a straight line.
+
+216
+00:21:07.841 --> 00:21:13.836
+It is monotonic, so farther points always get larger depth and hidden-surface removal still works.
+
+217
+00:21:14.016 --> 00:21:15.168
+But look at the curve.
+
+218
+00:21:15.348 --> 00:21:23.945
+With near one and far one hundred, a point at distance two already has depth zero point zero one, half the range gone in the first unit.
+
+219
+00:21:24.125 --> 00:21:26.749
+By distance ten it is zero point eight two.
+
+220
+00:21:26.929 --> 00:21:28.785
+Everything beyond shares the rest.
+
+221
+00:21:28.965 --> 00:21:36.837
+The depth buffer has a fixed number of levels, so far surfaces that are close together round to the same value and flicker: z-fighting.
+
+222
+00:21:37.017 --> 00:21:41.839
+The ratio far over near is what hurts, so keep near as large as your scene allows.
+
+223
+00:21:42.469 --> 00:21:45.263
+Let us follow one vertex all the way to the screen.
+
+224
+00:21:45.443 --> 00:21:55.982
+Perspective with fovy ninety, aspect one point five, near two and far fifty, a nine hundred by six hundred viewport, and the eye-space point one, one, minus four.
+
+225
+00:21:56.412 --> 00:22:01.425
+The matrix has near over right, two thirds, and near over top, one, on the diagonal.
+
+226
+00:22:01.605 --> 00:22:09.925
+The third row gives minus thirteen twelfths times minus four, which is twenty six sixths, minus twenty five sixths, leaving one sixth.
+
+227
+00:22:10.105 --> 00:22:13.369
+The bottom row copies minus z, so w is four.
+
+228
+00:22:13.549 --> 00:22:15.021
+These are clip coordinates.
+
+229
+00:22:15.451 --> 00:22:21.339
+The hardware divides by w equal to four: one sixth, one quarter, and one twenty fourth.
+
+230
+00:22:21.519 --> 00:22:23.951
+All inside the cube, so nothing is clipped.
+
+231
+00:22:24.131 --> 00:22:26.435
+These are normalized device coordinates.
+
+232
+00:22:26.865 --> 00:22:44.593
+The viewport maps minus one to one onto the pixel range. x window is one sixth plus one, over two, times nine hundred, which is five hundred twenty five. y window is one quarter plus one, over two, times six hundred, which is three hundred seventy five, measured from the bottom.
+
+233
+00:22:45.023 --> 00:22:50.442
+The stored depth is one twenty fourth plus one, over two, about zero point five two.
+
+234
+00:22:50.622 --> 00:22:58.430
+The point is only two units beyond the near plane in a volume forty eight units deep, yet it has already used more than half the depth range.
+
+235
+00:22:58.610 --> 00:23:00.573
+That is the nonlinearity in action.
+
+236
+00:23:01.203 --> 00:23:04.701
+Think about where perspective depth spends its precision, then choose.
+
+237
+00:23:04.881 --> 00:23:05.735
+Pause now.
+
+238
+00:23:06.165 --> 00:23:08.170
+The answer is B, increase near.
+
+239
+00:23:08.350 --> 00:23:16.585
+Perspective depth behaves like a constant plus one over z, and the ratio of far to near decides how badly precision is squeezed.
+
+240
+00:23:16.765 --> 00:23:26.919
+With near equal to one thousandth, almost every depth level is used up within a few centimeters of the camera, so distant surfaces round to the same stored depth and fight.
+
+241
+00:23:27.099 --> 00:23:32.113
+Raising near to one improves distant precision by roughly a factor of a thousand.
+
+242
+00:23:32.293 --> 00:23:35.258
+Increasing far makes things slightly worse, not better.
+
+243
+00:23:35.438 --> 00:23:43.353
+Disabling the depth test breaks hidden-surface removal entirely, and you cannot switch projection type for part of a scene within one view.
+
+244
+00:23:43.983 --> 00:23:48.740
+All the faces of every object travel down the pipeline, but only some are visible.
+
+245
+00:23:48.920 --> 00:23:53.741
+The last part of the chapter is about deciding which surface is in front at each pixel.
+
+246
+00:23:53.921 --> 00:23:55.756
+Algorithms come in two classes.
+
+247
+00:23:55.936 --> 00:24:01.013
+Object-space algorithms compare polygons with each other, like the painter's algorithm.
+
+248
+00:24:01.193 --> 00:24:06.847
+Image-space algorithms work per pixel, like the z-buffer, and they fit a pipeline much better.
+
+249
+00:24:07.477 --> 00:24:13.045
+For a closed object, a face whose outward normal points away from the viewer can never be seen.
+
+250
+00:24:13.225 --> 00:24:23.849
+With n the outward normal and v the vector from the face to the viewer, the face is visible when n dot v is positive, meaning the angle between them is less than ninety degrees.
+
+251
+00:24:24.029 --> 00:24:29.554
+If n dot v is negative it is a back face, and we can throw it away before rasterization.
+
+252
+00:24:29.734 --> 00:24:37.755
+WebGL makes the decision on screen using winding: by default a triangle that appears counter-clockwise is a front face.
+
+253
+00:24:37.935 --> 00:24:41.071
+Culling is off by default; enable it with these calls.
+
+254
+00:24:41.251 --> 00:24:45.262
+It is only enough by itself for a single convex closed object.
+
+255
+00:24:45.442 --> 00:24:56.919
+With several objects, or a concave one, front faces can still hide each other, so culling is a speed-up alongside the z-buffer: for a scene of cubes, it removes about half the faces early.
+
+256
+00:24:57.549 --> 00:25:00.152
+The z-buffer is an image-space algorithm.
+
+257
+00:25:00.332 --> 00:25:04.449
+Next to the color buffer we keep a depth buffer with one entry per pixel.
+
+258
+00:25:04.629 --> 00:25:08.555
+At the start of a frame every depth is cleared to the farthest value, one.
+
+259
+00:25:08.735 --> 00:25:12.724
+Each fragment that arrives is compared with the stored depth at its pixel.
+
+260
+00:25:12.904 --> 00:25:17.789
+If it is nearer, smaller, its color and depth are written; otherwise it is discarded.
+
+261
+00:25:17.969 --> 00:25:19.420
+Follow one pixel here.
+
+262
+00:25:19.600 --> 00:25:24.613
+The triangle arrives with depth zero point seven, less than one, so it is written.
+
+263
+00:25:24.793 --> 00:25:31.023
+The circle arrives with zero point three, less than zero point seven, so it replaces the triangle.
+
+264
+00:25:31.203 --> 00:25:36.664
+If the circle had come first, the triangle's zero point seven would fail against zero point three.
+
+265
+00:25:36.844 --> 00:25:39.404
+Either order gives the same, correct picture.
+
+266
+00:25:39.584 --> 00:25:45.387
+The cost grows with the number of fragments, and the price is memory: one depth value per pixel.
+
+267
+00:25:46.017 --> 00:25:54.273
+In WebGL the depth buffer is part of the framebuffer, and you control the algorithm from the JavaScript application with two calls.
+
+268
+00:25:54.453 --> 00:25:57.482
+Enable the depth test once, during initialization.
+
+269
+00:25:57.662 --> 00:26:04.894
+Then clear the depth buffer at the start of every frame, together with the color buffer, by combining the two bits with a bitwise or.
+
+270
+00:26:05.074 --> 00:26:06.866
+Week 9 tested both points.
+
+271
+00:26:07.046 --> 00:26:12.443
+One statement claimed the z-buffer saves color information; that is false, it saves depth.
+
+272
+00:26:12.623 --> 00:26:21.007
+Another showed enable depth test followed by a clear of only the color buffer and asked whether that guarantees correct hidden-surface removal.
+
+273
+00:26:21.187 --> 00:26:27.246
+It does not: without clearing, the depths from the previous frame remain and new fragments fail against them.
+
+274
+00:26:27.426 --> 00:26:34.871
+As a size check, a nineteen twenty by ten eighty depth buffer at four bytes per pixel is about eight point three megabytes.
+
+275
+00:26:35.501 --> 00:26:44.461
+The painter's algorithm is the obvious alternative: sort the polygons by depth and draw them from back to front, so nearer ones paint over farther ones.
+
+276
+00:26:44.641 --> 00:26:49.377
+It needs no depth buffer, and it is still how transparent objects are usually drawn.
+
+277
+00:26:49.557 --> 00:26:51.456
+But it is an object-space method.
+
+278
+00:26:51.636 --> 00:26:59.337
+It needs every polygon before it can sort, which fits a pipeline badly, and sorting must be redone whenever the view changes.
+
+279
+00:26:59.517 --> 00:27:02.952
+Worse, one depth number per polygon is not always enough.
+
+280
+00:27:03.132 --> 00:27:09.959
+In this picture red covers green, green covers blue and blue covers red, so no back-to-front order exists.
+
+281
+00:27:10.139 --> 00:27:13.467
+Polygons that pass through each other cause the same problem.
+
+282
+00:27:13.647 --> 00:27:16.676
+The fix is splitting polygons, which is expensive.
+
+283
+00:27:16.856 --> 00:27:21.571
+The z-buffer never has this problem, because it decides at every pixel separately.
+
+284
+00:27:22.201 --> 00:27:27.875
+A height field is a surface y equals f of x and z, sampled on a grid, like terrain.
+
+285
+00:27:28.055 --> 00:27:33.559
+Drawing only line strips is cheap, but where the surface folds you see the back lines through the front.
+
+286
+00:27:33.739 --> 00:27:45.110
+The fix is to draw each grid cell twice: first as two filled triangles in the background color with the depth test on, which hides whatever is behind, and then as a black outline.
+
+287
+00:27:45.290 --> 00:27:46.890
+Now a new problem appears.
+
+288
+00:27:47.070 --> 00:27:58.675
+Each line lies exactly on its filled triangle, at the same depth, and rounding in the rasterizer makes parts of the line slightly deeper, so they fail the depth test and the lines look broken.
+
+289
+00:27:58.855 --> 00:28:04.338
+That was the Week 9 question about broken mesh lines: the cause is numerical depth error.
+
+290
+00:28:04.518 --> 00:28:10.961
+The cure is polygon offset, which pushes the filled polygons slightly away from the viewer so the lines win.
+
+291
+00:28:11.591 --> 00:28:14.449
+Projection has one more use: simple shadows.
+
+292
+00:28:14.629 --> 00:28:22.523
+The shadow of a polygon on flat ground is the projection of that polygon onto the ground, with the light as the center of projection.
+
+293
+00:28:22.703 --> 00:28:31.257
+Translate the light to the origin, apply a simple perspective projection onto the plane y equals minus the light height, and translate back.
+
+294
+00:28:31.437 --> 00:28:34.808
+In the example the light is at height two above the origin.
+
+295
+00:28:34.988 --> 00:28:45.313
+The polygon edge ends at one, one, zero, halfway down, so its shadow is twice as far out, at two, zero, zero, exactly what similar triangles predict.
+
+296
+00:28:45.493 --> 00:28:53.579
+In a program you draw the object, then multiply the model-view matrix by this shadow matrix and draw the same vertices again in black.
+
+297
+00:28:53.759 --> 00:28:58.175
+This only works for shadows on a plane; shadow maps handle the general case.
+
+298
+00:28:58.805 --> 00:29:01.194
+Here are the mistakes that cost the most points.
+
+299
+00:29:01.374 --> 00:29:07.603
+Writing model-view times projection times vertex in the shader: the projection must be on the left.
+
+300
+00:29:07.783 --> 00:29:15.186
+Mixing the two conventions for n: when n is defined as at minus eye, both n and u flip sign, and v stays.
+
+301
+00:29:15.366 --> 00:29:22.129
+Passing negative near and far: they are positive distances, and the planes are at minus near and minus far.
+
+302
+00:29:22.309 --> 00:29:27.535
+Using the full fovy instead of half, or an aspect ratio that does not match the canvas.
+
+303
+00:29:27.715 --> 00:29:33.113
+Choosing a near plane that is far too small, which wrecks depth precision and causes z-fighting.
+
+304
+00:29:33.293 --> 00:29:37.218
+And enabling the depth test without clearing the depth buffer every frame.
+
+305
+00:29:37.398 --> 00:29:44.865
+Also remember that back-face culling alone does not solve hidden surfaces, and that clip coordinates are not yet normalized.
+
+306
+00:29:45.495 --> 00:29:55.756
+These are the facts the Week 8 and Week 9 quizzes and Practice Exam 2 kept coming back to, so they are good bets for review, although no particular question is guaranteed.
+
+307
+00:29:55.936 --> 00:30:02.037
+Name views by counting equal angles for axonometric views and vanishing points for perspective.
+
+308
+00:30:02.217 --> 00:30:12.137
+The camera transformation is rigid body, and in the spinning pilot story only up changes. perspective is the simplified, symmetric version of frustum.
+
+309
+00:30:12.317 --> 00:30:21.000
+Normalization gives one pipeline for both projection types, and the orthographic normalization uses only translation and scaling.
+
+310
+00:30:21.180 --> 00:30:26.257
+The perspective transformation preserves lines but is neither affine nor reversible.
+
+311
+00:30:26.437 --> 00:30:31.579
+Broken lines on a mesh come from numerical depth errors, fixed by polygon offset.
+
+312
+00:30:31.759 --> 00:30:36.431
+And for camera basis questions, always check the sign convention of n first.
+
+313
+00:30:37.061 --> 00:30:37.978
+To sum up.
+
+314
+00:30:38.158 --> 00:30:51.129
+Viewing is two independent steps: the camera, then the lens. lookAt turns eye, at and up into the frame u, v, n, and the view matrix is a rotation with those rows times a translation by minus eye.
+
+315
+00:30:51.309 --> 00:31:00.077
+The lens is either ortho, an affine map with linear depth, or perspective, which copies minus z into w so the hardware can divide.
+
+316
+00:31:00.257 --> 00:31:05.782
+Every view volume is normalized to the same cube, so one pipeline serves all projections.
+
+317
+00:31:05.962 --> 00:31:13.407
+A vertex goes from clip coordinates, through the divide, to normalized device coordinates, and through the viewport to pixels.
+
+318
+00:31:13.587 --> 00:31:16.766
+Perspective depth is nonlinear, so keep near large.
+
+319
+00:31:16.946 --> 00:31:24.199
+Finally, the z-buffer keeps the nearest depth at each pixel, works in any drawing order, and must be cleared every frame.
+
+320
+00:31:24.379 --> 00:31:27.515
+Culling and polygon offset are helpful companions.
+

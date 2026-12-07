@@ -1,0 +1,42 @@
+[
+ {
+  "deck": "ch5",
+  "pdf": "ch5-slides.pdf",
+  "pdfSize": 4428338,
+  "pptx": "ch5-slides.pptx",
+  "pptxSize": 3298336,
+  "notes": "media/notes/ch5.md"
+ },
+ {
+  "deck": "ch5-review",
+  "pdf": "ch5-review-slides.pdf",
+  "pdfSize": 840937,
+  "pptx": "ch5-review-slides.pptx",
+  "pptxSize": 648372,
+  "notes": "media/notes/ch5-review.md"
+ },
+ {
+  "deck": "ch5-lookat",
+  "pdf": "ch5-lookat-slides.pdf",
+  "pdfSize": 660896,
+  "pptx": "ch5-lookat-slides.pptx",
+  "pptxSize": 515484,
+  "notes": "media/notes/ch5-lookat.md"
+ },
+ {
+  "deck": "ch5-perspective-matrix",
+  "pdf": "ch5-perspective-matrix-slides.pdf",
+  "pdfSize": 673713,
+  "pptx": "ch5-perspective-matrix-slides.pptx",
+  "pptxSize": 532183,
+  "notes": "media/notes/ch5-perspective-matrix.md"
+ },
+ {
+  "deck": "ch5-zbuffer-painter",
+  "pdf": "ch5-zbuffer-painter-slides.pdf",
+  "pdfSize": 661623,
+  "pptx": "ch5-zbuffer-painter-slides.pptx",
+  "pptxSize": 508829,
+  "notes": "media/notes/ch5-zbuffer-painter.md"
+ }
+]

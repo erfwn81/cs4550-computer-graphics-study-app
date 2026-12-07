@@ -1,0 +1,1150 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:05.421
+This lecture covers Chapter 1 of Angel and Shreiner, Graphics Systems and Models.
+
+2
+00:00:05.601 --> 00:00:22.667
+We look at what a graphics system is made of, how a picture is stored as pixels in a framebuffer and shown on a display, how real cameras and our eyes form images, and how the idea of a synthetic camera leads directly to the pipeline that every modern GPU implements.
+
+3
+00:00:23.297 --> 00:00:24.385
+Here is the plan.
+
+4
+00:00:24.565 --> 00:00:31.179
+We start with what graphics is used for, including a contrast between games and movies that the quizzes like to test.
+
+5
+00:00:31.359 --> 00:00:39.849
+Then we open up a graphics system and meet the framebuffer, resolution, bit depth, rasterization, and the displays that show the result.
+
+6
+00:00:40.029 --> 00:00:44.040
+Next comes image formation: light, color, and how the eye sees.
+
+7
+00:00:44.220 --> 00:00:45.521
+Then the pinhole camera.
+
+8
+00:00:45.701 --> 00:00:51.824
+That leads to the synthetic-camera model and to the kind of programming interface a 3D library should offer.
+
+9
+00:00:52.004 --> 00:01:02.671
+Finally we follow the history of graphics hardware to the four-stage pipeline: vertex processing, clipping and primitive assembly, rasterization, and fragment processing.
+
+10
+00:01:03.301 --> 00:01:07.354
+The textbook groups applications into four areas, listed on the left.
+
+11
+00:01:07.534 --> 00:01:09.219
+Now the contrast on the right.
+
+12
+00:01:09.399 --> 00:01:18.381
+A game is real time: it must deliver a new frame every sixtieth of a second or so, so reducing computation time is the primary goal.
+
+13
+00:01:18.561 --> 00:01:29.505
+A movie is rendered offline, frame by frame, at twenty-four or more frames per second of film, so studios can spend hours per frame and realism and detail come first.
+
+14
+00:01:30.135 --> 00:01:32.204
+The left box lists the three enablers.
+
+15
+00:01:32.384 --> 00:01:33.920
+Keep company roles straight.
+
+16
+00:01:34.100 --> 00:01:37.791
+NVIDIA makes GPUs; it is not a special effects studio.
+
+17
+00:01:37.971 --> 00:01:40.637
+Studios such as Pixar run the render farms.
+
+18
+00:01:40.817 --> 00:01:43.100
+On the right, a few true or false traps.
+
+19
+00:01:43.280 --> 00:01:47.440
+CPUs are not single core; they have had multiple cores for years.
+
+20
+00:01:47.620 --> 00:01:54.617
+GPUs do not top out at a hundred and twenty eight cores; recent ones have well over a thousand processing units.
+
+21
+00:01:54.797 --> 00:01:58.253
+And a GPU is not always faster than a CPU.
+
+22
+00:01:58.433 --> 00:02:08.460
+It wins on massively parallel work where the same operation is applied to many data items, but serial, branch-heavy code runs better on a CPU.
+
+23
+00:02:09.090 --> 00:02:19.159
+Here is the textbook's model of a graphics system, with six parts: input devices, the CPU, the GPU, memory, the framebuffer, and output devices.
+
+24
+00:02:19.339 --> 00:02:23.051
+Input devices feed the CPU, where your application runs.
+
+25
+00:02:23.231 --> 00:02:27.178
+The application sends geometry and other data to the GPU.
+
+26
+00:02:27.358 --> 00:02:32.073
+The GPU turns that data into pixels and writes them into the framebuffer.
+
+27
+00:02:32.253 --> 00:02:36.071
+And the display reads the framebuffer over and over to light up the screen.
+
+28
+00:02:36.251 --> 00:02:50.566
+In a WebGL program this division is very concrete: the JavaScript runs on the CPU, the shaders run on the GPU, and the application's job is to send data to the GPU, which then does the rendering.
+
+29
+00:02:51.196 --> 00:02:53.927
+Almost every modern system is raster based.
+
+30
+00:02:54.107 --> 00:03:05.157
+The image is a grid of picture elements, or pixels, and the grid is stored in the framebuffer, which the course defines as the area of memory whose contents are ready to be displayed.
+
+31
+00:03:05.337 --> 00:03:09.647
+That exact phrase was a Week 1 question and came back on the midterm.
+
+32
+00:03:09.827 --> 00:03:11.747
+Two numbers describe a framebuffer.
+
+33
+00:03:11.927 --> 00:03:16.108
+Its resolution, the number of pixels, sets how much detail you can see.
+
+34
+00:03:16.288 --> 00:03:23.883
+Its depth, or precision, the number of bits per pixel, sets how many colors are possible: k bits give two to the k values.
+
+35
+00:03:24.063 --> 00:03:29.801
+On the right, a triangle given by three vertices has been converted into the pixels it covers.
+
+36
+00:03:29.981 --> 00:03:38.707
+That conversion, from geometric entities to pixel colors and locations in the framebuffer, is called rasterization, or scan conversion.
+
+37
+00:03:39.337 --> 00:03:40.809
+Let's size a framebuffer.
+
+38
+00:03:40.989 --> 00:03:45.917
+The display is nineteen twenty by ten eighty, with twenty-four bits of color per pixel.
+
+39
+00:03:46.347 --> 00:03:47.840
+First count the pixels.
+
+40
+00:03:48.020 --> 00:03:53.545
+Nineteen twenty times ten eighty is two million seventy-three thousand six hundred pixels.
+
+41
+00:03:53.975 --> 00:04:01.762
+Twenty-four bits is three bytes, so one color buffer needs about six point two million bytes, roughly six point two megabytes.
+
+42
+00:04:01.942 --> 00:04:08.022
+The most common error here is forgetting to divide bits by eight, which gives an answer eight times too big.
+
+43
+00:04:08.452 --> 00:04:09.497
+How many colors?
+
+44
+00:04:09.677 --> 00:04:15.245
+Each bit doubles the count, so two to the twenty-fourth, which is about sixteen point eight million.
+
+45
+00:04:15.425 --> 00:04:20.311
+You can also see it as two hundred fifty-six levels each of red, green and blue.
+
+46
+00:04:20.741 --> 00:04:29.978
+A real 3D application keeps two color buffers of thirty-two bits each, red, green, blue and alpha, plus a depth buffer of thirty-two bits.
+
+47
+00:04:30.158 --> 00:04:36.003
+That is three buffers of about eight point three million bytes, close to twenty-five megabytes in total.
+
+48
+00:04:36.633 --> 00:04:39.663
+Displaying the framebuffer is decoupled from producing it.
+
+49
+00:04:39.843 --> 00:04:46.648
+In WebGL the browser shows the canvas at just under sixty frames per second, whatever your program is doing.
+
+50
+00:04:46.828 --> 00:04:54.465
+If you drew straight into the buffer being shown, the viewer would sometimes see a half-finished frame: flicker, tearing, partial images.
+
+51
+00:04:54.645 --> 00:04:56.309
+The cure is double buffering.
+
+52
+00:04:56.489 --> 00:05:03.871
+The program draws into a hidden back buffer while the display shows the front buffer, and when the frame is complete the two are swapped.
+
+53
+00:05:04.051 --> 00:05:09.256
+The Week 2 quiz asked for exactly this pairing: double buffering, using two framebuffers.
+
+54
+00:05:09.436 --> 00:05:17.351
+One more tested fact: WebGL gives no direct pixel-writing access to the framebuffer; it reaches it through texture maps.
+
+55
+00:05:17.981 --> 00:05:19.773
+Displays came in two families.
+
+56
+00:05:19.953 --> 00:05:21.873
+On the left is a raster display.
+
+57
+00:05:22.053 --> 00:05:31.909
+The electron beam of a cathode-ray tube sweeps every row, called a scan line, from top to bottom, and its intensity at each point comes from the framebuffer.
+
+58
+00:05:32.089 --> 00:05:36.377
+The dashed lines are the retrace, when the beam returns to start the next row.
+
+59
+00:05:36.557 --> 00:05:41.058
+On the right is a vector display, also called random-scan or calligraphic.
+
+60
+00:05:41.238 --> 00:05:49.131
+Here the beam moves directly from one endpoint to the next, tracing the lines themselves, and it can be switched off to jump without drawing.
+
+61
+00:05:49.311 --> 00:05:55.071
+Early graphics systems were vector based because memory for a full framebuffer was too expensive.
+
+62
+00:05:55.251 --> 00:06:02.227
+When memory became cheap, raster displays took over, and flat panels today are raster devices by construction.
+
+63
+00:06:02.857 --> 00:06:11.881
+A CRT's phosphor glows for only a few milliseconds after the beam hits it, so the whole image must be redrawn, or refreshed, continuously.
+
+64
+00:06:12.061 --> 00:06:14.557
+If the refresh rate is too low we see flicker.
+
+65
+00:06:14.737 --> 00:06:16.337
+There are two ways to refresh.
+
+66
+00:06:16.517 --> 00:06:21.104
+A noninterlaced, or progressive, display draws every row on every pass.
+
+67
+00:06:21.284 --> 00:06:30.905
+An interlaced display, used by broadcast television, draws the odd rows in one pass, shown in purple, and the even rows in the next, shown in orange.
+
+68
+00:06:31.085 --> 00:06:42.435
+At sixty hertz, the complete picture is redrawn only thirty times per second, but the eye is fooled into seeing sixty, because every part of the screen is touched every sixtieth of a second.
+
+69
+00:06:43.065 --> 00:06:46.819
+The display must read every pixel from memory once per refresh.
+
+70
+00:06:46.999 --> 00:06:49.111
+How fast does that memory have to be?
+
+71
+00:06:49.541 --> 00:07:02.128
+A full HD display, nineteen twenty by ten eighty, noninterlaced at sixty hertz, reads nineteen twenty times ten eighty times sixty, about one hundred twenty-four million pixels per second.
+
+72
+00:07:02.558 --> 00:07:07.038
+So each pixel gets one over that number of seconds, about eight nanoseconds.
+
+73
+00:07:07.218 --> 00:07:14.023
+With three bytes per pixel that is roughly three hundred seventy megabytes per second, just to keep the picture on screen.
+
+74
+00:07:14.453 --> 00:07:20.683
+Compare an old interlaced television display, six forty by four eighty at sixty fields per second.
+
+75
+00:07:20.863 --> 00:07:28.969
+Each field has half the rows, so the complete frame is drawn thirty times per second: about nine point two million pixels per second.
+
+76
+00:07:29.399 --> 00:07:34.285
+That leaves about one hundred eight nanoseconds per pixel, more than thirteen times slower.
+
+77
+00:07:34.465 --> 00:07:38.134
+This is why interlacing was attractive when memory was slow.
+
+78
+00:07:38.764 --> 00:07:48.748
+A color CRT has three kinds of phosphor, red, green and blue, arranged in small triangular groups called triads, and usually three electron guns.
+
+79
+00:07:48.928 --> 00:07:57.248
+A metal sheet full of tiny holes, the shadow mask, sits behind the screen so that each beam can only strike phosphors of its own color.
+
+80
+00:07:57.428 --> 00:07:59.092
+Flat panels work differently.
+
+81
+00:07:59.272 --> 00:08:03.261
+LCD, LED and plasma panels all share one structure.
+
+82
+00:08:03.441 --> 00:08:08.369
+Two outer plates carry parallel wires, horizontal on one and vertical on the other.
+
+83
+00:08:08.549 --> 00:08:16.891
+Sending signals down one wire of each grid creates a field at their crossing strong enough to control the single element in the middle layer there.
+
+84
+00:08:17.521 --> 00:08:19.974
+Pause and decide before I give the answer.
+
+85
+00:08:20.154 --> 00:08:27.130
+The picture of two perpendicular wire grids around a layer of light elements is the generic flat-panel display.
+
+86
+00:08:27.310 --> 00:08:32.345
+All three flat-panel technologies use it: LCD, LED and plasma.
+
+87
+00:08:32.525 --> 00:08:34.999
+They differ only in what sits in the middle layer.
+
+88
+00:08:35.179 --> 00:08:37.675
+So the answer is C, three technologies.
+
+89
+00:08:37.855 --> 00:08:38.922
+The trap is D.
+
+90
+00:08:39.102 --> 00:08:47.699
+A color CRT is not built this way at all; it uses electron guns, phosphor triads and a shadow mask inside a vacuum tube.
+
+91
+00:08:47.879 --> 00:08:50.567
+The Week 2 quiz asked a version of this question.
+
+92
+00:08:50.747 --> 00:08:52.155
+The correct count is three.
+
+93
+00:08:52.785 --> 00:08:55.537
+Now we switch from hardware to image formation.
+
+94
+00:08:55.717 --> 00:09:04.763
+The textbook's key argument is that the best way to make synthetic images is to imitate how physical images are made by cameras and by our eyes.
+
+95
+00:09:04.943 --> 00:09:12.089
+So we look at objects, viewers, light and color, and then at two imaging systems: the pinhole camera and the human eye.
+
+96
+00:09:12.719 --> 00:09:15.898
+Every image needs two things, an object and a viewer.
+
+97
+00:09:16.078 --> 00:09:25.145
+The viewer, a person or a camera, is what actually forms the image, and different viewers in different places see different images of the same object.
+
+98
+00:09:25.325 --> 00:09:28.247
+Both live in 3D, but the image is 2D.
+
+99
+00:09:28.427 --> 00:09:29.537
+Then there is light.
+
+100
+00:09:29.717 --> 00:09:36.799
+Visible light is electromagnetic radiation from about three hundred fifty to seven hundred eighty nanometers.
+
+101
+00:09:36.979 --> 00:09:43.635
+Graphics uses geometric optics: sources emit energy that travels in straight lines, called rays.
+
+102
+00:09:43.815 --> 00:09:51.879
+Following rays from a light source, through reflections and transparent objects, into the camera is the idea behind ray tracing.
+
+103
+00:09:52.059 --> 00:09:56.667
+It, and energy-based radiosity, can be very realistic but are expensive.
+
+104
+00:09:57.297 --> 00:09:59.537
+The eye has the same parts as a camera.
+
+105
+00:09:59.717 --> 00:10:09.787
+Light passes through the cornea and the lens, the iris opens and closes to control how much gets in, and the lens forms an image on the retina at the back of the eye.
+
+106
+00:10:09.967 --> 00:10:12.527
+The retina is covered with two kinds of sensors.
+
+107
+00:10:12.707 --> 00:10:15.288
+Rods work in dim light and do not see color.
+
+108
+00:10:15.468 --> 00:10:21.505
+Cones give us color vision, and there are three types, each most sensitive to a different range of wavelengths.
+
+109
+00:10:21.685 --> 00:10:30.197
+Because our perception of color comes from only three cone responses, two lights with different spectra look identical if they excite the cones equally.
+
+110
+00:10:30.377 --> 00:10:35.412
+So a display does not need to reproduce every wavelength; mixing three primaries is enough.
+
+111
+00:10:35.592 --> 00:10:39.773
+This is tristimulus theory, and it is why each pixel stores three numbers.
+
+112
+00:10:40.403 --> 00:10:46.569
+On the left is additive color, used by anything that emits light: monitors, phones, projectors.
+
+113
+00:10:46.749 --> 00:10:49.586
+Start from black and add red, green and blue light.
+
+114
+00:10:49.766 --> 00:10:57.595
+Red plus green gives yellow, green plus blue gives cyan, red plus blue gives magenta, and all three at full strength give white.
+
+115
+00:10:57.775 --> 00:11:04.410
+On the right is subtractive color, used when light reflects off a surface, as with ink on paper in printing.
+
+116
+00:11:04.590 --> 00:11:07.662
+Start from white paper and add inks that absorb light.
+
+117
+00:11:07.842 --> 00:11:12.237
+Cyan absorbs red, magenta absorbs green and yellow absorbs blue.
+
+118
+00:11:12.417 --> 00:11:21.526
+So cyan plus magenta leaves only blue, cyan plus yellow leaves green, magenta plus yellow leaves red, and all three ideally give black.
+
+119
+00:11:21.706 --> 00:11:25.887
+Printers add a separate black ink, so the system is called C M Y K.
+
+120
+00:11:26.517 --> 00:11:33.643
+The pinhole camera is the simplest imaging system, and it is the mathematical model behind all of graphics viewing.
+
+121
+00:11:33.823 --> 00:11:38.495
+It is a closed box with a tiny hole in one side and film on the opposite wall.
+
+122
+00:11:38.675 --> 00:11:45.843
+The hole is so small that only one ray from each scene point gets through, so each point lands on exactly one film point.
+
+123
+00:11:46.023 --> 00:11:54.535
+Put the pinhole at the origin, point the camera along the z axis, and place the film a distance d behind the hole, at z equals minus d.
+
+124
+00:11:54.715 --> 00:11:55.931
+This is a side view.
+
+125
+00:11:56.111 --> 00:12:03.279
+The point at height y and depth z sends a ray through the pinhole that lands on the film at height y p, below the axis.
+
+126
+00:12:03.459 --> 00:12:08.920
+The ray creates two right triangles, a large one in front of the camera and a small one inside it.
+
+127
+00:12:09.550 --> 00:12:18.979
+The two triangles share the angle at the pinhole and both have a right angle at the axis, so they are similar, and similar triangles have proportional sides.
+
+128
+00:12:19.409 --> 00:12:23.121
+So the image height over d equals the object height over z.
+
+129
+00:12:23.301 --> 00:12:29.403
+In words: the absolute value of y p over d equals the absolute value of y over z.
+
+130
+00:12:29.833 --> 00:12:38.345
+The image lands on the opposite side of the axis, so we add a minus sign. y p equals minus y divided by z over d.
+
+131
+00:12:38.525 --> 00:12:47.698
+The same argument in a top view gives x p equals minus x divided by z over d, and every image point has z p equal to minus d.
+
+132
+00:12:48.128 --> 00:12:49.557
+Three things to remember.
+
+133
+00:12:49.737 --> 00:12:54.431
+First, projection divides by z: farther objects make smaller images.
+
+134
+00:12:54.611 --> 00:12:55.827
+That is perspective.
+
+135
+00:12:56.007 --> 00:13:00.017
+Second, the minus signs mean the image is upside down and mirrored.
+
+136
+00:13:00.197 --> 00:13:06.363
+Third, every point along the same ray lands on the same image point, so depth information is lost.
+
+137
+00:13:06.993 --> 00:13:11.857
+The film has a finite height h, so only rays inside a certain cone can reach it.
+
+138
+00:13:12.037 --> 00:13:21.423
+The field of view, also called the angle of view, is the angle theta between the two extreme rays, the ones that land on the top and bottom edges of the film.
+
+139
+00:13:21.603 --> 00:13:23.502
+Split the picture along the axis.
+
+140
+00:13:23.682 --> 00:13:29.442
+Each half is a right triangle with an opposite side of h over two and an adjacent side of d.
+
+141
+00:13:29.622 --> 00:13:38.987
+So the tangent of theta over two equals h over two, divided by d, and theta equals two times the inverse tangent of h over two d.
+
+142
+00:13:39.167 --> 00:13:40.981
+The formula shows the trade-off.
+
+143
+00:13:41.161 --> 00:13:45.939
+A longer focal length, a bigger d, gives a narrower view, like a telephoto lens.
+
+144
+00:13:46.119 --> 00:13:48.061
+A shorter d gives a wider view.
+
+145
+00:13:48.241 --> 00:13:54.065
+That is why the statement the focal length determines the portion of the world the camera sees is true.
+
+146
+00:13:54.695 --> 00:13:56.060
+Let's use the formula.
+
+147
+00:13:56.240 --> 00:14:01.083
+The film is twenty-four millimeters tall and thirty-six wide, a classic camera frame.
+
+148
+00:14:01.513 --> 00:14:07.465
+With a fifty millimeter lens, theta is two times the inverse tangent of twenty-four over one hundred.
+
+149
+00:14:07.645 --> 00:14:16.519
+The inverse tangent of zero point two four is about thirteen point five degrees, so the vertical angle of view is about twenty-seven degrees.
+
+150
+00:14:16.949 --> 00:14:20.661
+In three dimensions the textbook uses the diagonal of the film.
+
+151
+00:14:20.841 --> 00:14:30.804
+The diagonal is the square root of thirty-six squared plus twenty-four squared, about forty-three point three millimeters, which gives about forty-six point eight degrees.
+
+152
+00:14:31.234 --> 00:14:33.133
+Switch to an eighteen millimeter lens.
+
+153
+00:14:33.313 --> 00:14:40.182
+Now it is two times the inverse tangent of twenty-four over thirty-six, about sixty-seven point four degrees.
+
+154
+00:14:40.362 --> 00:14:42.026
+Shorter lens, wider view.
+
+155
+00:14:42.456 --> 00:14:47.939
+Finally a synthetic camera with a clipping window two units tall, one unit in front of the eye.
+
+156
+00:14:48.119 --> 00:14:53.324
+The inverse tangent of one is forty-five degrees, so the field of view is ninety degrees.
+
+157
+00:14:53.504 --> 00:14:55.275
+A neat number worth remembering.
+
+158
+00:14:55.905 --> 00:15:00.982
+The synthetic-camera model makes computer images the way a camera makes real ones.
+
+159
+00:15:01.162 --> 00:15:08.010
+First, objects and viewer are specified independently, so a graphics library should have separate functions for each.
+
+160
+00:15:08.190 --> 00:15:11.902
+Second, the image of a point is found with simple geometry.
+
+161
+00:15:12.082 --> 00:15:19.207
+Draw a line, called a projector, from the point to the center of projection, the C O P, which is the center of the lens.
+
+162
+00:15:19.387 --> 00:15:24.998
+Third, to avoid the upside-down image, place a virtual image plane in front of the C O P.
+
+163
+00:15:25.178 --> 00:15:29.658
+This is the projection plane, and the image is where each projector crosses it.
+
+164
+00:15:29.838 --> 00:15:34.745
+Fourth, a clipping rectangle, or clipping window, on that plane limits what is seen.
+
+165
+00:15:34.925 --> 00:15:41.879
+The projectors through its edges sweep out a pyramid, and anything outside, like the small circle at the top, is clipped.
+
+166
+00:15:42.509 --> 00:15:45.709
+The answer is B, x over z, y over z, one.
+
+167
+00:15:45.889 --> 00:15:52.033
+Projection divides by depth, so A and D, which multiply, are wrong: they would make far objects bigger.
+
+168
+00:15:52.213 --> 00:15:55.883
+C swaps x and y, which makes no sense geometrically.
+
+169
+00:15:56.063 --> 00:15:59.604
+This was the Week 2 quiz question, and B was the keyed answer.
+
+170
+00:15:59.784 --> 00:16:10.003
+A careful note: with the film behind the pinhole, the textbook formula has minus signs, minus x over z and minus y over z at z equals minus one.
+
+171
+00:16:10.183 --> 00:16:19.399
+The keyed form without signs is exactly what you get with the projection plane in front of the center of projection at z equals one, the synthetic camera's trick.
+
+172
+00:16:19.579 --> 00:16:23.056
+Either way, the idea being tested is division by z.
+
+173
+00:16:23.686 --> 00:16:25.969
+We now have a model of image formation.
+
+174
+00:16:26.149 --> 00:16:27.770
+Next we ask two questions.
+
+175
+00:16:27.950 --> 00:16:31.854
+What should the interface between a programmer and the graphics system look like?
+
+176
+00:16:32.034 --> 00:16:36.045
+And what kind of hardware architecture implements that interface efficiently?
+
+177
+00:16:36.225 --> 00:16:38.593
+The answers lead us to the graphics pipeline.
+
+178
+00:16:39.223 --> 00:16:48.673
+The interface between an application and the graphics system is the application programming interface, or API: the set of functions in a graphics library.
+
+179
+00:16:48.853 --> 00:16:53.717
+Early 2D systems used the pen-plotter model, with just moveto and lineto.
+
+180
+00:16:53.897 --> 00:16:58.911
+That works for 2D, but for 3D you would have to compute every projection yourself.
+
+181
+00:16:59.091 --> 00:17:08.776
+A 3D API built on the synthetic camera lets you specify objects, a viewer, light sources and material properties, and does the projection for you.
+
+182
+00:17:08.956 --> 00:17:10.620
+The functions fall into groups.
+
+183
+00:17:10.800 --> 00:17:16.155
+Primitive functions say what to draw, and attribute functions say how, for example color.
+
+184
+00:17:16.335 --> 00:17:20.111
+Viewing and transformation functions place the camera and objects.
+
+185
+00:17:20.291 --> 00:17:28.611
+Input functions handle devices, control functions initialize and handle errors, and query functions ask about the implementation.
+
+186
+00:17:29.241 --> 00:17:31.545
+Here is how objects look in WebGL.
+
+187
+00:17:31.725 --> 00:17:34.754
+Three vertices are pushed into a JavaScript array.
+
+188
+00:17:34.934 --> 00:17:38.753
+On their own they are just three locations in space, not yet a shape.
+
+189
+00:17:38.933 --> 00:17:43.434
+The bufferData call copies the whole array into GPU memory once.
+
+190
+00:17:43.614 --> 00:17:47.881
+Then the first argument of drawArrays decides what the vertices mean.
+
+191
+00:17:48.061 --> 00:17:50.727
+With triangles, they form one filled triangle.
+
+192
+00:17:50.907 --> 00:17:56.497
+With line strip, the same three vertices make two connected segments, A to B and B to C.
+
+193
+00:17:56.677 --> 00:17:58.746
+With points, they are three separate dots.
+
+194
+00:17:58.926 --> 00:18:06.094
+Notice the division of labor: the program describes geometry, and the graphics system decides which pixels to color.
+
+195
+00:18:06.274 --> 00:18:14.082
+WebGL supports only points, line segments and triangles directly, because those are what hardware can draw fastest.
+
+196
+00:18:14.712 --> 00:18:27.107
+A camera needs four kinds of information: its position, which is the center of projection; its orientation; its focal length, which sets how much of the world it sees; and the size of its film plane.
+
+197
+00:18:27.287 --> 00:18:47.681
+The textbook's library packages these into two helper calls that we will study in Chapter 5. lookAt takes the eye position, a point to look at, and an up direction, which covers position and orientation. perspective takes a vertical field of view in degrees, the aspect ratio of the canvas, and near and far distances,
+
+198
+00:18:47.861 --> 00:18:52.384
+which play the role of focal length and film size and also bound the clipping volume.
+
+199
+00:18:52.564 --> 00:18:57.001
+And remember the Week 2 fact: the camera location is the center of the lens.
+
+200
+00:18:57.631 --> 00:19:06.975
+Early graphics systems used an ordinary computer to drive a vector CRT, and the host had to resend every line fast enough to avoid flicker.
+
+201
+00:19:07.155 --> 00:19:08.926
+Display processors fixed this.
+
+202
+00:19:09.106 --> 00:19:20.605
+The host assembled the drawing instructions once and sent them to the display processor, which kept them in its own memory as a display list and replayed it on every refresh, freeing the host.
+
+203
+00:19:20.785 --> 00:19:24.795
+Later, custom VLSI chips made hardware pipelines possible.
+
+204
+00:19:24.975 --> 00:19:28.474
+The figure shows the idea for computing a plus b times c.
+
+205
+00:19:28.654 --> 00:19:30.318
+A multiplier feeds an adder.
+
+206
+00:19:30.498 --> 00:19:34.210
+For one set of numbers this is no faster than one processor.
+
+207
+00:19:34.390 --> 00:19:42.155
+But with many sets, while the adder finishes set one, the multiplier already works on set two, so results come out twice as fast.
+
+208
+00:19:42.785 --> 00:19:44.961
+Let's quantify the benefit with numbers.
+
+209
+00:19:45.141 --> 00:19:51.477
+Suppose processing a vertex takes four steps of ten nanoseconds each, and we have a thousand vertices.
+
+210
+00:19:51.907 --> 00:20:03.150
+On a single unit that finishes one vertex before starting the next, each vertex takes forty nanoseconds, so a thousand take forty thousand nanoseconds, or forty microseconds.
+
+211
+00:20:03.580 --> 00:20:09.852
+In a four-stage pipeline, the first vertex still needs forty nanoseconds to get through all four stages.
+
+212
+00:20:10.032 --> 00:20:12.421
+That time for one item is the latency.
+
+213
+00:20:12.851 --> 00:20:17.587
+But once the pipeline is full, a finished vertex comes out every ten nanoseconds.
+
+214
+00:20:17.767 --> 00:20:25.554
+The total is forty plus nine hundred ninety-nine times ten, about ten thousand thirty nanoseconds, nearly four times faster.
+
+215
+00:20:25.984 --> 00:20:29.845
+So the throughput quadrupled while the latency did not improve at all.
+
+216
+00:20:30.025 --> 00:20:34.612
+In general, adding stages raises throughput but also raises latency.
+
+217
+00:20:34.792 --> 00:20:41.576
+Pipelines pay off only when the same work is applied to many items, which is exactly the situation in graphics.
+
+218
+00:20:42.206 --> 00:20:48.009
+A scene is a set of objects, each object a set of primitives, each primitive a set of vertices.
+
+219
+00:20:48.189 --> 00:20:51.751
+Processing all of that into an image breaks into four stages.
+
+220
+00:20:51.931 --> 00:20:53.510
+We start with the vertices.
+
+221
+00:20:53.940 --> 00:20:56.116
+Stage one is vertex processing.
+
+222
+00:20:56.296 --> 00:20:58.600
+Each vertex is handled independently.
+
+223
+00:20:58.780 --> 00:21:07.015
+Its main job is coordinate transformation, from model coordinates through the camera to a projection, using four by four matrices.
+
+224
+00:21:07.195 --> 00:21:09.691
+It can also compute a color for each vertex.
+
+225
+00:21:09.871 --> 00:21:12.111
+In WebGL this is the vertex shader.
+
+226
+00:21:12.541 --> 00:21:15.165
+Stage two is clipping and primitive assembly.
+
+227
+00:21:15.345 --> 00:21:23.899
+Vertices are grouped into lines and triangles, and then primitives outside the view volume are clipped out, while those that cross its boundary are cut.
+
+228
+00:21:24.329 --> 00:21:26.356
+Stage three is the rasterizer.
+
+229
+00:21:26.536 --> 00:21:34.237
+It finds the pixels each primitive covers and emits a fragment for each, interpolating the vertex values across the primitive.
+
+230
+00:21:34.667 --> 00:21:36.779
+Stage four is fragment processing.
+
+231
+00:21:36.959 --> 00:21:44.405
+It decides each fragment's final color, with texture if desired, and discards fragments hidden behind closer surfaces.
+
+232
+00:21:44.585 --> 00:21:46.889
+In WebGL this is the fragment shader.
+
+233
+00:21:47.319 --> 00:21:51.073
+Surviving fragments update the framebuffer, and the display shows it.
+
+234
+00:21:51.253 --> 00:21:54.155
+The orange boxes are the programmable stages.
+
+235
+00:21:54.785 --> 00:22:01.121
+Vertex processing takes vertices and outputs transformed vertices, with colors and other attributes.
+
+236
+00:22:01.301 --> 00:22:11.050
+Primitive assembly and clipping takes those vertices, groups them into primitives, and outputs only the primitives, or pieces of primitives, that can appear in the image.
+
+237
+00:22:11.230 --> 00:22:21.129
+Clipping must be done primitive by primitive, not vertex by vertex, because a triangle whose three vertices are all outside the view volume can still cross it.
+
+238
+00:22:21.309 --> 00:22:27.282
+The midterm asked what the primitive assembler does: it creates lines and polygons from vertices.
+
+239
+00:22:27.462 --> 00:22:33.969
+Rasterization takes primitives and outputs fragments, each carrying a location, a color and a depth.
+
+240
+00:22:34.149 --> 00:22:37.711
+Fragment processing turns surviving fragments into pixels.
+
+241
+00:22:38.341 --> 00:22:44.741
+For many years the pipeline had fixed functionality: you could set parameters, but not change the operations.
+
+242
+00:22:44.921 --> 00:22:48.228
+The major advance was making two stages programmable.
+
+243
+00:22:48.408 --> 00:22:59.245
+The vertex processor runs a vertex shader, and the fragment processor runs a fragment shader, both written in a shading language; we use GLSL E S three hundred.
+
+244
+00:22:59.425 --> 00:23:04.652
+Between them, clipping, primitive assembly and rasterization remain fixed hardware.
+
+245
+00:23:04.832 --> 00:23:12.491
+A shader was originally a program for computing shading, but shaders now do many jobs, including general-purpose computing.
+
+246
+00:23:13.121 --> 00:23:16.790
+How geometry reaches the GPU makes a big difference.
+
+247
+00:23:16.970 --> 00:23:32.458
+In immediate mode, used by early OpenGL, each vertex is sent down the pipeline as soon as the program specifies it, and nothing is kept, so redrawing a frame means sending everything again over the bus between CPU and GPU.
+
+248
+00:23:32.638 --> 00:23:42.729
+In retained mode, the program generates all the vertices, stores them in an array, and moves the whole array to the GPU once, where it stays for repeated drawing.
+
+249
+00:23:42.909 --> 00:23:48.967
+Retained mode is much faster and drastically reduces bus traffic, and it is how WebGL works.
+
+250
+00:23:49.147 --> 00:23:53.969
+This topic appeared on the Week 2 quiz, on Practice Exam 1 and on the midterm.
+
+251
+00:23:54.149 --> 00:23:59.290
+In particular, the claim that immediate mode is more advanced than retained mode is false.
+
+252
+00:23:59.470 --> 00:24:00.963
+It is the older approach.
+
+253
+00:24:01.593 --> 00:24:05.028
+It helps to contrast the pipeline with the physical approaches.
+
+254
+00:24:05.208 --> 00:24:08.259
+The pipeline processes each primitive independently.
+
+255
+00:24:08.439 --> 00:24:17.783
+No stage needs to know about the rest of the scene, so everything parallelizes, and that is why commodity GPUs render complex scenes in real time.
+
+256
+00:24:17.963 --> 00:24:30.379
+The price is that lighting is local: a surface is lit by the light sources, but it does not see other objects, so effects such as one object shadowing another or mirror reflections need extra tricks.
+
+257
+00:24:30.559 --> 00:24:34.057
+Ray tracing, photon mapping and radiosity are global.
+
+258
+00:24:34.237 --> 00:24:49.875
+They follow rays or energy through the whole scene and naturally produce shadows, reflections and light bouncing between surfaces, but they are expensive and traditionally run offline, although ray tracing can come close to real time on modern hardware.
+
+259
+00:24:50.505 --> 00:24:51.614
+Pause and choose.
+
+260
+00:24:51.794 --> 00:24:58.642
+The answer is C: vertex shader, then primitive assembly with clipping, then the rasterizer, then the fragment shader.
+
+261
+00:24:58.822 --> 00:25:04.710
+Primitive assembly needs processed vertices, so the vertex shader must come first, which rules out A.
+
+262
+00:25:04.890 --> 00:25:12.975
+The rasterizer needs whole primitives to know which pixels they cover, so assembly must come before rasterization, which rules out B.
+
+263
+00:25:13.155 --> 00:25:19.491
+And the fragment shader works on fragments, which only exist after rasterization, which rules out D.
+
+264
+00:25:19.671 --> 00:25:25.965
+A version of this question was on the midterm, alongside a question asking what the primitive assembler does.
+
+265
+00:25:26.595 --> 00:25:29.603
+Games put speed first; movies put realism first.
+
+266
+00:25:29.783 --> 00:25:37.911
+An interlaced display at sixty hertz redraws the full image thirty times per second, because each pass covers only half the rows.
+
+267
+00:25:38.091 --> 00:25:43.573
+Pinhole projection divides by depth; multiplying would make distant objects larger.
+
+268
+00:25:43.753 --> 00:25:52.607
+Clipping must happen on assembled primitives, not on single vertices, because a triangle with all vertices outside can still cross the view.
+
+269
+00:25:52.787 --> 00:25:59.827
+A fragment is a potential pixel; it can be discarded by the depth test or blended before it ever becomes a pixel.
+
+270
+00:26:00.007 --> 00:26:06.663
+And only the vertex and fragment processors are programmable; clipping, assembly and rasterization are fixed.
+
+271
+00:26:07.293 --> 00:26:13.351
+Here are facts that the Week 1 and Week 2 quizzes and the first exam phrased almost word for word.
+
+272
+00:26:13.531 --> 00:26:17.990
+The framebuffer is the area of memory whose contents are ready to be displayed.
+
+273
+00:26:18.170 --> 00:26:20.730
+Fragments carry color, location and depth.
+
+274
+00:26:20.910 --> 00:26:25.667
+Double buffering avoids partial displays and flicker, and it uses two framebuffers.
+
+275
+00:26:25.847 --> 00:26:29.495
+The focal length determines the portion of the world the camera sees.
+
+276
+00:26:29.675 --> 00:26:34.326
+The camera location is given by the center of the lens, the center of projection.
+
+277
+00:26:34.506 --> 00:26:38.197
+The generic flat-panel figure represents three technologies.
+
+278
+00:26:38.377 --> 00:26:47.977
+Also be ready for picture questions: a triangle drawn as a block of pixels illustrates rasterization, and a smoothly lit torus illustrates shading.
+
+279
+00:26:48.157 --> 00:26:53.511
+I cannot promise which of these will appear on a future exam, but they have all been tested before.
+
+280
+00:26:54.141 --> 00:26:55.059
+To sum up.
+
+281
+00:26:55.239 --> 00:27:01.063
+A graphics system has six parts, and the framebuffer at its center holds the image ready for display.
+
+282
+00:27:01.243 --> 00:27:05.659
+Its memory is width times height times bits per pixel, divided by eight.
+
+283
+00:27:05.839 --> 00:27:13.583
+Raster displays sweep every row, vector displays trace lines, and interlacing halves the rate at which the full frame is redrawn.
+
+284
+00:27:13.763 --> 00:27:23.213
+Our three cone types mean three primaries suffice: red, green and blue add light on screens, while cyan, magenta and yellow subtract it on paper.
+
+285
+00:27:23.393 --> 00:27:31.628
+The pinhole camera gives projection as division by depth, and the field of view is two times the inverse tangent of h over two d.
+
+286
+00:27:31.808 --> 00:27:39.104
+The synthetic camera separates objects from viewer and uses a center of projection, a projection plane and a clipping window.
+
+287
+00:27:39.284 --> 00:27:48.543
+And the pipeline runs vertex processing, clipping and assembly, rasterization and fragment processing, with the first and last stages programmable.
+

@@ -1,0 +1,158 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:04.162
+Animation problems come from two clocks that are not synchronized.
+
+2
+00:00:04.342 --> 00:00:10.358
+The display refreshes itself from a buffer about every sixteen point seven milliseconds, no matter what.
+
+3
+00:00:10.538 --> 00:00:13.525
+Our program draws whenever its code happens to run.
+
+4
+00:00:13.705 --> 00:00:21.811
+And the browser sits between them: it runs one callback at a time, and only after a callback returns does it put the new drawing on screen.
+
+5
+00:00:21.991 --> 00:00:26.642
+Keep these three facts in mind; everything else in this explainer follows from them.
+
+6
+00:00:27.272 --> 00:00:35.549
+If we drew directly into the buffer being displayed, a refresh could catch the image half finished: blank right after the clear, or half a square.
+
+7
+00:00:35.729 --> 00:00:37.991
+Double buffering keeps two color buffers.
+
+8
+00:00:38.171 --> 00:00:41.307
+Render draws into the back buffer, which nobody sees.
+
+9
+00:00:41.487 --> 00:00:45.604
+The display reads only the front buffer, which always holds a finished frame.
+
+10
+00:00:45.784 --> 00:00:48.088
+When drawing is done, the two swap roles.
+
+11
+00:00:48.268 --> 00:00:51.297
+In desktop OpenGL you call a swap function.
+
+12
+00:00:51.477 --> 00:00:56.512
+In WebGL the browser performs the swap for you, after your callback has returned.
+
+13
+00:00:56.692 --> 00:00:59.508
+So returning control is what makes a frame appear.
+
+14
+00:01:00.138 --> 00:01:02.058
+Compare the two loops side by side.
+
+15
+00:01:02.238 --> 00:01:05.651
+Both draw a frame and then arrange for render to run again.
+
+16
+00:01:05.831 --> 00:01:07.965
+The difference is whether render returns.
+
+17
+00:01:08.395 --> 00:01:10.763
+On the left, render calls itself directly.
+
+18
+00:01:10.943 --> 00:01:17.599
+The first call never finishes, so the browser never gets control back, never swaps, and never displays anything.
+
+19
+00:01:17.779 --> 00:01:20.979
+Each call adds a stack frame until the stack overflows.
+
+20
+00:01:21.409 --> 00:01:27.958
+On the right, request animation frame only registers render for the next repaint and returns immediately.
+
+21
+00:01:28.138 --> 00:01:34.687
+Render finishes, the browser swaps and shows the frame, and just before the next refresh it calls render again.
+
+22
+00:01:34.867 --> 00:01:37.427
+One frame per refresh, smooth and complete.
+
+23
+00:01:38.057 --> 00:01:46.527
+On a timeline, request animation frame produces one render before each refresh, sixty frames per second on a sixty hertz display.
+
+24
+00:01:46.707 --> 00:01:56.925
+If you want it slower, wrap the body in set timeout with a delay: with one hundred milliseconds you wait, then render at the next refresh, about ten frames per second.
+
+25
+00:01:57.105 --> 00:02:06.641
+Timers alone, like set interval with sixteen milliseconds, also work, but they drift against the refresh, so some refreshes get two renders and some none.
+
+26
+00:02:07.271 --> 00:02:08.381
+Three questions.
+
+27
+00:02:08.561 --> 00:02:09.691
+Pause and answer.
+
+28
+00:02:09.871 --> 00:02:10.895
+One: false.
+
+29
+00:02:11.075 --> 00:02:15.854
+The display reads the front buffer and the program writes the back buffer, then they swap.
+
+30
+00:02:16.034 --> 00:02:17.890
+Two: request animation frame.
+
+31
+00:02:18.070 --> 00:02:20.075
+Set timeout only adds a delay.
+
+32
+00:02:20.255 --> 00:02:21.173
+Three: no.
+
+33
+00:02:21.353 --> 00:02:28.030
+Double buffering never speeds anything up; a fifty millisecond scene still gives about twenty frames per second.
+
+34
+00:02:28.210 --> 00:02:31.154
+It only guarantees that each frame you see is complete.
+
+35
+00:02:31.784 --> 00:02:32.659
+The rules.
+
+36
+00:02:32.839 --> 00:02:36.935
+A render function draws one frame, schedules the next one and returns.
+
+37
+00:02:37.115 --> 00:02:42.469
+The back buffer is drawn into, the front buffer is shown, and the browser swaps when you return.
+
+38
+00:02:42.649 --> 00:02:48.857
+Use request animation frame for smooth animation, and add set timeout only when you want it slower.
+
+39
+00:02:49.037 --> 00:02:56.909
+And if speed must not depend on the display's refresh rate, use the elapsed time from the timestamp instead of a fixed step per frame.
+

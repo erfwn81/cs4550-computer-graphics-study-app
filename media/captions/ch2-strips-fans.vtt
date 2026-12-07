@@ -1,0 +1,166 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:03.714
+Here are the three filled modes, each fed six vertices.
+
+2
+00:00:03.894 --> 00:00:07.990
+TRIANGLES reads independent groups of three, so only two triangles.
+
+3
+00:00:08.170 --> 00:00:15.530
+TRIANGLE STRIP and TRIANGLE FAN both reuse vertices, and both turn the same six vertices into four triangles.
+
+4
+00:00:15.710 --> 00:00:18.441
+The difference is which earlier vertices get reused.
+
+5
+00:00:18.621 --> 00:00:21.501
+In a strip, the new vertex pairs with the two before it.
+
+6
+00:00:21.681 --> 00:00:26.502
+In a fan, the new vertex pairs with the one before it and with the very first vertex.
+
+7
+00:00:26.682 --> 00:00:28.410
+Let us build each rule slowly.
+
+8
+00:00:29.040 --> 00:00:34.715
+The strip rule: triangle number k uses vertices k, k plus one and k plus two.
+
+9
+00:00:34.895 --> 00:00:38.436
+In other words, each new vertex combines with the previous two.
+
+10
+00:00:38.866 --> 00:00:44.157
+With six vertices: zero one two, one two three, two three four, three four five.
+
+11
+00:00:44.587 --> 00:00:49.621
+The last triangle must end at vertex n minus one, so it starts at n minus three.
+
+12
+00:00:49.801 --> 00:00:54.260
+Counting k from zero to n minus three gives n minus two triangles.
+
+13
+00:00:54.440 --> 00:00:56.509
+Six vertices, four triangles.
+
+14
+00:00:56.939 --> 00:01:05.259
+Consecutive triangles share an edge, and the vertices alternate between the two sides of the strip, which is why a strip has that zigzag look.
+
+15
+00:01:05.439 --> 00:01:12.202
+For a square drawn as a strip, list the corners in zigzag order: bottom left, top left, bottom right, top right.
+
+16
+00:01:12.382 --> 00:01:20.851
+WebGL quietly swaps the first two vertices of every odd triangle so they all face the same way, but the vertex sets are as shown.
+
+17
+00:01:21.481 --> 00:01:27.625
+The fan rule: triangle k uses vertex zero, vertex k plus one, and vertex k plus two.
+
+18
+00:01:27.805 --> 00:01:30.451
+Vertex zero is shared by every triangle.
+
+19
+00:01:30.881 --> 00:01:36.833
+With six vertices: zero one two, zero two three, zero three four, zero four five.
+
+20
+00:01:37.263 --> 00:01:46.180
+The count is the same, n minus two, for the same reason: the first triangle needs three vertices and each new vertex adds one triangle.
+
+21
+00:01:46.610 --> 00:01:50.919
+Vertex zero is the hub, and the others must be listed in order around it.
+
+22
+00:01:51.099 --> 00:01:56.497
+That makes fans perfect for convex polygons, discs, and the caps of cones and spheres.
+
+23
+00:01:56.677 --> 00:02:04.122
+A rectangle drawn as a fan simply lists its four corners in boundary order, which is the Practice Exam 1 solution.
+
+24
+00:02:04.752 --> 00:02:11.408
+Call the corners of a square A at the bottom left, B at the bottom right, C at the top right and D at the top left.
+
+25
+00:02:11.588 --> 00:02:18.884
+With TRIANGLES you list two full triangles, A B C and A C D: six vertices, which is the Week 3 quiz answer.
+
+26
+00:02:19.064 --> 00:02:25.443
+With a fan you list the corners around the boundary, A B C D: the triangles are A B C and A C D.
+
+27
+00:02:25.623 --> 00:02:33.111
+With a strip the order must zigzag, A B D C: the triangles are A B D and B D C, which also cover the square.
+
+28
+00:02:33.291 --> 00:02:42.123
+If you feed the strip the boundary order A B C D, the second triangle is B C D, and the two triangles overlap instead of covering the square.
+
+29
+00:02:42.303 --> 00:02:43.625
+That is a common bug.
+
+30
+00:02:44.255 --> 00:02:45.685
+Why care about the difference?
+
+31
+00:02:45.865 --> 00:02:50.622
+Take a grid of ten by ten quads, two hundred triangles, like a patch of terrain.
+
+32
+00:02:51.052 --> 00:02:56.407
+With independent triangles you send three vertices per triangle, six hundred in total.
+
+33
+00:02:56.837 --> 00:03:04.389
+With one strip per row, a row of ten quads is twenty triangles, and a strip of twenty triangles needs twenty two vertices.
+
+34
+00:03:04.569 --> 00:03:06.510
+Ten rows need two hundred twenty.
+
+35
+00:03:06.940 --> 00:03:14.001
+Every vertex you send is one run of the vertex shader and some bytes of bandwidth, so strips do roughly a third of the work.
+
+36
+00:03:14.181 --> 00:03:22.288
+Indexed drawing with drawElements can do even better by storing each of the one hundred twenty one distinct grid vertices only once.
+
+37
+00:03:22.918 --> 00:03:29.318
+Putting it together: to approximate a sphere with flat triangles, use lines of latitude and longitude.
+
+38
+00:03:29.498 --> 00:03:36.154
+Between two neighbouring latitude circles, the quads form a band, and a band is exactly one triangle strip.
+
+39
+00:03:36.334 --> 00:03:44.099
+At the poles all the longitude lines meet in one point, so every triangle shares the pole vertex, which is exactly a fan.
+
+40
+00:03:44.279 --> 00:03:48.290
+Strips for the bands, fans for the poles: that is the Exam 1 answer.
+
+41
+00:03:48.470 --> 00:03:56.619
+And the counting rules to remember: strips and fans give n minus two triangles, plain triangles give n over three rounded down.
+

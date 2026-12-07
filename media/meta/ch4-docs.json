@@ -1,0 +1,42 @@
+[
+ {
+  "deck": "ch4",
+  "pdf": "ch4-slides.pdf",
+  "pdfSize": 4667932,
+  "pptx": "ch4-slides.pptx",
+  "pptxSize": 3475857,
+  "notes": "media/notes/ch4.md"
+ },
+ {
+  "deck": "ch4-review",
+  "pdf": "ch4-review-slides.pdf",
+  "pdfSize": 1008775,
+  "pptx": "ch4-review-slides.pptx",
+  "pptxSize": 783369,
+  "notes": "media/notes/ch4-review.md"
+ },
+ {
+  "deck": "ch4-homogeneous",
+  "pdf": "ch4-homogeneous-slides.pdf",
+  "pdfSize": 695568,
+  "pptx": "ch4-homogeneous-slides.pptx",
+  "pptxSize": 545360,
+  "notes": "media/notes/ch4-homogeneous.md"
+ },
+ {
+  "deck": "ch4-order",
+  "pdf": "ch4-order-slides.pdf",
+  "pdfSize": 723053,
+  "pptx": "ch4-order-slides.pptx",
+  "pptxSize": 556143,
+  "notes": "media/notes/ch4-order.md"
+ },
+ {
+  "deck": "ch4-fixed-point",
+  "pdf": "ch4-fixed-point-slides.pdf",
+  "pdfSize": 696656,
+  "pptx": "ch4-fixed-point-slides.pptx",
+  "pptxSize": 551626,
+  "notes": "media/notes/ch4-fixed-point.md"
+ }
+]

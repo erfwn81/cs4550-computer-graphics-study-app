@@ -1,0 +1,425 @@
+{
+ "videos": [
+  {
+   "id": "ch3-lecture",
+   "chapter": "ch3",
+   "kind": "lecture",
+   "title": "Chapter 3: Interaction and Animation",
+   "file": "ch3-lecture.mp4",
+   "duration": 1613.0,
+   "size": 24562387,
+   "poster": "media/posters/ch3-lecture.jpg",
+   "vtt": "media/captions/ch3-lecture.vtt",
+   "transcript": "media/transcripts/ch3-lecture.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Interaction and Animation",
+     "slide": 0
+    },
+    {
+     "t": 24.21,
+     "title": "Roadmap",
+     "slide": 1
+    },
+    {
+     "t": 69.64,
+     "title": "Part 1 \u00b7 Animation",
+     "slide": 2
+    },
+    {
+     "t": 80.24,
+     "title": "The rotating square",
+     "slide": 3
+    },
+    {
+     "t": 127.34,
+     "title": "A uniform carries the angle",
+     "slide": 4
+    },
+    {
+     "t": 181.44,
+     "title": "Sending the angle, and a loop that fails",
+     "slide": 5
+    },
+    {
+     "t": 222.61,
+     "title": "The display process",
+     "slide": 6
+    },
+    {
+     "t": 261.09,
+     "title": "Double buffering",
+     "slide": 7
+    },
+    {
+     "t": 310.03,
+     "title": "The right loop: requestAnimationFrame",
+     "slide": 8
+    },
+    {
+     "t": 347.09,
+     "title": "Three ways to schedule frames",
+     "slide": 9
+    },
+    {
+     "t": 390.32,
+     "title": "Slowing down on purpose",
+     "slide": 10
+    },
+    {
+     "t": 435.53,
+     "title": "Frame timing in numbers",
+     "slide": 11
+    },
+    {
+     "t": 486.29,
+     "title": "Check yourself: why setTimeout?",
+     "slide": 12
+    },
+    {
+     "t": 529.65,
+     "title": "Part 2 \u00b7 Input devices",
+     "slide": 13
+    },
+    {
+     "t": 542.58,
+     "title": "Relative vs absolute positioning",
+     "slide": 14
+    },
+    {
+     "t": 588.71,
+     "title": "More physical devices",
+     "slide": 15
+    },
+    {
+     "t": 633.51,
+     "title": "Logical devices: defined by what they return",
+     "slide": 16
+    },
+    {
+     "t": 682.15,
+     "title": "Measure, trigger and input modes",
+     "slide": 17
+    },
+    {
+     "t": 727.12,
+     "title": "The event queue",
+     "slide": 18
+    },
+    {
+     "t": 770.02,
+     "title": "Check yourself: Exam 1 style",
+     "slide": 19
+    },
+    {
+     "t": 812.2,
+     "title": "Part 3 \u00b7 Programming events",
+     "slide": 20
+    },
+    {
+     "t": 824.04,
+     "title": "Load event and a button",
+     "slide": 21
+    },
+    {
+     "t": 869.64,
+     "title": "A menu and the keyboard",
+     "slide": 22
+    },
+    {
+     "t": 913.19,
+     "title": "A slider controls the speed",
+     "slide": 23
+    },
+    {
+     "t": 964.73,
+     "title": "The keyCode trap",
+     "slide": 24
+    },
+    {
+     "t": 1008.1,
+     "title": "Window coordinates vs clip coordinates",
+     "slide": 25
+    },
+    {
+     "t": 1056.88,
+     "title": "Worked example: click to clip",
+     "slide": 26
+    },
+    {
+     "t": 1102.85,
+     "title": "Robust conversion with getBoundingClientRect",
+     "slide": 27
+    },
+    {
+     "t": 1150.5,
+     "title": "Window events: resizing",
+     "slide": 28
+    },
+    {
+     "t": 1193.58,
+     "title": "Part 4 \u00b7 Picking and building models",
+     "slide": 29
+    },
+    {
+     "t": 1203.57,
+     "title": "Picking: four approaches",
+     "slide": 30
+    },
+    {
+     "t": 1248.76,
+     "title": "Picking with color",
+     "slide": 31
+    },
+    {
+     "t": 1289.06,
+     "title": "Color picking in code",
+     "slide": 32
+    },
+    {
+     "t": 1336.33,
+     "title": "Building models: bufferSubData",
+     "slide": 33
+    },
+    {
+     "t": 1383.78,
+     "title": "Byte offsets in numbers",
+     "slide": 34
+    },
+    {
+     "t": 1435.52,
+     "title": "Check yourself: convert and store",
+     "slide": 35
+    },
+    {
+     "t": 1478.96,
+     "title": "Common mistakes",
+     "slide": 36
+    },
+    {
+     "t": 1517.46,
+     "title": "Exam tips",
+     "slide": 37
+    },
+    {
+     "t": 1559.39,
+     "title": "Summary",
+     "slide": 38
+    }
+   ]
+  },
+  {
+   "id": "ch3-review",
+   "chapter": "ch3",
+   "kind": "review",
+   "title": "Chapter 3 quick review",
+   "file": "ch3-review.mp4",
+   "duration": 274.5,
+   "size": 3922418,
+   "poster": "media/posters/ch3-review.jpg",
+   "vtt": "media/captions/ch3-review.vtt",
+   "transcript": "media/transcripts/ch3-review.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Interaction and Animation: quick review",
+     "slide": 0
+    },
+    {
+     "t": 12.29,
+     "title": "Animation essentials",
+     "slide": 1
+    },
+    {
+     "t": 36.63,
+     "title": "Front vs back buffer",
+     "slide": 2
+    },
+    {
+     "t": 59.43,
+     "title": "Scheduling frames",
+     "slide": 3
+    },
+    {
+     "t": 93.09,
+     "title": "Devices and modes",
+     "slide": 4
+    },
+    {
+     "t": 127.82,
+     "title": "Browser events",
+     "slide": 5
+    },
+    {
+     "t": 158.19,
+     "title": "Window to clip",
+     "slide": 6
+    },
+    {
+     "t": 193.09,
+     "title": "Picking and buffers",
+     "slide": 7
+    },
+    {
+     "t": 223.42,
+     "title": "Rapid fire",
+     "slide": 8
+    },
+    {
+     "t": 253.53,
+     "title": "Remember",
+     "slide": 9
+    }
+   ]
+  },
+  {
+   "id": "ch3-window-to-clip",
+   "chapter": "ch3",
+   "kind": "explainer",
+   "title": "From a mouse click to clip coordinates",
+   "file": "ch3-window-to-clip.mp4",
+   "duration": 279.2,
+   "size": 3850080,
+   "poster": "media/posters/ch3-window-to-clip.jpg",
+   "vtt": "media/captions/ch3-window-to-clip.vtt",
+   "transcript": "media/transcripts/ch3-window-to-clip.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Two coordinate systems",
+     "slide": 0
+    },
+    {
+     "t": 30.12,
+     "title": "The same point, two names",
+     "slide": 1
+    },
+    {
+     "t": 62.11,
+     "title": "Building the x formula",
+     "slide": 2
+    },
+    {
+     "t": 98.13,
+     "title": "Building the y formula",
+     "slide": 3
+    },
+    {
+     "t": 144.45,
+     "title": "Worked example: square canvas",
+     "slide": 4
+    },
+    {
+     "t": 187.93,
+     "title": "An offset, scaled canvas",
+     "slide": 5
+    },
+    {
+     "t": 246.22,
+     "title": "Conversion checklist",
+     "slide": 6
+    }
+   ]
+  },
+  {
+   "id": "ch3-render-loop",
+   "chapter": "ch3",
+   "kind": "explainer",
+   "title": "Double buffering and the render loop",
+   "file": "ch3-render-loop.mp4",
+   "duration": 178.1,
+   "size": 2610820,
+   "poster": "media/posters/ch3-render-loop.jpg",
+   "vtt": "media/captions/ch3-render-loop.vtt",
+   "transcript": "media/transcripts/ch3-render-loop.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Two clocks that never agree",
+     "slide": 0
+    },
+    {
+     "t": 26.82,
+     "title": "Two buffers hide the drawing",
+     "slide": 1
+    },
+    {
+     "t": 59.69,
+     "title": "Why recursion fails and rAF works",
+     "slide": 2
+    },
+    {
+     "t": 97.61,
+     "title": "Timing the loop",
+     "slide": 3
+    },
+    {
+     "t": 126.82,
+     "title": "Check yourself",
+     "slide": 4
+    },
+    {
+     "t": 151.33,
+     "title": "Render loop rules",
+     "slide": 5
+    }
+   ]
+  },
+  {
+   "id": "ch3-color-picking",
+   "chapter": "ch3",
+   "kind": "explainer",
+   "title": "Picking with color",
+   "file": "ch3-color-picking.mp4",
+   "duration": 213.1,
+   "size": 3069728,
+   "poster": "media/posters/ch3-color-picking.jpg",
+   "vtt": "media/captions/ch3-color-picking.vtt",
+   "transcript": "media/transcripts/ch3-color-picking.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Why picking is hard",
+     "slide": 0
+    },
+    {
+     "t": 36.45,
+     "title": "Four approaches",
+     "slide": 1
+    },
+    {
+     "t": 77.23,
+     "title": "The idea",
+     "slide": 2
+    },
+    {
+     "t": 103.67,
+     "title": "Reading the pixel",
+     "slide": 3
+    },
+    {
+     "t": 151.21,
+     "title": "The pick pass",
+     "slide": 4
+    },
+    {
+     "t": 182.48,
+     "title": "Pitfalls",
+     "slide": 5
+    }
+   ]
+  }
+ ],
+ "audio": [
+  {
+   "id": "ch3-podcast",
+   "chapter": "ch3",
+   "title": "Chapter 3 podcast: Interaction and Animation",
+   "file": "ch3-podcast.mp3",
+   "duration": 1129.0,
+   "size": 9032787,
+   "transcript": "media/transcripts/ch3-podcast.json"
+  }
+ ]
+}

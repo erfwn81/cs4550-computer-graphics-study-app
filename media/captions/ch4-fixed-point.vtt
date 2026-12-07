@@ -1,0 +1,254 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:06.061
+The basic rotation, scaling and shear matrices all have the origin as their fixed point.
+
+2
+00:00:06.241 --> 00:00:10.785
+That is fine for an object centered at the origin, but most objects are not.
+
+3
+00:00:10.965 --> 00:00:15.274
+Take a square centered at two, one, zero, with a corner at three, one, zero.
+
+4
+00:00:15.704 --> 00:00:18.115
+Apply R z of ninety degrees directly.
+
+5
+00:00:18.295 --> 00:00:20.727
+The corner goes to minus one, three, zero.
+
+6
+00:00:20.907 --> 00:00:26.005
+The whole square swings around the origin like a door around its hinge and ends up somewhere else.
+
+7
+00:00:26.435 --> 00:00:30.467
+What we actually want is to spin the square in place, about its own center.
+
+8
+00:00:30.647 --> 00:00:36.941
+Then the corner, which is one unit to the right of the center, should end up one unit above it, at two, two, zero.
+
+9
+00:00:37.571 --> 00:00:41.069
+The strategy turns a new problem into one we already know.
+
+10
+00:00:41.249 --> 00:00:46.220
+Step one: translate so that the center lands on the origin, T of minus p f.
+
+11
+00:00:46.400 --> 00:00:49.899
+Step two: rotate about the origin, which we know how to do.
+
+12
+00:00:50.079 --> 00:00:52.468
+Step three: translate back, T of p f.
+
+13
+00:00:52.648 --> 00:00:54.888
+The colored edge in the panels shows the turn.
+
+14
+00:00:55.318 --> 00:01:01.675
+Written as a product, M equals T of p f times R z of theta times T of minus p f.
+
+15
+00:01:01.855 --> 00:01:07.359
+Remember to read right to left: T of minus p f is next to the point, so it happens first.
+
+16
+00:01:07.539 --> 00:01:11.550
+The same sandwich works for scaling or shearing about any fixed point.
+
+17
+00:01:12.180 --> 00:01:13.417
+We have the formula.
+
+18
+00:01:13.597 --> 00:01:17.373
+Now let us multiply it out to see exactly which entries change.
+
+19
+00:01:17.803 --> 00:01:21.089
+Start on the right: R z times T of minus p f.
+
+20
+00:01:21.269 --> 00:01:23.317
+The rotation block is unchanged.
+
+21
+00:01:23.497 --> 00:01:34.825
+The last column is the rotation applied to minus x f, minus y f: minus c x f plus s y f on top, and minus s x f minus c y f below.
+
+22
+00:01:35.255 --> 00:01:37.793
+Now multiply by T of p f on the left.
+
+23
+00:01:37.973 --> 00:01:42.901
+A translation on the left simply adds x f and y f to the last column.
+
+24
+00:01:43.081 --> 00:01:53.513
+So M has the same rotation block, and a last column of x f minus c x f plus s y f, and y f minus s x f minus c y f.
+
+25
+00:01:53.693 --> 00:01:55.379
+That is the textbook formula.
+
+26
+00:01:55.559 --> 00:02:00.636
+Plug in the center itself and you get the center back, which confirms it is the fixed point.
+
+27
+00:02:01.266 --> 00:02:04.039
+Now plug in numbers, and check the result twice.
+
+28
+00:02:04.469 --> 00:02:10.869
+The center is two, one, zero and the angle is ninety degrees, so cosine is zero and sine is one.
+
+29
+00:02:11.049 --> 00:02:18.559
+The last column becomes two minus zero plus one, which is three, and one minus two minus zero, which is minus one.
+
+30
+00:02:18.989 --> 00:02:25.965
+So M has rotation block zero, minus one, one, zero, and translation part three, minus one, zero.
+
+31
+00:02:26.395 --> 00:02:35.035
+Apply it to the corner three, one, zero. x prime is minus one plus three, which is two. y prime is three minus one, which is two.
+
+32
+00:02:35.215 --> 00:02:38.671
+The corner goes to two, two, zero, exactly what we wanted.
+
+33
+00:02:38.851 --> 00:02:44.141
+And the center maps to itself: minus one plus three is two, and two minus one is one.
+
+34
+00:02:44.321 --> 00:02:47.564
+Always do that last check; it catches most sign errors.
+
+35
+00:02:48.194 --> 00:02:50.647
+The sandwich is not only for rotation.
+
+36
+00:02:50.827 --> 00:02:55.905
+Suppose we want to double a shape about the point one, one, zero, so that point stays put.
+
+37
+00:02:56.335 --> 00:03:00.153
+Build T of p f, times S, times T of minus p f.
+
+38
+00:03:00.333 --> 00:03:03.299
+The diagonal is the scale factors, two, two, one.
+
+39
+00:03:03.479 --> 00:03:12.183
+The last column is p f minus S times p f: one minus two, one minus two, zero, which is minus one, minus one, zero.
+
+40
+00:03:12.613 --> 00:03:14.533
+Test the point two, one, zero.
+
+41
+00:03:14.713 --> 00:03:18.915
+Two times two minus one is three; two times one minus one is one.
+
+42
+00:03:19.095 --> 00:03:21.037
+So it goes to three, one, zero.
+
+43
+00:03:21.217 --> 00:03:26.358
+Relative to the fixed point it was one unit to the right; now it is two units to the right.
+
+44
+00:03:26.538 --> 00:03:28.565
+Exactly a doubling about one, one.
+
+45
+00:03:29.195 --> 00:03:32.117
+The same idea, used twice, handles any axis.
+
+46
+00:03:32.297 --> 00:03:38.420
+The axis passes through a fixed point p zero with unit direction alpha x, alpha y, alpha z.
+
+47
+00:03:38.850 --> 00:03:40.941
+First move p zero to the origin.
+
+48
+00:03:41.121 --> 00:03:43.403
+Now the axis passes through the origin.
+
+49
+00:03:43.833 --> 00:03:48.761
+Second, rotate about x so the axis drops into the plane y equals zero.
+
+50
+00:03:48.941 --> 00:04:01.912
+The shadow of the axis on the plane x equals zero has length d, the square root of alpha y squared plus alpha z squared, and the cosine of the angle is alpha z over d, the sine alpha y over d.
+
+51
+00:04:02.092 --> 00:04:05.271
+You never need the angle itself, only these ratios.
+
+52
+00:04:05.701 --> 00:04:09.029
+Third, rotate about y so the axis lies along z.
+
+53
+00:04:09.209 --> 00:04:13.902
+This rotation is clockwise, with cosine d and sine minus alpha x.
+
+54
+00:04:14.332 --> 00:04:19.047
+Fourth, the axis is now the z axis, so rotate by theta with R z.
+
+55
+00:04:19.477 --> 00:04:25.279
+Fifth, undo the y rotation, the x rotation and the translation, in that reverse order.
+
+56
+00:04:25.459 --> 00:04:37.726
+The full product is T of p zero, R x of minus theta x, R y of minus theta y, R z of theta, R y of theta y, R x of theta x, T of minus p zero.
+
+57
+00:04:37.906 --> 00:04:42.642
+In practice M V dot js rotate builds it directly from the axis.
+
+58
+00:04:43.272 --> 00:04:48.627
+In summary: the basic rotation, scaling and shear matrices keep the origin fixed.
+
+59
+00:04:48.807 --> 00:04:55.271
+For any other fixed point, sandwich the transformation between T of p f and T of minus p f.
+
+60
+00:04:55.451 --> 00:05:00.571
+The upper three by three block stays the same; only the translation column changes.
+
+61
+00:05:00.751 --> 00:05:03.396
+Always check that the fixed point maps to itself.
+
+62
+00:05:03.576 --> 00:05:10.275
+And for an arbitrary axis, align it with z using two rotations, rotate, then undo the alignment.
+
+63
+00:05:10.455 --> 00:05:16.151
+It is the same pattern every time: move the problem to where it is easy, solve it, and move back.
+

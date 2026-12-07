@@ -1,0 +1,110 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:03.693
+A mirror shows whatever lies along the reflected view ray.
+
+2
+00:00:03.873 --> 00:00:08.331
+A ray tracer would follow that ray into the scene, which is accurate but slow.
+
+3
+00:00:08.511 --> 00:00:11.434
+Environment mapping makes a bold simplification.
+
+4
+00:00:11.614 --> 00:00:16.329
+Photograph the surroundings once, from the center of the object, and store the pictures.
+
+5
+00:00:16.509 --> 00:00:22.674
+Then, for each fragment, compute only the reflected direction and look up the stored picture in that direction.
+
+6
+00:00:22.854 --> 00:00:27.974
+The position along the ray is ignored, which is why the environment must be far away.
+
+7
+00:00:28.604 --> 00:00:39.633
+To build the pictures, put six cameras at the object center, each with a ninety degree field of view, looking along plus x, minus x, plus y, minus y, plus z and minus z.
+
+8
+00:00:39.813 --> 00:00:42.608
+Together they see every direction exactly once.
+
+9
+00:00:42.788 --> 00:00:45.753
+The six images become the faces of a cube map.
+
+10
+00:00:45.933 --> 00:00:55.427
+In the top view on the right, the eye sees a point on the ball, the view vector reflects about the normal, and the reflected ray continues until it meets the plus X wall.
+
+11
+00:00:55.607 --> 00:00:58.572
+That wall color is what the mirror shows at this point.
+
+12
+00:00:59.202 --> 00:01:08.759
+In WebGL the cube map is one texture object bound to TEXTURE_CUBE_MAP, filled by six texImage2D calls, one per face target.
+
+13
+00:01:08.939 --> 00:01:20.289
+In the textbook example, each face is a single texel of one color, red, green, blue, cyan, magenta and yellow, so a mirrored cube rotating inside shows those colors.
+
+14
+00:01:20.469 --> 00:01:24.885
+Real applications upload six photographs, all square and the same size.
+
+15
+00:01:25.065 --> 00:01:32.446
+The sampler connection is the same as before: activeTexture, bindTexture, and uniform one i with the unit number.
+
+16
+00:01:33.076 --> 00:01:37.791
+Let us run the whole lookup for one fragment, the same numbers as in the main lecture.
+
+17
+00:01:38.221 --> 00:01:40.973
+Here is the full computation for one fragment.
+
+18
+00:01:41.153 --> 00:01:50.326
+The view vector is point six, zero, minus point eight, the normal is zero, point six, point eight, and their dot product is minus point six four.
+
+19
+00:01:50.756 --> 00:02:01.785
+Reflect: R equals I minus two times the dot product times N, which is I plus one point two eight N, giving point six, point seven six eight, point two two four.
+
+20
+00:02:02.215 --> 00:02:09.085
+The largest magnitude is the y component, point seven six eight, and it is positive, so the plus Y face.
+
+21
+00:02:09.515 --> 00:02:19.776
+The hardware then divides the two remaining components by point seven six eight and maps them from minus one to one into zero to one to find the texel on that face.
+
+22
+00:02:19.956 --> 00:02:21.769
+You only need the face for exams.
+
+23
+00:02:22.399 --> 00:02:23.807
+Two practical details.
+
+24
+00:02:23.987 --> 00:02:31.305
+The reflection vector is usually computed in eye coordinates, but the environment map is defined in world coordinates.
+
+25
+00:02:31.485 --> 00:02:37.287
+With a fixed camera they agree; with a moving camera you must rotate R back to world coordinates.
+
+26
+00:02:37.467 --> 00:02:48.603
+And remember the limitations: the environment is assumed far away, there is no self reflection and no reflection between objects, and every reflective object needs its own map.
+
+27
+00:02:48.783 --> 00:02:55.653
+If the surroundings move, re render the six faces every frame into a cube map texture through a framebuffer object.
+

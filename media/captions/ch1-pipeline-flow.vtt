@@ -1,0 +1,166 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:10.285
+This explainer follows one simple object, a square made of two triangles, through every stage of the graphics pipeline, and counts how much work each stage does.
+
+2
+00:00:10.465 --> 00:00:14.838
+The goal is to see why the stages come in this order and what flows between them.
+
+3
+00:00:15.468 --> 00:00:25.175
+Graphics applies the same operations to huge amounts of data: every vertex gets transformed the same way, and every pixel gets colored by the same rules.
+
+4
+00:00:25.355 --> 00:00:28.128
+That is the ideal situation for a pipeline.
+
+5
+00:00:28.308 --> 00:00:35.561
+While one stage works on one batch of data, the next stage works on the batch before it, so all stages are busy at once.
+
+6
+00:00:35.741 --> 00:00:40.669
+And within a stage, independent items can be processed in parallel by many cores.
+
+7
+00:00:40.849 --> 00:00:45.820
+The cost is latency: each item takes longer to get from the beginning to the end.
+
+8
+00:00:46.000 --> 00:00:50.907
+But what matters for a frame is throughput, how many vertices and pixels finish per second.
+
+9
+00:00:51.537 --> 00:00:52.753
+Here is the input.
+
+10
+00:00:52.933 --> 00:01:02.682
+A square is two triangles, and with plain triangles each one lists its own three vertices, so there are six vertices in the array, with two corners repeated.
+
+11
+00:01:02.862 --> 00:01:10.819
+The array is copied to the GPU once with bufferData, and drawArrays with triangles and a count of six starts the pipeline.
+
+12
+00:01:10.999 --> 00:01:17.933
+Suppose that after all the transformations this square covers exactly one hundred by one hundred pixels on screen.
+
+13
+00:01:18.113 --> 00:01:19.201
+Let's follow it.
+
+14
+00:01:19.831 --> 00:01:22.412
+Watch the data change form as it moves right.
+
+15
+00:01:22.842 --> 00:01:31.631
+The vertex processor receives the six vertices and runs the vertex shader six times, once per vertex, each independently of the others.
+
+16
+00:01:31.811 --> 00:01:35.545
+Each run outputs a transformed position, and possibly a color.
+
+17
+00:01:35.975 --> 00:01:43.164
+The primitive assembler groups the vertices three at a time into two triangles, and the clipper checks them against the view volume.
+
+18
+00:01:43.344 --> 00:01:46.437
+Both are fully inside, so both pass unchanged.
+
+19
+00:01:46.867 --> 00:01:50.238
+The rasterizer works out which pixels each triangle covers.
+
+20
+00:01:50.418 --> 00:02:00.125
+Together they cover ten thousand pixels, so it produces about ten thousand fragments, each with a location, a depth, and interpolated values such as color.
+
+21
+00:02:00.555 --> 00:02:08.107
+The fragment processor runs the fragment shader once per fragment, about ten thousand times, and decides each final color.
+
+22
+00:02:08.537 --> 00:02:12.270
+Fragments that survive, here all of them, are written into the framebuffer.
+
+23
+00:02:12.700 --> 00:02:17.415
+Count the work: six vertex shader runs against ten thousand fragment shader runs.
+
+24
+00:02:17.595 --> 00:02:22.885
+Fragment work usually dominates, which is one reason GPUs have so many cores.
+
+25
+00:02:23.515 --> 00:02:28.657
+Zoom in on the rasterizer, the stage that changes the kind of data in the pipeline.
+
+26
+00:02:28.837 --> 00:02:31.738
+Before it, everything is described by vertices.
+
+27
+00:02:31.918 --> 00:02:33.881
+After it, everything is fragments.
+
+28
+00:02:34.061 --> 00:02:39.351
+For each primitive it asks which pixel centers lie inside, shown here as the shaded cells.
+
+29
+00:02:39.531 --> 00:02:46.529
+For each one it produces a fragment, a potential pixel, carrying its location in the framebuffer, a color and a depth.
+
+30
+00:02:46.709 --> 00:03:00.170
+Any value the vertex shader output at the vertices, such as a color or texture coordinates, is interpolated across the triangle, so a fragment halfway between a red vertex and a blue vertex gets a purple color.
+
+31
+00:03:00.800 --> 00:03:02.592
+The order is forced by the data.
+
+32
+00:03:02.772 --> 00:03:08.511
+Primitive assembly needs vertices in their final positions, so vertex processing comes first.
+
+33
+00:03:08.691 --> 00:03:17.437
+Clipping needs whole primitives, because a triangle whose three vertices are outside the view can still cut across it, so assembly comes before clipping.
+
+34
+00:03:17.617 --> 00:03:24.060
+Rasterization comes after clipping so no time is wasted making fragments that would land off-screen.
+
+35
+00:03:24.240 --> 00:03:29.232
+Fragment processing needs fragments, which only exist after rasterization.
+
+36
+00:03:29.412 --> 00:03:37.007
+And at the end, the depth test discards fragments hidden behind others, and blending can mix a fragment with the color already stored.
+
+37
+00:03:37.187 --> 00:03:40.408
+If you remember why, you never need to memorize the order.
+
+38
+00:03:41.038 --> 00:03:47.289
+The data changes form along the pipeline: vertices, then primitives, then fragments, then pixels.
+
+39
+00:03:47.469 --> 00:03:54.103
+The vertex shader runs once per vertex and the fragment shader once per fragment, which is usually far more often.
+
+40
+00:03:54.283 --> 00:04:00.683
+The primitive assembler creates lines and polygons from vertices, so that clipping can work on whole primitives.
+
+41
+00:04:00.863 --> 00:04:05.813
+And only the vertex and fragment stages are programmable; the rest is fixed hardware.
+

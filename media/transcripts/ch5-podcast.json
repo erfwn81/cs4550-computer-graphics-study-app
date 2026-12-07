@@ -1,0 +1,347 @@
+[
+{
+"t": 0.4,
+"speaker": "Teacher",
+"text": "Today we are talking about viewing, which is Chapter 5 and a big part of the final. The question is simple to state: we have a three dimensional scene, and we need a flat picture. How do we get from one to the other?"
+},
+{
+"t": 14.55,
+"speaker": "Student",
+"text": "Before this chapter, everything we drew just sat inside that cube from minus one to one, right? And it looked flat."
+},
+{
+"t": 21.54,
+"speaker": "Teacher",
+"text": "Exactly. The camera was stuck at the origin, looking down the negative z axis, and the projection was orthographic by default. This chapter frees the camera and gives it a real lens. But let us start where the textbook starts, with classical viewing, because the names of the classical views come up on quizzes."
+},
+{
+"t": 42.69,
+"speaker": "Student",
+"text": "Okay. What does classical mean here?"
+},
+{
+"t": 45.6,
+"speaker": "Teacher",
+"text": "It means the way architects and engineers drew by hand. Every view has objects, a viewer, projectors and a projection plane. A projector is a straight line that carries a point on the object to the picture. Picture lines running from every corner of a box toward your eye and stabbing through a pane of glass. Where they hit the glass is the image."
+},
+{
+"t": 68.04,
+"speaker": "Student",
+"text": "And the eye is where they all meet."
+},
+{
+"t": 70.22,
+"speaker": "Teacher",
+"text": "Right, that meeting point is the center of projection, the COP. If the projectors meet at a finite point, you get a perspective view. Now slide the eye farther and farther back. The lines get more and more parallel, and in the limit they all point in one direction, the direction of projection. That is a parallel view."
+},
+{
+"t": 90.84,
+"speaker": "Student",
+"text": "So parallel is just perspective with the eye infinitely far away."
+},
+{
+"t": 95.18,
+"speaker": "Teacher",
+"text": "Mathematically yes, although graphics systems treat them as two separate cases with separate matrices. Now, parallel views split up further. If the projectors are perpendicular to the plane, it is orthographic. If the plane is also parallel to a face of the object, like the front view, top view and side view in an engineering drawing, that is multiview orthographic. Faces parallel to the plane keep their true lengths and angles, which is why engineers love it."
+},
+{
+"t": 126.66,
+"speaker": "Student",
+"text": "But you need several views to understand the shape."
+},
+{
+"t": 129.76,
+"speaker": "Teacher",
+"text": "Yes. So the next idea is to tilt the object so you see three faces at once while keeping the projectors perpendicular. That is axonometric. Imagine looking at the corner of a cube that is closest to you. Three edges come out of that corner. If they make three equal angles in the picture, one hundred twenty degrees each, it is isometric. If two of the angles are equal, it is dimetric. If none are equal, trimetric."
+},
+{
+"t": 159.3,
+"speaker": "Student",
+"text": "I remember a quiz picture with three thetas marked equal. That was isometric."
+},
+{
+"t": 164.69,
+"speaker": "Teacher",
+"text": "That is the one. A nice property of isometric is that all three axes are shortened by the same factor, so you can still measure along them. The price is that circles become ellipses and angles are distorted. Then there is oblique, where the projectors are parallel but hit the plane at a slant. The front face keeps its exact shape, a circle stays a circle, and you still see the top and side."
+},
+{
+"t": 191.16,
+"speaker": "Student",
+"text": "And perspective views have vanishing points."
+},
+{
+"t": 193.96,
+"speaker": "Teacher",
+"text": "Right. Perspective shrinks things with distance, which looks natural but makes measurement impossible. Lines that are parallel in space but not parallel to the picture plane meet at a vanishing point. Count how many of the three main directions of a box are not parallel to the plane. One gives one-point perspective, like looking straight down a hallway. Two gives two-point, like standing at the corner of a building where the vertical edges stay vertical. Three gives three-point, like looking up at a skyscraper."
+},
+{
+"t": 227.04,
+"speaker": "Student",
+"text": "Got it. So how does a computer do any of this? There is no isometric button in WebGL."
+},
+{
+"t": 233.22,
+"speaker": "Teacher",
+"text": "Good question, and that is the key shift. A graphics API splits viewing into two independent jobs. Job one: place and aim the camera. That is the model-view matrix. Job two: choose the lens. That is the projection matrix. In the vertex shader you write gl Position equals projection matrix times model-view matrix times the position."
+},
+{
+"t": 256.91,
+"speaker": "Student",
+"text": "And the order matters because of column vectors."
+},
+{
+"t": 259.95,
+"speaker": "Teacher",
+"text": "Yes. The matrix next to the vertex acts first. A Week 8 question showed a shader with model-view times projection times position, and you had to spot that line as the bug."
+},
+{
+"t": 272.18,
+"speaker": "Student",
+"text": "Let us talk about the camera. I always get confused about whether I move the camera or the objects."
+},
+{
+"t": 278.31,
+"speaker": "Teacher",
+"text": "Here is the trick. Both give the same picture, because only the relative position matters. If you want to back the camera up five units along plus z, that is the same as pushing every object five units along minus z. So the matrix you load is translate zero, zero, minus five. In general, moving the camera by some transformation is the same as applying the inverse transformation to the world."
+},
+{
+"t": 306.19,
+"speaker": "Student",
+"text": "And since it is only rotations and translations, nothing gets stretched."
+},
+{
+"t": 310.83,
+"speaker": "Teacher",
+"text": "Right, it is a rigid body transformation, which was literally a quiz answer. But computing rotation angles by hand is painful, so we have lookAt. You give it three things: the eye position, a point to look at, and an up direction."
+},
+{
+"t": 326.2,
+"speaker": "Student",
+"text": "And it builds u, v and n."
+},
+{
+"t": 328.51,
+"speaker": "Teacher",
+"text": "Let me read the formulas slowly. n equals eye minus at, divided by its length. So n points from the target back toward the camera, and the camera looks along minus n. Then u equals up cross n, normalized. That is the camera's right direction. Finally v equals n cross u, the camera's true up. In eye coordinates, u becomes x, v becomes y and n becomes z."
+},
+{
+"t": 354.68,
+"speaker": "Student",
+"text": "Can we do a number example out loud?"
+},
+{
+"t": 357.18,
+"speaker": "Teacher",
+"text": "Sure. Eye at three, zero, four. Looking at the origin. Up is zero, one, zero. Eye minus at is three, zero, four. Its length is five, a three four five triangle. So n is zero point six, zero, zero point eight."
+},
+{
+"t": 374.16,
+"speaker": "Student",
+"text": "Then up cross n. Zero, one, zero cross zero point six, zero, zero point eight."
+},
+{
+"t": 380.23,
+"speaker": "Teacher",
+"text": "The x part is one times zero point eight minus zero times zero, so zero point eight. The y part is zero. The z part is zero times zero minus one times zero point six, so minus zero point six. u is zero point eight, zero, minus zero point six. And n cross u comes out to zero, one, zero, which makes sense because this camera is level."
+},
+{
+"t": 407.12,
+"speaker": "Student",
+"text": "And the matrix?"
+},
+{
+"t": 408.66,
+"speaker": "Teacher",
+"text": "Translate the eye to the origin, then rotate with u, v and n as the rows. The last column is minus u dot eye, minus v dot eye, minus n dot eye. Here that is zero, zero and minus five. A quick check: the target, the origin, lands at zero, zero, minus five, straight ahead of the camera and five units away. Good."
+},
+{
+"t": 432.84,
+"speaker": "Student",
+"text": "You said there is a convention problem with n."
+},
+{
+"t": 435.88,
+"speaker": "Teacher",
+"text": "Yes, and this one matters for the exam. Some instructor answer options define n as at minus eye, pointing from the camera toward the target. If you keep the same formulas, n flips sign, u flips sign because it is computed from n, and v stays exactly the same because the two flips cancel. On Practice Exam 2, the correct option used at minus eye. So always compute both differences, look at the sign of n in the options, and stay consistent."
+},
+{
+"t": 467.38,
+"speaker": "Student",
+"text": "And the spinning pilot?"
+},
+{
+"t": 469.14,
+"speaker": "Teacher",
+"text": "The pilot looks at a bird flying ahead at the same speed, and the plane starts to spin. The pilot has not moved, the bird has not moved, so eye and at are the same. The only thing that changed is which way is up. So the answer is the up vector. One warning: if up is parallel to the direction you are looking, up cross n is zero and lookAt breaks. Pick a different up vector."
+},
+{
+"t": 493.99,
+"speaker": "Student",
+"text": "Okay, camera done. Now the lens."
+},
+{
+"t": 496.92,
+"speaker": "Teacher",
+"text": "Here is the big idea of the whole chapter. The GPU only understands one viewing volume: the cube from minus one to one in x, y and z, called the canonical view volume. So the projection matrix distorts the scene until whatever the lens can see fills that cube. That is projection normalization. Afterwards every projection is just an orthographic projection of that cube."
+},
+{
+"t": 523.75,
+"speaker": "Student",
+"text": "Which is why one pipeline handles both."
+},
+{
+"t": 526.47,
+"speaker": "Teacher",
+"text": "Exactly, that was a true or false item on Week 8, and both parts were true. For orthographic projection, the function is ortho with left, right, bottom, top, near and far. The view volume is a box. The matrix just translates the center of the box to the origin and scales each side to length two. Translation and scaling, nothing else."
+},
+{
+"t": 549.69,
+"speaker": "Student",
+"text": "Are near and far negative, since the camera looks down minus z?"
+},
+{
+"t": 553.99,
+"speaker": "Teacher",
+"text": "No, and that is a common mistake. Near and far are positive distances. The actual planes are z equals minus near and z equals minus far. The near plane maps to minus one and the far plane maps to plus one. And because w stays one, depth is linear. A point halfway between near and far lands at zero."
+},
+{
+"t": 576.06,
+"speaker": "Student",
+"text": "And perspective is different."
+},
+{
+"t": 578.09,
+"speaker": "Teacher",
+"text": "Perspective needs a division by z, because far things must shrink. Picture a side view: the eye at the origin, the picture plane at z equals d, and a point out at y comma z. Similar triangles say the projected y is y divided by z over d. A matrix cannot divide, so we cheat. We let the matrix put z over d into the w component, and the hardware divides everything by w afterwards. That is the perspective division."
+},
+{
+"t": 609.25,
+"speaker": "Student",
+"text": "So for d equal to minus one, a point at three, minus one point five, minus six would land at zero point five, minus zero point two five."
+},
+{
+"t": 619.16,
+"speaker": "Teacher",
+"text": "Exactly right. And a point with the same x and y but only three units away lands at one, minus zero point five, twice as far from the center. That is diminution. Quiz facts to remember: perspective projection preserves lines, but it is not affine and not reversible."
+},
+{
+"t": 639.46,
+"speaker": "Student",
+"text": "What about frustum and perspective?"
+},
+{
+"t": 641.82,
+"speaker": "Teacher",
+"text": "frustum takes left, right, bottom and top on the near plane, plus near and far, and the frustum can be lopsided. perspective is the simplified version: field of view in y, aspect ratio, near and far, and it is always symmetric. The top of the near plane is near times the tangent of half the field of view, and right is top times aspect."
+},
+{
+"t": 665.44,
+"speaker": "Student",
+"text": "Half the field of view, not the whole thing."
+},
+{
+"t": 668.05,
+"speaker": "Teacher",
+"text": "Right. With field of view ninety, aspect one point five and near two, top is two times tangent of forty five, which is two, and right is three."
+},
+{
+"t": 678.84,
+"speaker": "Student",
+"text": "You mentioned depth being weird with perspective."
+},
+{
+"t": 681.77,
+"speaker": "Teacher",
+"text": "This is my favorite part. The perspective matrix keeps a depth value, but after the divide by w, depth equals a constant plus something times one over z. It is a hyperbola. It still goes up as things get farther, so ordering is fine. But it is very uneven. With near one and far one hundred, a point at distance two already has depth zero point zero one. That means half of the range from minus one to one is used up in the first unit in front of the camera."
+},
+{
+"t": 714.27,
+"speaker": "Student",
+"text": "So distant things get squeezed together."
+},
+{
+"t": 716.82,
+"speaker": "Teacher",
+"text": "And the depth buffer only has so many bits, so far surfaces that nearly touch round to the same value and flicker. That is z-fighting. The fix is to make near as large as you can. If you set near to one thousandth, you have thrown away almost all your precision."
+},
+{
+"t": 734.26,
+"speaker": "Student",
+"text": "And then the path to the screen is clip coordinates, divide, NDC, viewport."
+},
+{
+"t": 739.5,
+"speaker": "Teacher",
+"text": "Yes. The vertex shader outputs clip coordinates, which are not normalized yet. The hardware clips, divides by w to get normalized device coordinates in the cube, and the viewport maps that to pixels, with depth stored between zero and one."
+},
+{
+"t": 757.04,
+"speaker": "Student",
+"text": "Last topic: hidden surfaces."
+},
+{
+"t": 759.55,
+"speaker": "Teacher",
+"text": "All six faces of a cube go down the pipeline, but you can only see up to three. The simplest trick is back-face culling. If a face's outward normal points away from you, meaning the dot product of the normal and the vector toward the viewer is negative, you can throw it away. In WebGL you enable cull face and cull the back faces, and counter-clockwise triangles count as front by default. But culling alone only works for one convex object."
+},
+{
+"t": 790.11,
+"speaker": "Student",
+"text": "So the real workhorse is the z-buffer."
+},
+{
+"t": 792.89,
+"speaker": "Teacher",
+"text": "Right. Next to the color buffer, keep a depth for every pixel, cleared to the farthest value. When a fragment arrives, compare its depth with the stored one. If it is nearer, write its color and its depth; otherwise discard it. Order does not matter, which is perfect for a pipeline. You enable depth test once and clear the depth buffer bit every frame."
+},
+{
+"t": 816.22,
+"speaker": "Student",
+"text": "The Week 9 quiz said the z-buffer saves color information."
+},
+{
+"t": 820.18,
+"speaker": "Teacher",
+"text": "False. It saves depth. And another question enabled the depth test but only cleared the color buffer. That is not enough, because last frame's depths stay behind and block new fragments."
+},
+{
+"t": 833.27,
+"speaker": "Student",
+"text": "And the painter's algorithm?"
+},
+{
+"t": 835.26,
+"speaker": "Teacher",
+"text": "Sort polygons back to front and draw in that order, so near paint covers far paint. No depth buffer needed. But it fails when polygons overlap in a cycle, like three sticks where each one lies on top of the next, or when polygons pass through each other. Then no order works and you have to split polygons."
+},
+{
+"t": 856.54,
+"speaker": "Student",
+"text": "And the broken mesh lines question?"
+},
+{
+"t": 858.86,
+"speaker": "Teacher",
+"text": "When you draw a mesh as black outlines over filled triangles, the lines sit at exactly the same depth as the fills. Tiny rounding errors make parts of the lines lose the depth test, so they look broken. The fix is polygon offset, which pushes the filled triangles slightly away from the viewer. And as a bonus, shadows on a flat floor are just a perspective projection with the light as the center of projection."
+},
+{
+"t": 886.34,
+"speaker": "Student",
+"text": "Can you give me the exam summary?"
+},
+{
+"t": 888.62,
+"speaker": "Teacher",
+"text": "Here it is. One: name views by counting equal angles or vanishing points. Two: moving the camera is the inverse transformation on the world, and it is rigid body. Three: lookAt gives n equals eye minus at, u equals up cross n, v equals n cross u, but check whether the options use at minus eye, which flips n and u. Four: the shader order is projection times model-view times position. Five: perspective is the simple symmetric version of frustum, and top is near times tangent of half the field of view. Six: normalization maps everything to the cube, so one pipeline handles both projections. Seven: perspective depth is nonlinear, so keep near large. Eight: the z-buffer stores depth, needs depth test enabled and the depth buffer cleared every frame. And nine: broken lines on meshes mean polygon offset."
+},
+{
+"t": 946.7,
+"speaker": "Student",
+"text": "That is a lot, but it fits together: camera, lens, divide, viewport, and the z-buffer at the end."
+},
+{
+"t": 952.98,
+"speaker": "Teacher",
+"text": "That is exactly the picture to keep in your head. Good luck on the final."
+}
+]

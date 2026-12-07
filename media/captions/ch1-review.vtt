@@ -1,0 +1,234 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:02.541
+This is a fast review of Chapter 1.
+
+2
+00:00:02.721 --> 00:00:11.873
+We hit the formulas you should be able to use without notes, the pairs of ideas that students mix up, and the traps that appeared on the quizzes and the first exam.
+
+3
+00:00:12.503 --> 00:00:14.081
+Three framebuffer formulas.
+
+4
+00:00:14.261 --> 00:00:18.059
+The number of colors is two to the k, where k is the bits per pixel.
+
+5
+00:00:18.239 --> 00:00:23.401
+The memory for one buffer is width times height times k, divided by eight to get bytes.
+
+6
+00:00:23.581 --> 00:00:30.600
+And the time available to read each pixel is one over width times height times the number of complete frames per second.
+
+7
+00:00:30.780 --> 00:00:42.300
+For full HD at twenty-four bits, that gives about six point two megabytes per buffer, about sixteen point seven million colors, and about eight nanoseconds per pixel at sixty hertz.
+
+8
+00:00:42.480 --> 00:00:47.408
+Remember that for an interlaced display, the complete frame rate is half the field rate.
+
+9
+00:00:48.038 --> 00:00:49.425
+Two camera formulas.
+
+10
+00:00:49.605 --> 00:01:01.274
+With the pinhole at the origin and the film at z equals minus d, a point x, y, z projects to minus x over z over d, minus y over z over d, minus d.
+
+11
+00:01:01.454 --> 00:01:06.382
+Projection is division by depth, and the minus signs mean the image is inverted.
+
+12
+00:01:06.562 --> 00:01:18.957
+If the projection plane is in front of the center of projection, as in the synthetic camera, drop the minus signs; with d equals one that is x over z, y over z, one, the Week 2 quiz answer.
+
+13
+00:01:19.137 --> 00:01:26.219
+The angle of view is two times the inverse tangent of h over two d, so a longer focal length gives a narrower view.
+
+14
+00:01:26.849 --> 00:01:28.236
+These pairs get mixed up.
+
+15
+00:01:28.416 --> 00:01:34.261
+Resolution, the number of pixels, sets detail; depth, the bits per pixel, sets the number of colors.
+
+16
+00:01:34.441 --> 00:01:38.964
+Raster displays sweep every row; vector displays trace the lines themselves.
+
+17
+00:01:39.144 --> 00:01:45.117
+Interlaced refresh draws odd rows then even rows; noninterlaced draws all rows each pass.
+
+18
+00:01:45.297 --> 00:01:52.209
+Additive red, green and blue is for light-emitting screens; subtractive cyan, magenta and yellow is for ink.
+
+19
+00:01:52.389 --> 00:01:59.515
+A fragment is a potential pixel carrying location, color and depth; a pixel is what ends up in the framebuffer.
+
+20
+00:01:59.695 --> 00:02:06.863
+And latency is the time for one item to pass through a pipeline, while throughput is how many items finish per unit time.
+
+21
+00:02:07.493 --> 00:02:08.773
+Draw this from memory.
+
+22
+00:02:08.953 --> 00:02:15.523
+Vertices enter the vertex processor, which transforms them and can compute colors; that is the vertex shader.
+
+23
+00:02:15.703 --> 00:02:22.679
+The clipper and primitive assembler group vertices into lines and triangles and remove what is outside the view volume.
+
+24
+00:02:22.859 --> 00:02:27.979
+The rasterizer turns each primitive into fragments carrying location, color and depth.
+
+25
+00:02:28.159 --> 00:02:35.690
+The fragment processor computes final colors, applies textures, and discards hidden fragments; that is the fragment shader.
+
+26
+00:02:35.870 --> 00:02:37.897
+The survivors land in the framebuffer.
+
+27
+00:02:38.077 --> 00:02:40.701
+Only the two orange boxes are programmable.
+
+28
+00:02:41.331 --> 00:02:43.208
+Synthetic camera vocabulary.
+
+29
+00:02:43.388 --> 00:02:48.935
+Objects and viewer are specified independently, so libraries have separate functions for each.
+
+30
+00:02:49.115 --> 00:02:53.659
+A projector is a line from a point to the center of projection, the C O P.
+
+31
+00:02:53.839 --> 00:02:58.404
+The projection plane sits in front of the C O P, so images come out upright.
+
+32
+00:02:58.584 --> 00:03:01.592
+A clipping window on that plane limits what is visible.
+
+33
+00:03:01.772 --> 00:03:08.215
+And a camera is described by four things: position, orientation, focal length, and film plane size.
+
+34
+00:03:08.395 --> 00:03:11.147
+The camera's location is the center of the lens.
+
+35
+00:03:11.777 --> 00:03:14.187
+A quick pass over the hardware and color facts.
+
+36
+00:03:14.367 --> 00:03:30.047
+A CRT's phosphor glows for only a few milliseconds, so the image must be refreshed continuously, and a color CRT uses red, green and blue phosphor triads with a shadow mask so each electron beam reaches only its own color.
+
+37
+00:03:30.227 --> 00:03:39.251
+LCD, LED and plasma flat panels share one structure: two perpendicular grids of wires that address the element at each crossing.
+
+38
+00:03:39.431 --> 00:03:47.495
+Double buffering avoids flicker and partial frames: the program draws into the back buffer while the front buffer is shown, then they swap.
+
+39
+00:03:47.675 --> 00:03:58.129
+And because the eye has three types of cones, three primaries are enough: red, green and blue add light on screens, while cyan, magenta and yellow subtract it on paper.
+
+40
+00:03:58.759 --> 00:04:00.487
+Five statements from the quizzes.
+
+41
+00:04:00.667 --> 00:04:08.709
+In video games, reducing computation time is not the primary goal: false, games are real time, so speed is primary.
+
+42
+00:04:08.889 --> 00:04:14.351
+GPUs are always faster than CPUs: false, they win only on parallel work.
+
+43
+00:04:14.531 --> 00:04:20.653
+Special effects companies such as NVIDIA run large clusters: false, NVIDIA makes GPUs.
+
+44
+00:04:20.833 --> 00:04:26.764
+Immediate mode is more advanced than retained mode: false, it is the older and slower approach.
+
+45
+00:04:26.944 --> 00:04:33.195
+WebGL provides access to the framebuffer through texture maps: true, it is indirect access.
+
+46
+00:04:33.825 --> 00:04:34.742
+Work it out.
+
+47
+00:04:34.922 --> 00:04:38.335
+Eight bits give two to the eighth, two hundred fifty-six colors.
+
+48
+00:04:38.515 --> 00:04:48.755
+The pixel count is ten twenty-four times seven sixty-eight, seven hundred eighty-six thousand four hundred thirty-two, and with one byte per pixel that is also the byte count.
+
+49
+00:04:48.935 --> 00:04:50.279
+So the answer is B.
+
+50
+00:04:50.459 --> 00:04:52.721
+Choice C forgot to divide bits by eight.
+
+51
+00:04:52.901 --> 00:04:54.906
+Choice A confuses bits with colors.
+
+52
+00:04:55.086 --> 00:04:57.070
+And D is the twenty-four bit case.
+
+53
+00:04:57.700 --> 00:04:59.215
+Five lines to leave with.
+
+54
+00:04:59.395 --> 00:05:03.043
+The framebuffer is memory whose contents are ready to be displayed.
+
+55
+00:05:03.223 --> 00:05:09.559
+Projection divides by depth, and the angle of view is two times the inverse tangent of h over two d.
+
+56
+00:05:09.739 --> 00:05:16.139
+The pipeline order is vertex processing, clipping and assembly, rasterization, fragment processing.
+
+57
+00:05:16.319 --> 00:05:19.476
+Only the vertex and fragment stages are programmable.
+
+58
+00:05:19.656 --> 00:05:24.307
+And retained mode, storing geometry on the GPU, beats immediate mode.
+

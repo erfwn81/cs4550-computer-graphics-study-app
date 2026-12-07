@@ -1,0 +1,317 @@
+[
+{
+"t": 0.4,
+"speaker": "Teacher",
+"text": "Welcome to the CS4550 study podcast. Today is Chapter 4, geometric objects and transformations. This is the chapter where computer graphics turns into linear algebra, and it is midterm material that comes back on the final."
+},
+{
+"t": 17.97,
+"speaker": "Student",
+"text": "I will be honest, this is the chapter I am most nervous about. There are so many matrices, and I never know where the minus signs go."
+},
+{
+"t": 25.91,
+"speaker": "Teacher",
+"text": "That is a good place to start, because the minus signs are not random. But before matrices, let us talk about what we are actually moving around. Geometry needs three kinds of things: scalars, points and vectors. A scalar is just a number. A point is a location. And a vector has a length and a direction, but no position."
+},
+{
+"t": 48.13,
+"speaker": "Student",
+"text": "What do you mean, no position? If I draw an arrow on paper, it is somewhere."
+},
+{
+"t": 53.03,
+"speaker": "Teacher",
+"text": "You have to draw it somewhere, but the vector does not care. Picture two arrows, both three centimeters long and both pointing north east, one at the top of the page and one at the bottom. They are the same vector. A velocity is like that: driving north at sixty miles an hour means the same thing in any city. A point, on the other hand, is pinned to one place."
+},
+{
+"t": 77.7,
+"speaker": "Student",
+"text": "Okay. And why does the difference matter?"
+},
+{
+"t": 80.79,
+"speaker": "Teacher",
+"text": "Because they combine in different ways, and they respond differently when we move an object. The rules are called the affine space rules. Point minus point gives a vector: the arrow from one point to the other. Point plus vector gives a point: start somewhere and walk along the arrow. Vectors can be added and scaled. But you cannot add two points. Los Angeles plus New York is not a place."
+},
+{
+"t": 106.06,
+"speaker": "Student",
+"text": "But I have definitely seen formulas that add points. Like the midpoint, one half P plus one half Q."
+},
+{
+"t": 112.53,
+"speaker": "Teacher",
+"text": "Great catch. That is the one exception, called an affine sum. If the weights add up to exactly one, the result is a legitimate point, because you can rewrite it as P plus one half of the vector from P to Q. And if the weights are also all non negative, the result stays inside the convex hull of the points, the smallest convex shape that contains them. Think of a rubber band stretched around some nails."
+},
+{
+"t": 139.59,
+"speaker": "Student",
+"text": "The week five quiz had that. A picture of points with a boundary around them, and the answer was convex hull."
+},
+{
+"t": 146.22,
+"speaker": "Teacher",
+"text": "Right. And it had a triangle question. You take a point S moving along one edge from P to Q, and then a point T moving from S toward the third corner R. With both parameters between zero and one, you reach every point inside the triangle and on its edges. Those weights are called barycentric coordinates, and the rasterizer uses the same idea to blend vertex colors across a triangle."
+},
+{
+"t": 174.05,
+"speaker": "Student",
+"text": "So the colored cube with smooth color gradients is really barycentric interpolation."
+},
+{
+"t": 179.8,
+"speaker": "Teacher",
+"text": "Exactly. Two more tools before frames: the dot product and the cross product. The dot product multiplies matching components and adds them. It equals the two lengths times the cosine of the angle between the vectors. So if the dot product is zero, the vectors are perpendicular."
+},
+{
+"t": 199.01,
+"speaker": "Student",
+"text": "Can we do the quiz one out loud? The angle between two, two, one, zero and one, zero, one, zero."
+},
+{
+"t": 205.44,
+"speaker": "Teacher",
+"text": "Sure. The fourth number is zero in both, so they are vectors and we use the first three numbers. The dot product is two times one, plus two times zero, plus one times one, which is three. The first length is the square root of four plus four plus one, so the square root of nine, which is three. The second length is the square root of two. Cosine of the angle is three divided by three root two, which is one over root two. So forty five degrees."
+},
+{
+"t": 235.98,
+"speaker": "Student",
+"text": "And the cross product gives a vector perpendicular to both, right?"
+},
+{
+"t": 240.15,
+"speaker": "Teacher",
+"text": "Yes, with the direction given by the right hand rule. Curl the fingers of your right hand from the first vector toward the second, and your thumb points along the cross product. For a triangle with corners p zero, p one, p two, the normal is p one minus p zero, crossed with p two minus p zero. Swap the order and the normal flips. Keep that in mind, because it comes back with the cube."
+},
+{
+"t": 266.25,
+"speaker": "Student",
+"text": "Now frames. I always mix up frame and coordinate system."
+},
+{
+"t": 270.38,
+"speaker": "Teacher",
+"text": "A coordinate system is just a basis: three independent vectors. Every vector is some combination of them. But a basis has no location, so it cannot describe a point. A frame adds an origin. Frame equals origin plus basis. Then every point is the origin plus a combination of the basis vectors. When a quiz shows three axes coming out of a labeled origin and asks for the better term, the answer is frame."
+},
+{
+"t": 299.45,
+"speaker": "Student",
+"text": "And homogeneous coordinates are where the fourth number comes in."
+},
+{
+"t": 303.23,
+"speaker": "Teacher",
+"text": "Yes, and this is the key idea of the chapter. We write a point as x, y, z, one, and a vector as x, y, z, zero. Think of the fourth number, w, as counting how many copies of the origin you include. A point is the origin plus something, so one. A vector does not include the origin, so zero."
+},
+{
+"t": 324.56,
+"speaker": "Student",
+"text": "That feels like bookkeeping. Why is it the key idea?"
+},
+{
+"t": 328.17,
+"speaker": "Teacher",
+"text": "Two reasons. First, the bookkeeping checks itself. Point minus point has w equal to one minus one, zero: a vector. Point plus vector has w equal to one: a point. Point plus point would have w equal to two, which is nonsense. Second, and this is the big one, translation becomes a matrix. With three numbers, translation is an addition, and no three by three matrix can do it, because a matrix always sends zero to zero. With four numbers, you put the displacement in the last column of a four by four matrix. When you multiply, that column gets multiplied by w."
+},
+{
+"t": 368.83,
+"speaker": "Student",
+"text": "So for a point, w is one and the displacement is added. For a vector, w is zero and nothing happens."
+},
+{
+"t": 375.96,
+"speaker": "Teacher",
+"text": "Perfect. For example, translate by two, minus one, three. The point one, two, zero becomes three, one, three. The vector one, two, zero stays one, two, zero. That is exactly right, because a direction should not move when you slide an object. So the true or false statement you will keep seeing, that the most important advantage of homogeneous coordinates is that all affine transformations can be written as matrix multiplications, is true."
+},
+{
+"t": 406.63,
+"speaker": "Student",
+"text": "And then the frames in WebGL. Model, world, eye, clip, then N D C, then window?"
+},
+{
+"t": 412.19,
+"speaker": "Teacher",
+"text": "Yes. Model coordinates are where each object is defined, say a cube centered at the origin. World coordinates place all the objects in one scene. Eye coordinates put the camera at the origin looking down negative z. The model and view parts are usually multiplied into the model view matrix. Then the projection matrix gives clip coordinates, which is what the vertex shader writes to gl Position. Then the hardware divides by w, giving normalized device coordinates, a cube from minus one to one. Finally the viewport maps that to pixels."
+},
+{
+"t": 450.69,
+"speaker": "Student",
+"text": "What is the trap there?"
+},
+{
+"t": 452.45,
+"speaker": "Teacher",
+"text": "Two traps. People swap eye and clip in the order. And people call clip coordinates the normalized system. They are not normalized until after the division by w. That statement appeared as false on Exam 1 and Practice Exam 1."
+},
+{
+"t": 469.16,
+"speaker": "Student",
+"text": "Let us do the cube. Eight vertices, six faces."
+},
+{
+"t": 472.91,
+"speaker": "Teacher",
+"text": "And twelve triangles, since the GPU draws triangles. The textbook numbers the front face first: zero is front bottom left, one front top left, two front top right, three front bottom right, and four through seven are the same corners on the back. Picture the front face square. Zero, three, two, one goes bottom left, bottom right, top right, top left. Seen from the front, that is counter clockwise."
+},
+{
+"t": 500.55,
+"speaker": "Student",
+"text": "And counter clockwise from outside means outward facing."
+},
+{
+"t": 504.27,
+"speaker": "Teacher",
+"text": "Right, that is the right hand rule: curl your fingers along the vertex order and your thumb points out of the cube. The opposite order, zero, one, two, three, points into the cube. So yes, order matters. The z buffer has nothing to do with it; the z buffer only decides which surface is closest. The quad function in the textbook takes four indices and makes two triangles, a, b, c and a, c, d."
+},
+{
+"t": 531.61,
+"speaker": "Student",
+"text": "And topology versus geometry?"
+},
+{
+"t": 534.26,
+"speaker": "Teacher",
+"text": "Geometry is where the vertices are. Topology is how they are connected. If you drag a vertex somewhere else, the faces still use the same vertex numbers, so topology holds when geometry changes. The quiz statement that geometry holds when topology changes is false. Drawing by elements separates the two on the GPU: a vertex buffer with eight vertices, and an element array buffer with thirty six indices. Then you call draw elements instead of draw arrays."
+},
+{
+"t": 566.7,
+"speaker": "Student",
+"text": "Okay, now the matrices. Please explain the minus signs."
+},
+{
+"t": 570.83,
+"speaker": "Teacher",
+"text": "Let us start with rotation about z, because it is just the 2D rotation. x prime equals x cosine theta minus y sine theta, and y prime equals x sine theta plus y cosine theta. As a matrix, the first row is cosine, minus sine, and the second row is sine, cosine, with z left alone. A positive angle turns counter clockwise when you look down from the positive z axis."
+},
+{
+"t": 599.7,
+"speaker": "Student",
+"text": "And rotation about x looks the same, just in the y z part."
+},
+{
+"t": 603.96,
+"speaker": "Teacher",
+"text": "Yes. Rotation about x leaves x alone, and the y z block is cosine, minus sine, sine, cosine. Now rotation about y. It leaves y alone, but the plus sine is in the top row, row one column three, and the minus sine is in the bottom row, row three column one."
+},
+{
+"t": 624.41,
+"speaker": "Student",
+"text": "That is the one that always looks wrong to me."
+},
+{
+"t": 627.36,
+"speaker": "Teacher",
+"text": "Here is the rule that makes it right. Positive rotations go cyclically: x, then y, then z, then back to x. A positive rotation about x turns y toward z. About y, it turns z toward x. About z, it turns x toward y. For the y rotation, the plane is z then x, so when you write it in the usual x, y, z order the signs look swapped. A quick test: rotating zero, zero, one by ninety degrees about y must give one, zero, zero. If your matrix gives minus one, your signs are wrong."
+},
+{
+"t": 664.54,
+"speaker": "Student",
+"text": "That test is easy to remember. What about scaling and shear?"
+},
+{
+"t": 668.34,
+"speaker": "Teacher",
+"text": "Scaling puts the factors on the diagonal. Equal factors keep the shape; unequal ones stretch it. A negative factor is a reflection. Scaling by minus one, one, one flips x, which mirrors across the y z plane. On Exam 1, three mirror images of a shape were all called scaling, because a reflection is a scaling with a negative factor. Shear has one extra entry off the diagonal. The x shear is x prime equals x plus y cotangent theta: picture pushing the top of a deck of cards sideways. To read any shear matrix, the row of the extra entry is the coordinate that changes, and the column is what it depends on. An entry of one means cotangent theta is one, so forty five degrees."
+},
+{
+"t": 717.83,
+"speaker": "Student",
+"text": "And which of these are rigid body?"
+},
+{
+"t": 720.21,
+"speaker": "Teacher",
+"text": "Only translation and rotation and their combinations. They keep lengths and angles. Scaling and shear are still affine, so they keep straight lines straight and parallel lines parallel, but they change lengths, and shear and non uniform scaling change angles."
+},
+{
+"t": 738.35,
+"speaker": "Student",
+"text": "Now the order thing. This is where I lose the most points."
+},
+{
+"t": 742.01,
+"speaker": "Teacher",
+"text": "One rule fixes almost everything. We use column vectors, written to the right of the matrix. So the matrix closest to the point acts first. In p prime equals A B C p, C is applied first, then B, then A. Read right to left."
+},
+{
+"t": 758.62,
+"speaker": "Student",
+"text": "So translate first, then scale, is S T P."
+},
+{
+"t": 761.91,
+"speaker": "Teacher",
+"text": "Yes. And it really matters. Take a translation by three in x, a scaling by two, and the point one, one. Scale first, then translate: one, one becomes two, two, then five, two. Translate first, then scale: one, one becomes four, one, then eight, two. The scaling doubled the translation too, because scaling is about the origin."
+},
+{
+"t": 784.75,
+"speaker": "Student",
+"text": "That leads to the rotation about a fixed point, right? Because rotation is also about the origin."
+},
+{
+"t": 791.01,
+"speaker": "Teacher",
+"text": "Exactly. If you want to spin a square about its own center, R z alone swings it around the origin like a door on a hinge. Instead: move the center to the origin, rotate, and move back. As a matrix, T of p f, times R, times T of minus p f, with T of minus p f acting first. For a square centered at two, one, zero turned ninety degrees, the corner three, one, zero ends up at two, two, zero. One unit to the right of the center becomes one unit above it."
+},
+{
+"t": 824.54,
+"speaker": "Student",
+"text": "And the instance transformation is T R S?"
+},
+{
+"t": 827.64,
+"speaker": "Teacher",
+"text": "Yes. You define a prototype object once, centered at the origin, and each copy in the scene gets scale, then rotate, then translate. Scale has to be first, while the object is still centered, so it is on the right: T R S. On Practice Exam 1 there was a related one: rotate forty five degrees about y and then forty five about z. The first rotation goes on the right, so R z of forty five times R y of forty five."
+},
+{
+"t": 859.19,
+"speaker": "Student",
+"text": "How does this look in actual WebGL code?"
+},
+{
+"t": 862.27,
+"speaker": "Teacher",
+"text": "With MV dot js you build matrices with translate, scale, rotate X, rotate Y and rotate Z, with angles in degrees, and multiply them with mult. A current transformation matrix is changed by post multiplying, so the transformation you specify last in the code is the one applied to the vertex first. Then you send the matrix with uniform matrix four f v, passing false for the transpose argument and flatten of the matrix. GLSL wants matrices in column major order, and flatten converts the MV dot js matrix into that layout."
+},
+{
+"t": 903.2,
+"speaker": "Student",
+"text": "And the rotating cube can do the rotation in different places."
+},
+{
+"t": 907.37,
+"speaker": "Teacher",
+"text": "Three options. Rotate the vertices in JavaScript and resend them every frame, which is slow. Build the matrix in JavaScript and send sixteen numbers as a uniform. Or send just the three angles and let the vertex shader compute the sines, cosines and matrices. The last one sends the least data and uses the GPU in parallel, and it is often the best, but the textbook says it depends on the application. One warning: in GLSL the mat4 constructor fills column by column, so if you type the rows, you get the transpose, which rotates the wrong way."
+},
+{
+"t": 947.14,
+"speaker": "Student",
+"text": "Is there anything about quaternions I need?"
+},
+{
+"t": 949.88,
+"speaker": "Teacher",
+"text": "Lighter emphasis. Know that rotating with three Euler angles can look jerky, that every rotation is really one rotation about one axis, and that quaternions store that axis and angle with four numbers, using the cosine and sine of half the angle. They interpolate smoothly and avoid gimbal lock. The virtual trackball finds its rotation axis with a cross product of two points on a sphere."
+},
+{
+"t": 977.35,
+"speaker": "Student",
+"text": "Can you give me the exam summary?"
+},
+{
+"t": 979.62,
+"speaker": "Teacher",
+"text": "Here it is. One: point minus point is a vector, point plus vector is a point, and affine sums need weights that add to one. Two: a frame is an origin plus a basis, and in homogeneous coordinates points have w one and vectors w zero, so translation moves points but not vectors. Three: the frames are model, world, eye, clip, N D C, window, and clip coordinates are not normalized. Four: cube faces go counter clockwise from outside, quad makes two triangles, and topology holds when geometry changes. Five: know the translation, scaling, shear and three rotation matrices, and test the y rotation signs with zero, zero, one. Six: read products right to left, so translate then scale is S T P, a fixed point rotation is T of p f, R, T of minus p f, and an instance is T R S. Seven: in WebGL, flatten and transpose false. Nothing is guaranteed to be on a test, but these are the patterns the course keeps using."
+},
+{
+"t": 1049.46,
+"speaker": "Student",
+"text": "That actually feels manageable. Right to left, test one point, and check the signs."
+},
+{
+"t": 1054.72,
+"speaker": "Teacher",
+"text": "That is the whole chapter in one sentence. Good luck, and multiply a few matrices by hand before the exam."
+}
+]

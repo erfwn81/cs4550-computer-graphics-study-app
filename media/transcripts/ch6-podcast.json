@@ -1,0 +1,317 @@
+[
+{
+"t": 0.4,
+"speaker": "Teacher",
+"text": "Welcome to the chapter six episode, lighting and shading. This is weeks nine and ten of the course, and it is a big part of the final, so we will go carefully. I am going to explain, and you are going to stop me whenever something sounds suspicious."
+},
+{
+"t": 16.69,
+"speaker": "Student",
+"text": "Deal. Let me start with the obvious question. Until now we colored triangles directly. Why do we need a whole chapter about light?"
+},
+{
+"t": 25.0,
+"speaker": "Teacher",
+"text": "Because a uniformly colored sphere looks like a flat disk. What makes a real ball look round is that the side facing the lamp is bright, the side facing away is dark, and there is a little shiny spot where the lamp is reflected toward you. Those gradations are what your brain reads as shape. To produce them we need three things: the light sources, the material of the surface, and the geometry, especially the normal vector at each point."
+},
+{
+"t": 53.43,
+"speaker": "Student",
+"text": "And we simulate the real physics of light?"
+},
+{
+"t": 56.12,
+"speaker": "Teacher",
+"text": "Not really. Real light bounces between surfaces again and again. The full balance of all that bouncing is described by an integral equation called the rendering equation, and it is far too expensive to solve for interactive graphics. So we use a local model. To color one point, we look only at that point: its material, its normal, the lights, and the viewer. We ignore every other object in the scene."
+},
+{
+"t": 84.3,
+"speaker": "Student",
+"text": "Which means no shadows, right? If another object is between the point and the light, a local model would not know."
+},
+{
+"t": 90.94,
+"speaker": "Teacher",
+"text": "Exactly. Shadows, reflections of one object in another, and color bleeding are global effects. Ray tracing and radiosity can produce them. Ray tracing is best for shiny, mirror-like scenes, and radiosity for scenes made of perfectly diffuse surfaces. But the pipeline shades each triangle independently, which is why it is so fast, and that is only possible with a local model."
+},
+{
+"t": 118.24,
+"speaker": "Student",
+"text": "Okay. So what kinds of light sources do we have?"
+},
+{
+"t": 121.75,
+"speaker": "Teacher",
+"text": "Four. Picture them. First, a point source: a tiny bulb at one position, sending light equally in every direction. Second, a spotlight: the same bulb, but inside a lamp shade, so the light only comes out in a cone. Third, a distant source, like the sun, so far away that all its rays arrive parallel. And fourth, ambient light, a uniform glow that is the same everywhere and comes from no particular direction."
+},
+{
+"t": 151.18,
+"speaker": "Student",
+"text": "Why not just model a real light bulb with its whole glowing surface?"
+},
+{
+"t": 155.62,
+"speaker": "Teacher",
+"text": "Because then, for every surface point, you would have to add up the light from every point of the bulb, an integral over the source. That is what makes general light sources hard. The week nine quiz actually has a statement claiming general light sources are easy to work with because we must integrate over them. That statement is false."
+},
+{
+"t": 177.46,
+"speaker": "Student",
+"text": "Got it. What about ambient light? It sounds like a constant that has nothing to do with the lamps."
+},
+{
+"t": 183.61,
+"speaker": "Teacher",
+"text": "That is the trap. Ambient light is constant across space, but it is the light of the sources after many bounces. If you have a red lamp in a white room, the ambient light is reddish, and when you switch the lamp off, the ambient light disappears too. So the statement that ambient light does not depend on the color of the light sources is false. That is why in WebGL every light carries its own ambient color."
+},
+{
+"t": 211.23,
+"speaker": "Student",
+"text": "And the point source gets dimmer with distance?"
+},
+{
+"t": 213.89,
+"speaker": "Teacher",
+"text": "Physically, as one over the distance squared, the inverse square law, because the same energy spreads over a sphere whose area grows with the square of the radius. In graphics that looks too harsh, so we use one over the quantity a plus b times d plus c times d squared. Constant, linear and quadratic coefficients. And one detail that is tested: this factor multiplies only the diffuse and specular terms, never the ambient term, because ambient light has no position."
+},
+{
+"t": 247.01,
+"speaker": "Student",
+"text": "So quadratic, diffuse, specular. And the spotlight?"
+},
+{
+"t": 250.77,
+"speaker": "Teacher",
+"text": "A spotlight has an apex, an axis direction, and a cutoff angle theta, the half angle of the cone. Take the unit vector s from the light to the surface point. If the angle phi between s and the axis is bigger than theta, no light. Inside the cone, the intensity is multiplied by cosine of phi to the power e. A bigger e gives a tighter beam. And since cosine of phi is just the dot product of s with the axis, it is cheap."
+},
+{
+"t": 280.37,
+"speaker": "Student",
+"text": "And the distant light is written with w equals zero, I remember that from homogeneous coordinates."
+},
+{
+"t": 286.76,
+"speaker": "Teacher",
+"text": "Right. vec4 of one, two, three, one is a point light at that position. vec4 of one, two, three, zero is a direction, a light infinitely far away. A distant light is cheaper to compute, because the light direction is identical at every vertex. Practice exam two has a statement saying near lights are more efficient than far ones. False."
+},
+{
+"t": 310.64,
+"speaker": "Student",
+"text": "Now the main formula. The Phong model."
+},
+{
+"t": 313.73,
+"speaker": "Teacher",
+"text": "Picture a flat floor and a point on it. Draw four arrows starting at that point. Straight up is n, the normal. Toward the lamp, up and to the left, is l. Toward your eye is v. And the mirror image of l, up and to the right at the same angle from the normal, is r, the reflection direction. All four are unit vectors, and all four point away from the surface."
+},
+{
+"t": 338.25,
+"speaker": "Student",
+"text": "Away from the surface even for l? I always imagine light coming in."
+},
+{
+"t": 342.93,
+"speaker": "Teacher",
+"text": "That is the most common mistake. In the Phong model, l points from the surface toward the light. Keep that convention and every formula works. Now the model has three terms. The ambient term is k a times L a, where k a is the material ambient coefficient and L a the ambient light. No vectors at all. The diffuse term is k d times L d times the maximum of l dot n and zero."
+},
+{
+"t": 370.36,
+"speaker": "Student",
+"text": "Why l dot n?"
+},
+{
+"t": 372.01,
+"speaker": "Teacher",
+"text": "Imagine a flashlight beam of a certain width hitting a table. Straight down, it lights a small spot. Tilt it, and the same light is smeared over a longer patch, so each bit of table gets less light. The patch grows like one over cosine theta, so the brightness goes like cosine theta, where theta is the angle between the light and the normal. For unit vectors, cosine theta is l dot n. That is Lambert\u2019s cosine law. A rough surface then scatters this light equally in all directions, so the viewer does not appear in the diffuse term at all."
+},
+{
+"t": 408.02,
+"speaker": "Student",
+"text": "And the max with zero?"
+},
+{
+"t": 409.84,
+"speaker": "Teacher",
+"text": "If the light is below the horizon of the surface, l dot n is negative, and negative light makes no sense. So we clamp it to zero. Then the specular term: k s times L s times the maximum of r dot v and zero, raised to the power alpha. r dot v is the cosine of the angle between the mirror direction and your eye. When you look straight along the mirror direction, it is one, full highlight. As you move away, it shrinks."
+},
+{
+"t": 439.95,
+"speaker": "Student",
+"text": "So the strength of the highlight depends on the angle between the reflected vector and the view vector. That was on two quizzes, I think."
+},
+{
+"t": 447.71,
+"speaker": "Teacher",
+"text": "Week nine and week ten, word for word. And alpha is the shininess. Here is a question for you. If I make alpha bigger, does the highlight get bigger or smaller?"
+},
+{
+"t": 459.0,
+"speaker": "Student",
+"text": "My gut says bigger, but since r dot v is at most one, raising it to a higher power makes it smaller faster. So the highlight gets smaller."
+},
+{
+"t": 467.99,
+"speaker": "Teacher",
+"text": "Smaller and sharper, like polished metal, with alpha somewhere around one hundred to five hundred. Small alpha gives a broad, soft highlight. Alpha controls the size of the highlight. Now let us do a number. Ambient coefficient zero point two, diffuse zero point six, specular zero point five, all lights one. l dot n is zero point eight, r dot v is zero point nine, and alpha is ten."
+},
+{
+"t": 496.89,
+"speaker": "Student",
+"text": "Ambient is zero point two. Diffuse is zero point six times zero point eight, so zero point four eight. Specular is zero point five times zero point nine to the tenth."
+},
+{
+"t": 508.44,
+"speaker": "Teacher",
+"text": "Zero point nine to the tenth is about zero point three four nine. So specular is about zero point one seven four, and the total is about zero point eight five four. If I add attenuation with a denominator of three, you divide only the diffuse plus specular part by three and keep the ambient, which gives about zero point four one eight."
+},
+{
+"t": 532.92,
+"speaker": "Student",
+"text": "And with color, we do this three times?"
+},
+{
+"t": 535.53,
+"speaker": "Teacher",
+"text": "Once for red, once for green, once for blue, multiplying light and material channel by channel. In code, the application multiplies the light color by the material color once, with the mult function, and sends the product to the shader as a uniform, called the ambient product, the diffuse product, and the specular product. A consequence: a pure red surface under a pure green light. Red times zero, green times zero, blue times zero. Black."
+},
+{
+"t": 566.5,
+"speaker": "Student",
+"text": "The week nine quiz had a yellow material and asked which primary colors dominate."
+},
+{
+"t": 571.61,
+"speaker": "Teacher",
+"text": "Right. Its diffuse and specular colors were one, zero point eight, zero under white light, so red and green dominate, and only a weak magenta ambient touched blue. Mostly red and green."
+},
+{
+"t": 586.28,
+"speaker": "Student",
+"text": "Then there is Blinn-Phong. What changes?"
+},
+{
+"t": 589.23,
+"speaker": "Teacher",
+"text": "Only the specular term. Instead of computing r, take the halfway vector h, which is l plus v divided by its length. It is the direction exactly between the light and your eye. When you stand on the mirror direction, h lines up with the normal. So instead of r dot v to the alpha, we use n dot h to the beta. The angle between n and h is half the angle between r and v, so we pick a larger exponent, roughly four times alpha, to get the same highlight size. And a smaller angle between n and h means a shinier look."
+},
+{
+"t": 626.58,
+"speaker": "Student",
+"text": "So a statement saying the halfway vector is used in the diffuse term is false."
+},
+{
+"t": 631.58,
+"speaker": "Teacher",
+"text": "False, and practice exam two uses exactly that. Now the reflection formula. r equals two times l dot n times n, minus l. Think of it this way: project l onto the normal, step from the tip of l over to the normal, and then take the same step again to land on r. In GLSL there is a reflect function, but it expects the incoming direction, the one pointing toward the surface. So the Phong r is reflect of minus l and n."
+},
+{
+"t": 662.42,
+"speaker": "Student",
+"text": "And where do the normals come from?"
+},
+{
+"t": 664.62,
+"speaker": "Teacher",
+"text": "For a triangle, the cross product of two edges, normalized, with counter-clockwise vertex order giving the outward direction. For a unit sphere centered at the origin, the normal at a point p is p itself. So the normal at zero, zero, one is zero, zero, one. That was on practice exam two."
+},
+{
+"t": 685.37,
+"speaker": "Student",
+"text": "That connects to the sphere made from a tetrahedron, right?"
+},
+{
+"t": 688.92,
+"speaker": "Teacher",
+"text": "Yes. Start with a tetrahedron on the unit sphere, split each triangle into four using the midpoints of its edges, push the midpoints out onto the sphere by normalizing them, and repeat. After n levels you have four times four to the n triangles: two hundred fifty six after three levels. And since the true normal is the point itself, the triangle function can push the vertex coordinates as normals. That is the version the week ten quiz calls the true normal."
+},
+{
+"t": 720.63,
+"speaker": "Student",
+"text": "Now the shading methods. This is where I get confused."
+},
+{
+"t": 724.31,
+"speaker": "Teacher",
+"text": "Three methods, one question: how often do we evaluate the model? Flat shading: once per polygon, one color for the whole polygon. Cheapest. It is even exact when the polygon is flat and both the light and the viewer are far away, because then n, l and v are constant. But on a curved object it looks faceted, and the eye exaggerates the edges into bright and dark stripes called Mach bands."
+},
+{
+"t": 751.8,
+"speaker": "Student",
+"text": "And Gouraud?"
+},
+{
+"t": 753.2,
+"speaker": "Teacher",
+"text": "Gouraud lights each vertex, using a vertex normal that is the normalized average of the normals of the faces around that vertex, and then the rasterizer blends the vertex colors across the triangle. Smooth, but it has one famous flaw. Imagine a big triangle whose highlight should be right in the middle, while all three corners are dim. Blending dim colors only gives dim colors. The highlight is gone."
+},
+{
+"t": 780.24,
+"speaker": "Student",
+"text": "Because Gouraud interpolates colors, not normals."
+},
+{
+"t": 783.58,
+"speaker": "Teacher",
+"text": "Exactly what practice exam two asks. Phong shading, the third method, interpolates the normals across the triangle and runs the whole lighting model at every fragment. In the middle of that big triangle, the interpolated normal lines up with the halfway vector and the highlight appears. So: most efficient, flat. Best for specular highlights, Phong shading. And Phong shading is based on interpolating normals."
+},
+{
+"t": 811.62,
+"speaker": "Student",
+"text": "So the Phong model and Phong shading are different things."
+},
+{
+"t": 815.13,
+"speaker": "Teacher",
+"text": "Different things. The model is the formula. Phong shading is the decision to evaluate a formula at every fragment with interpolated normals. The textbook even combines Phong shading with the Blinn-Phong formula."
+},
+{
+"t": 830.33,
+"speaker": "Student",
+"text": "How does that look in shaders?"
+},
+{
+"t": 832.35,
+"speaker": "Teacher",
+"text": "For per-vertex lighting, the vertex shader converts the vertex to eye coordinates with the model-view matrix. In eye coordinates the camera is at the origin, so the eye vector is minus the position, and the light vector is the light position minus the position. It transforms the normal, computes the diffuse and specular factors, sets the specular term to zero when the light is behind the surface, and outputs a color. The fragment shader just copies that color. For per-fragment lighting, the vertex shader outputs the normal, light and eye vectors instead. The rasterizer interpolates them, and the fragment shader normalizes them and evaluates the model."
+},
+{
+"t": 875.94,
+"speaker": "Student",
+"text": "Why normalize again if the vertex shader already normalized?"
+},
+{
+"t": 880.13,
+"speaker": "Teacher",
+"text": "Because interpolating unit vectors gives shorter vectors. Halfway between one, zero, zero and zero, one, zero is zero point five, zero point five, zero, which has length about zero point seven. Without normalizing, the middle of each triangle would be too dark."
+},
+{
+"t": 899.86,
+"speaker": "Student",
+"text": "Last thing. The normal matrix."
+},
+{
+"t": 902.68,
+"speaker": "Teacher",
+"text": "If you only rotate, you can transform normals with the model-view matrix itself. But if you scale non-uniformly, say stretch x by two, a forty five degree surface becomes flatter, and a normal stretched the same way is no longer perpendicular to it. To keep normals perpendicular, transform them with the inverse transpose of the upper-left three by three of the model-view matrix. For a pure rotation the inverse transpose is the rotation itself, which is why the model-view suffices there."
+},
+{
+"t": 936.51,
+"speaker": "Student",
+"text": "Can you give me the exam summary?"
+},
+{
+"t": 938.78,
+"speaker": "Teacher",
+"text": "Here it is. All Phong vectors start at the surface, with l toward the light. Ambient is k a L a. Diffuse is k d L d times l dot n, independent of the viewer. Specular is k s L s times r dot v to the alpha, depends on the viewer, and alpha controls the highlight size, bigger alpha, smaller highlight. r is two l dot n n minus l. Blinn-Phong uses the halfway vector, specular term only. Attenuation is quadratic and applies to diffuse and specular. Distant lights use w equals zero and are cheaper. Flat is cheapest, Gouraud interpolates colors and can miss highlights, Phong shading interpolates normals and is best for highlights. The sphere normal at p is p, and the brightest diffuse point faces the light, wherever the viewer stands. Subdivision gives four times four to the n triangles. And in shaders: eye coordinates, the normal matrix, and renormalize."
+},
+{
+"t": 1002.24,
+"speaker": "Student",
+"text": "And for the true or false pairs, judge each statement on its own before looking at the options."
+},
+{
+"t": 1008.05,
+"speaker": "Teacher",
+"text": "Perfect advice. Good luck on the final."
+}
+]

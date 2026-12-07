@@ -1,0 +1,138 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:09.474
+This explainer compares the two classic answers to the visibility question: sort the polygons and paint back to front, or keep a depth for every pixel.
+
+2
+00:00:09.654 --> 00:00:12.257
+We will see why GPUs chose the second one.
+
+3
+00:00:12.887 --> 00:00:18.561
+The pipeline processes primitives one at a time and in whatever order the application sends them.
+
+4
+00:00:18.741 --> 00:00:25.312
+Without hidden-surface removal, whatever is drawn last at a pixel wins, even if it is behind something else.
+
+5
+00:00:25.492 --> 00:00:27.327
+There are two families of solutions.
+
+6
+00:00:27.507 --> 00:00:33.352
+Object-space algorithms compare polygons with each other to find an order or the visible pieces.
+
+7
+00:00:33.532 --> 00:00:39.441
+Image-space algorithms work at each pixel, asking which surface is nearest along that projector.
+
+8
+00:00:40.071 --> 00:00:47.517
+The painter's algorithm copies what a painter does: background first, foreground last, so the near paint covers the far paint.
+
+9
+00:00:47.697 --> 00:00:53.158
+Sort the polygons by depth, draw them from farthest to nearest, and no depth buffer is needed.
+
+10
+00:00:53.338 --> 00:01:05.285
+The costs: sorting takes time proportional to n log n, you need every polygon before you can draw the first one, which fights the pipeline, and the sort must be redone whenever the camera moves.
+
+11
+00:01:05.465 --> 00:01:10.478
+It survives today mainly for transparent objects, which must be blended back to front.
+
+12
+00:01:11.108 --> 00:01:14.841
+Sorting by one depth value per polygon can fail completely.
+
+13
+00:01:15.021 --> 00:01:18.819
+Here red covers green, green covers blue and blue covers red.
+
+14
+00:01:18.999 --> 00:01:22.007
+Whatever order you choose, one overlap comes out wrong.
+
+15
+00:01:22.187 --> 00:01:27.755
+The same happens when two polygons pass through each other: each is in front over part of its area.
+
+16
+00:01:27.935 --> 00:01:34.207
+The only fix is to split polygons into pieces that can be ordered, which is complicated and expensive.
+
+17
+00:01:34.837 --> 00:01:37.119
+The z-buffer keeps one depth per pixel.
+
+18
+00:01:37.299 --> 00:01:40.755
+Let us trace a single pixel that receives three fragments.
+
+19
+00:01:41.185 --> 00:01:46.647
+At the start of the frame the depth is cleared to one, the farthest value, and the color to the background.
+
+20
+00:01:47.077 --> 00:01:50.469
+The green fragment arrives with depth zero point six two.
+
+21
+00:01:50.649 --> 00:01:55.790
+That is less than one, so green is written and the stored depth becomes zero point six two.
+
+22
+00:01:56.220 --> 00:02:02.983
+The red fragment has depth zero point three five, less than zero point six two, so it replaces green.
+
+23
+00:02:03.413 --> 00:02:10.026
+The blue fragment has zero point four eight, which is greater than zero point three five, so it is discarded.
+
+24
+00:02:10.206 --> 00:02:12.766
+The final color is red, the nearest surface.
+
+25
+00:02:12.946 --> 00:02:16.466
+Try the fragments in any other order and you get the same answer.
+
+26
+00:02:16.646 --> 00:02:20.187
+That order independence is why the z-buffer suits a pipeline.
+
+27
+00:02:20.817 --> 00:02:21.969
+Side by side.
+
+28
+00:02:22.149 --> 00:02:32.347
+The painter's algorithm works in object space, needs a sort, uses no extra memory, fails on cyclic overlap, and its cost grows with the number of polygons.
+
+29
+00:02:32.527 --> 00:02:42.873
+The z-buffer works in image space, accepts any order, needs one depth value per pixel, handles every overlap correctly, and its cost grows with the number of fragments.
+
+30
+00:02:43.053 --> 00:02:53.613
+Memory used to be the z-buffer's weakness; at nineteen twenty by ten eighty with four bytes per pixel it is about eight megabytes, which is nothing for a modern GPU.
+
+31
+00:02:54.243 --> 00:03:00.985
+In WebGL: enable the depth test once, and clear the depth buffer every frame along with the color buffer.
+
+32
+00:03:01.165 --> 00:03:10.935
+Back-face culling is an optional helper that removes faces pointing away from the viewer before they are rasterized, saving work, but it does not replace the depth test.
+
+33
+00:03:11.115 --> 00:03:18.902
+Two classic quiz traps: the z-buffer stores depth, not color, and enabling the test without clearing the depth buffer is not enough.
+
+34
+00:03:19.082 --> 00:03:26.165
+When you draw lines exactly on top of filled polygons, add polygon offset so rounding does not break the lines.
+

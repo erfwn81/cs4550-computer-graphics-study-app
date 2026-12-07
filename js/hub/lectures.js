@@ -106,7 +106,7 @@
           <h2 id="lp-more">Keep going</h2>
           <div class="grid">
             ${deckMain ? `<a class="card" href="#/slides/${deckMain.id}"><h3>Slide deck</h3><div class="meta">${deckMain.slides.length} slides with speaker notes and step-by-step builds.</div></a>` : ''}
-            ${vids.length ? vids.map((v) => `<a class="card" href="#/videos/${encodeURIComponent(v.id)}"><h3>${U.esc(v.title)}</h3><div class="meta">Video · ${U.fmtDur(v.duration)}</div></a>`).join('') : '<div class="card"><h3>Video lecture</h3><div class="meta">Not rendered yet for this chapter.</div></div>'}
+            ${vids.length ? vids.map((v) => `<a class="card" href="#/videos/${encodeURIComponent(v.id)}"><h3>${U.esc(v.title)}</h3><div class="meta">Video · ${U.fmtDur(v.duration)}</div></a>`).join('') : '<div class="card"><h3>Video lecture</h3><div class="meta">Not published yet for this chapter.</div></div>'}
             ${auds.map((a) => `<a class="card" href="#/audio/${encodeURIComponent(a.id)}"><h3>${U.esc(a.title)}</h3><div class="meta">Audio lesson · ${U.fmtDur(a.duration)}</div></a>`).join('')}
             ${demos.map((d) => `<a class="card" href="#/lab/${d.id}"><div class="row"><span class="badge gen">Graphics Lab</span></div><h3>${U.esc(d.title)}</h3><div class="meta">${U.esc(d.summary || '')}</div></a>`).join('')}
             ${bankQs.length ? `<a class="card" href="#/practice/related/${l.id}"><div class="row"><span class="badge">Question bank</span></div><h3>${bankQs.length} related quiz and exam questions</h3><div class="meta">Practice questions from the course and generated exams on ${(l.topics || []).map((t) => U.esc(H.TOPICS[t] || t)).join(', ')}.</div></a>` : ''}

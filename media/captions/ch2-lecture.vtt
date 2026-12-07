@@ -1,0 +1,1258 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:05.037
+This chapter is where we stop describing graphics systems and start programming one.
+
+2
+00:00:05.217 --> 00:00:13.217
+We will build a complete WebGL 2 program that draws the Sierpinski gasket, a triangle full of smaller and smaller holes.
+
+3
+00:00:13.397 --> 00:00:30.421
+The program is short, but to write it we have to meet every piece of a real WebGL application: the HTML canvas, the WebGL context, buffers on the GPU, the vertex shader, the fragment shader, primitives, colors, the default view and the viewport.
+
+4
+00:00:30.601 --> 00:00:37.129
+By the end you should be able to read the gasket program line by line and say what each line does and why it is there.
+
+5
+00:00:37.309 --> 00:00:42.791
+That skill is exactly what many quiz and exam questions in the first half of the course test.
+
+6
+00:00:43.421 --> 00:00:44.509
+Here is the plan.
+
+7
+00:00:44.689 --> 00:00:51.793
+First the example itself: how to generate the gasket, and three different ways to organize a graphics program around it.
+
+8
+00:00:51.973 --> 00:01:03.003
+Second, the shape of the WebGL API: the categories of functions, the pipeline viewed as a state machine, and the chain of coordinate systems from your numbers to screen pixels.
+
+9
+00:01:03.183 --> 00:01:07.364
+Third, primitives: the seven drawing modes and how to count what they produce.
+
+10
+00:01:07.544 --> 00:01:14.733
+Fourth, color and viewing: RGB and indexed color, the default view volume, aspect ratio and the viewport.
+
+11
+00:01:14.913 --> 00:01:18.689
+Fifth, we assemble the complete program, including both shaders.
+
+12
+00:01:18.869 --> 00:01:26.016
+Finally we make the gasket recursive, move it into three dimensions, and discover why we need hidden-surface removal.
+
+13
+00:01:26.646 --> 00:01:34.945
+Let us start with the running example of the chapter, the Sierpinski gasket, and use it to compare three ways of organizing a graphics program.
+
+14
+00:01:35.575 --> 00:01:37.793
+Take three points that are not on a line.
+
+15
+00:01:37.973 --> 00:01:45.397
+Here they are minus one minus one, zero one, and one minus one, which form a triangle that fills the default view.
+
+16
+00:01:45.577 --> 00:01:48.329
+The algorithm is almost embarrassingly simple.
+
+17
+00:01:48.759 --> 00:01:51.767
+Pick a starting point p anywhere inside the triangle.
+
+18
+00:01:51.947 --> 00:01:53.697
+In the picture that is p zero.
+
+19
+00:01:54.127 --> 00:01:56.623
+Now choose one of the three vertices at random.
+
+20
+00:01:56.803 --> 00:01:59.576
+Suppose we pick the bottom right vertex, v two.
+
+21
+00:02:00.006 --> 00:02:03.142
+Compute the point halfway between p and that vertex.
+
+22
+00:02:03.322 --> 00:02:05.391
+That is p one, on the dashed line.
+
+23
+00:02:05.571 --> 00:02:10.777
+Then pick another random vertex, say the top one, and move halfway again to get p two.
+
+24
+00:02:11.207 --> 00:02:15.516
+Draw each new point, make it the current point and repeat thousands of times.
+
+25
+00:02:15.696 --> 00:02:17.445
+You might expect a random cloud.
+
+26
+00:02:17.625 --> 00:02:26.415
+Instead a very regular pattern appears: a triangle with its middle missing, and the same pattern inside every remaining corner, at every scale.
+
+27
+00:02:26.595 --> 00:02:33.976
+The midpoints never leave the triangle because a triangle is convex: the segment between two of its points stays inside it.
+
+28
+00:02:34.606 --> 00:02:40.643
+The textbook uses the gasket to compare three program structures, and quizzes love this comparison.
+
+29
+00:02:40.823 --> 00:02:47.074
+In immediate mode, each point is sent to the graphics hardware as soon as it is computed, and then forgotten.
+
+30
+00:02:47.254 --> 00:02:54.209
+Nothing is stored, so redrawing means recomputing everything, and every point is its own small, slow transfer.
+
+31
+00:02:54.389 --> 00:03:00.554
+In retained mode, we compute all the points first, store them in an array, and display the whole array with one call.
+
+32
+00:03:00.734 --> 00:03:05.833
+Redisplay is easy, but every redisplay still sends all the data from the CPU.
+
+33
+00:03:06.013 --> 00:03:17.533
+The modern approach, the one WebGL uses, sends the array once into a buffer that lives in GPU memory, and then simply asks the GPU to draw what it already holds.
+
+34
+00:03:17.713 --> 00:03:21.361
+An animation only changes a few small values per frame.
+
+35
+00:03:21.541 --> 00:03:27.663
+So remember: the application sends data to the GPU, and the GPU does the rendering.
+
+36
+00:03:27.843 --> 00:03:31.385
+And immediate mode is the older style, not the more advanced one.
+
+37
+00:03:32.015 --> 00:03:36.068
+Here is the core of the program, still without a single WebGL call.
+
+38
+00:03:36.248 --> 00:03:42.541
+The vertices are MV.js vec2 objects, which match the GLSL vector types.
+
+39
+00:03:42.721 --> 00:03:50.124
+JavaScript has no operator overloading, so instead of writing a plus b we call functions like add, mult and mix.
+
+40
+00:03:50.304 --> 00:03:53.568
+Mix of a, b and one half is the midpoint of a and b.
+
+41
+00:03:53.748 --> 00:03:59.807
+The starting point is the midpoint of two side midpoints, which is guaranteed to be inside the triangle.
+
+42
+00:03:59.987 --> 00:04:05.981
+In the loop, Math dot random times three, rounded down, gives a random index zero, one or two.
+
+43
+00:04:06.161 --> 00:04:08.828
+Push appends the new point to the end of the array.
+
+44
+00:04:09.008 --> 00:04:14.832
+Notice the loop runs numPositions minus one times, because the first point was pushed before the loop.
+
+45
+00:04:15.262 --> 00:04:16.563
+Let us size the data.
+
+46
+00:04:16.743 --> 00:04:19.986
+Five thousand vec2 values are ten thousand floats.
+
+47
+00:04:20.166 --> 00:04:26.673
+Each 32 bit float is four bytes, so the buffer we will send to the GPU is forty thousand bytes.
+
+48
+00:04:26.853 --> 00:04:35.407
+A JavaScript array is an object, not a packed block of floats, so before sending it we will call flatten, which builds a Float32Array.
+
+49
+00:04:36.037 --> 00:04:40.987
+Before we can draw these points we need a mental model of the API we are calling.
+
+50
+00:04:41.167 --> 00:04:49.188
+We will look at it three ways: as categories of functions, as a state machine around a pipeline, and as a chain of coordinate systems.
+
+51
+00:04:49.818 --> 00:04:56.709
+Every graphics API needs roughly the same kinds of functions, and the textbook sorts them into seven categories.
+
+52
+00:04:56.889 --> 00:05:04.419
+Primitive functions are the what: points, lines and triangles, which in WebGL means drawArrays and drawElements.
+
+53
+00:05:04.599 --> 00:05:08.567
+Attribute functions are the how: color, point size, line width.
+
+54
+00:05:08.747 --> 00:05:10.881
+Viewing functions describe the camera.
+
+55
+00:05:11.061 --> 00:05:14.367
+Transformation functions rotate, translate and scale.
+
+56
+00:05:14.547 --> 00:05:17.193
+Input functions handle the mouse and keyboard.
+
+57
+00:05:17.373 --> 00:05:23.133
+Control functions talk to the window system, set up the context and the shaders, and handle errors.
+
+58
+00:05:23.313 --> 00:05:29.819
+Query functions ask about the implementation or the current state, for example getParameter or getError.
+
+59
+00:05:29.999 --> 00:05:36.101
+Now the important twist: WebGL itself has no viewing functions and no input functions.
+
+60
+00:05:36.281 --> 00:05:43.854
+Views are made by multiplying vertices by transformation matrices, and input comes from ordinary browser events.
+
+61
+00:05:44.034 --> 00:05:46.402
+WebGL concentrates on rendering.
+
+62
+00:05:47.032 --> 00:05:50.125
+Another way to see the API is as a state machine.
+
+63
+00:05:50.305 --> 00:05:56.236
+Only a couple of functions, drawArrays and drawElements, actually push primitives down the pipeline.
+
+64
+00:05:56.416 --> 00:06:05.333
+Almost everything else changes state: the clear color, the viewport, which buffer is bound, which shader program is in use, whether the depth test is on.
+
+65
+00:06:05.513 --> 00:06:06.964
+And state is persistent.
+
+66
+00:06:07.144 --> 00:06:10.984
+Once you set the clear color, it stays that color until you set it again.
+
+67
+00:06:11.164 --> 00:06:19.889
+This explains a whole family of bugs: if you forget that some other buffer is still bound, your next bufferData call quietly fills the wrong buffer.
+
+68
+00:06:20.069 --> 00:06:26.747
+Old OpenGL had dozens of built in state variables, such as a current color and several matrices.
+
+69
+00:06:26.927 --> 00:06:34.713
+Modern WebGL dropped most of them; your program keeps its own state in buffers and uniforms and passes it to shaders.
+
+70
+00:06:34.893 --> 00:06:39.608
+That is why a Week 3 quiz says WebGL leans toward a data flow model.
+
+71
+00:06:40.238 --> 00:06:43.545
+When you call drawArrays, the vertices go through this sequence.
+
+72
+00:06:43.725 --> 00:06:49.954
+The application, running in JavaScript on the CPU, has already put the data on the GPU.
+
+73
+00:06:50.134 --> 00:06:54.827
+The two filled boxes are the programmable stages, written in GLSL.
+
+74
+00:06:55.007 --> 00:06:56.522
+The rest is fixed function.
+
+75
+00:06:56.952 --> 00:06:59.683
+The vertex shader runs once for every vertex.
+
+76
+00:06:59.863 --> 00:07:06.348
+Its minimum job is to write the position, in clip coordinates, into the built in variable gl Position.
+
+77
+00:07:06.528 --> 00:07:17.024
+Next, primitive assembly groups the processed vertices into points, lines or triangles according to the draw mode, and clipping removes whatever is outside the view volume.
+
+78
+00:07:17.454 --> 00:07:24.217
+The rasterizer finds the pixels each primitive covers and makes a fragment, a potential pixel, for each one.
+
+79
+00:07:24.397 --> 00:07:27.490
+A fragment carries a location, a color and a depth.
+
+80
+00:07:27.670 --> 00:07:33.067
+Values that the vertex shader wrote to out variables are interpolated across the primitive here.
+
+81
+00:07:33.497 --> 00:07:37.700
+Finally the fragment shader runs once per fragment and outputs its color.
+
+82
+00:07:37.880 --> 00:07:43.661
+Memorize the order: vertex shader, primitive assembly and clipping, rasterizer, fragment shader.
+
+83
+00:07:43.841 --> 00:07:46.892
+It appears on the Week 4 quiz and on both exams.
+
+84
+00:07:47.072 --> 00:07:51.659
+Also note that WebGL has no default shaders: you must supply both.
+
+85
+00:07:52.289 --> 00:07:59.969
+Early graphics systems made you give positions in screen units, which is absurd if your data are in light years or microns.
+
+86
+00:08:00.149 --> 00:08:08.127
+Modern systems are device independent: you work in object coordinates of your own choosing, and the system maps them to pixels.
+
+87
+00:08:08.307 --> 00:08:13.363
+In between there is a chain of coordinate systems that later chapters develop fully.
+
+88
+00:08:13.543 --> 00:08:30.631
+Object or model coordinates, then world coordinates, then camera or eye coordinates, then clip coordinates, which is what the vertex shader writes, then normalized device coordinates after dividing by w, and finally window coordinates after the viewport mapping.
+
+89
+00:08:30.811 --> 00:08:33.073
+Exam 1 asked for exactly this order.
+
+90
+00:08:33.253 --> 00:08:45.178
+For the gasket we cheated in a useful way: we chose our numbers inside the cube from minus one to one, so object coordinates are already clip coordinates, and the vertex shader just copies them through.
+
+91
+00:08:45.808 --> 00:08:49.605
+Here is a numeric example of moving between coordinate systems.
+
+92
+00:08:49.785 --> 00:08:55.417
+The browser measures mouse positions in pixels from the top left corner, with y pointing down.
+
+93
+00:08:55.597 --> 00:09:00.461
+Normalized device coordinates run from minus one to one with y pointing up.
+
+94
+00:09:00.641 --> 00:09:08.855
+The formulas: x ndc equals two x over w, minus one. y ndc equals one minus two y over h.
+
+95
+00:09:09.035 --> 00:09:11.104
+The minus sign flips the y axis.
+
+96
+00:09:11.534 --> 00:09:18.019
+Take a five hundred twelve by five hundred twelve canvas and a click at one hundred twenty eight, three hundred eighty four.
+
+97
+00:09:18.449 --> 00:09:26.748
+For x: two times one twenty eight is two fifty six, over five twelve is one half, minus one gives minus zero point five.
+
+98
+00:09:27.178 --> 00:09:33.002
+For y: two times three eighty four is seven sixty eight, over five twelve is one point five.
+
+99
+00:09:33.182 --> 00:09:36.702
+One minus one point five is minus zero point five.
+
+100
+00:09:37.132 --> 00:09:38.775
+Check the answer with a picture.
+
+101
+00:09:38.955 --> 00:09:45.355
+The click was a quarter of the way across and three quarters of the way down, so in the lower left quarter of the canvas.
+
+102
+00:09:45.535 --> 00:09:51.529
+Minus zero point five, minus zero point five is in the lower left quarter of NDC.
+
+103
+00:09:51.709 --> 00:09:56.403
+You will use exactly this formula in Chapter 3 to place points where the user clicks.
+
+104
+00:09:57.033 --> 00:09:58.270
+Next, primitives.
+
+105
+00:09:58.450 --> 00:10:06.322
+WebGL supports only points, line segments and triangles, but it offers seven ways to interpret a list of vertices.
+
+106
+00:10:06.952 --> 00:10:09.256
+The same six vertices drawn four ways.
+
+107
+00:10:09.436 --> 00:10:17.649
+With gl dot POINTS each vertex is a separate dot, and its size in pixels comes from gl PointSize in the vertex shader.
+
+108
+00:10:17.829 --> 00:10:29.371
+With gl dot LINES vertices are taken in disjoint pairs: zero and one, two and three, four and five, giving three separate segments; an odd vertex at the end would be ignored.
+
+109
+00:10:29.551 --> 00:10:41.753
+With LINE STRIP consecutive vertices are connected, zero to one, one to two and so on, making an open polyline of five segments; that is the natural choice for approximating a curve.
+
+110
+00:10:41.933 --> 00:10:49.805
+LINE LOOP adds one more segment from the last vertex back to the first, closing the shape, which is what you want for a polygon outline.
+
+111
+00:10:49.985 --> 00:10:55.169
+Practice Exam 2 asks exactly which mode suits curves and which suits outlines.
+
+112
+00:10:55.799 --> 00:10:58.786
+Now the filled modes, again with six vertices each.
+
+113
+00:10:58.966 --> 00:11:04.577
+Plain TRIANGLES takes independent groups of three: zero one two, then three four five.
+
+114
+00:11:04.757 --> 00:11:05.845
+Two triangles.
+
+115
+00:11:06.025 --> 00:11:18.569
+TRIANGLE STRIP uses the first three vertices for one triangle, and then every new vertex forms a triangle with the previous two: zero one two, one two three, two three four, three four five.
+
+116
+00:11:18.749 --> 00:11:23.655
+Four triangles, each sharing an edge with its neighbour, from the same six vertices.
+
+117
+00:11:23.835 --> 00:11:36.742
+TRIANGLE FAN keeps the first vertex fixed: every triangle uses vertex zero, the previous vertex and the new one: zero one two, zero two three, zero three four, zero four five.
+
+118
+00:11:36.922 --> 00:11:38.394
+Also four triangles.
+
+119
+00:11:38.574 --> 00:11:47.001
+The Week 3 quiz shows a strip and a fan and asks you to name them, so learn to recognise the zigzag of a strip and the shared hub of a fan.
+
+120
+00:11:47.631 --> 00:11:51.663
+Let us turn the pictures into formulas and test them with eight vertices.
+
+121
+00:11:52.093 --> 00:11:56.551
+Lines: disjoint pairs give n over two rounded down, so four segments.
+
+122
+00:11:56.731 --> 00:12:00.785
+A strip connects consecutive vertices, n minus one, so seven.
+
+123
+00:12:00.965 --> 00:12:03.674
+A loop adds the closing segment, n, so eight.
+
+124
+00:12:04.104 --> 00:12:07.304
+Independent triangles: n over three rounded down.
+
+125
+00:12:07.484 --> 00:12:11.217
+Eight over three is two, with two vertices left over and ignored.
+
+126
+00:12:11.647 --> 00:12:19.434
+Strips and fans: the first three vertices make one triangle and every additional vertex adds one more, so n minus two.
+
+127
+00:12:19.614 --> 00:12:21.641
+Eight vertices give six triangles.
+
+128
+00:12:21.821 --> 00:12:27.559
+With six vertices, a strip gives four triangles, which is Practice Exam 1 question 1.
+
+129
+00:12:27.989 --> 00:12:30.592
+And the classic: a square is two triangles.
+
+130
+00:12:30.772 --> 00:12:35.935
+With gl dot TRIANGLES you need six vertices, which is the Week 3 quiz answer.
+
+131
+00:12:36.115 --> 00:12:38.397
+With a strip or a fan you need only four.
+
+132
+00:12:38.577 --> 00:12:41.671
+For the fan, list the corners in order around the boundary.
+
+133
+00:12:41.851 --> 00:12:47.696
+For the strip, list them in zigzag order, for example bottom left, top left, bottom right, top right.
+
+134
+00:12:48.326 --> 00:12:49.691
+Why only triangles?
+
+135
+00:12:49.871 --> 00:12:53.711
+A polygon is filled reliably only if it has three properties.
+
+136
+00:12:53.891 --> 00:12:55.705
+Simple: no two edges cross.
+
+137
+00:12:55.885 --> 00:13:00.599
+The bowtie in the second picture is nonsimple and its inside is ambiguous.
+
+138
+00:13:00.779 --> 00:13:05.643
+Convex: for any two points in the shape, the whole segment between them stays inside.
+
+139
+00:13:05.823 --> 00:13:13.738
+In the concave shape the segment from p one to p two leaves the shape through the notch; in the hexagon on the right it never can.
+
+140
+00:13:13.918 --> 00:13:20.019
+And flat: all vertices in one plane, which four arbitrary points in 3D usually are not.
+
+141
+00:13:20.199 --> 00:13:28.221
+Testing these properties is expensive, so WebGL takes a radical shortcut: the only fillable polygon is the triangle.
+
+142
+00:13:28.401 --> 00:13:35.249
+Three non collinear points always lie in a plane, can never cross themselves, and always form a convex shape.
+
+143
+00:13:35.429 --> 00:13:41.082
+Planar, simple and convex is the Exam 1 answer to why triangles are so popular.
+
+144
+00:13:41.712 --> 00:13:47.109
+To draw a general polygon you first split it into triangles, which is called triangulation.
+
+145
+00:13:47.289 --> 00:13:54.052
+For a convex polygon with n vertices, a fan from one vertex works and gives n minus two triangles.
+
+146
+00:13:54.232 --> 00:14:03.640
+Not all triangulations are equally good: long thin sliver triangles cause shading artifacts later, so near equilateral triangles are preferred.
+
+147
+00:14:03.820 --> 00:14:06.764
+Concave polygons need smarter algorithms.
+
+148
+00:14:06.944 --> 00:14:09.931
+Text is another thing WebGL does not provide.
+
+149
+00:14:10.111 --> 00:14:15.316
+Stroke text builds characters from lines and curves, so it scales and rotates cleanly.
+
+150
+00:14:15.496 --> 00:14:24.627
+Raster text stores each character as a block of bits and copies it to the framebuffer with a fast bit block transfer, but it becomes blocky when enlarged.
+
+151
+00:14:24.807 --> 00:14:29.457
+In WebGL you would draw text as a texture or just overlay HTML.
+
+152
+00:14:29.637 --> 00:14:40.709
+Curves are approximated with many short line segments, and curved surfaces with many triangles, for example a sphere built from strips between latitude lines and fans at the poles.
+
+153
+00:14:41.339 --> 00:14:43.473
+Pause and answer before I explain.
+
+154
+00:14:43.653 --> 00:14:46.554
+A strip with six vertices: how many triangles?
+
+155
+00:14:46.734 --> 00:14:48.142
+The answer is C, four.
+
+156
+00:14:48.322 --> 00:14:56.493
+The first three vertices make the first triangle, and each of the remaining three vertices adds one more, so six minus two equals four.
+
+157
+00:14:56.673 --> 00:15:02.859
+Answer A, two, is what you would get with gl dot TRIANGLES, which uses independent groups of three.
+
+158
+00:15:03.039 --> 00:15:10.485
+For the bonus: a square needs two triangles, and gl dot TRIANGLES does not share vertices, so six vertices.
+
+159
+00:15:10.665 --> 00:15:13.758
+With a strip or a fan the same square needs only four.
+
+160
+00:15:14.388 --> 00:15:20.660
+Now that we can describe shapes, we need to decide what color they are and which part of space we actually see.
+
+161
+00:15:21.290 --> 00:15:27.839
+Our eyes have three kinds of color receptors, so two lights that produce the same three responses look identical.
+
+162
+00:15:28.019 --> 00:15:30.686
+That is why a display needs only three primaries.
+
+163
+00:15:30.866 --> 00:15:36.797
+Monitors and projectors use additive color: start from black and add red, green and blue light.
+
+164
+00:15:36.977 --> 00:15:39.814
+Red plus green gives yellow, all three give white.
+
+165
+00:15:39.994 --> 00:15:44.218
+Printing is subtractive: start from white paper, and inks remove light.
+
+166
+00:15:44.398 --> 00:15:54.595
+Its primaries are cyan, magenta and yellow, and in normalized form cyan is one minus red, magenta is one minus green, yellow is one minus blue.
+
+167
+00:15:54.775 --> 00:15:59.063
+The Week 4 quiz asks which is used for projectors and which for printing.
+
+168
+00:15:59.243 --> 00:16:06.518
+Every RGB color is a point in the unit color cube on the right; the diagonal from black to white holds the grays.
+
+169
+00:16:06.698 --> 00:16:13.290
+WebGL specifies colors as floats from zero to one, independent of how many bits the hardware has.
+
+170
+00:16:13.470 --> 00:16:17.673
+An eight bit value v corresponds to v over two hundred fifty five.
+
+171
+00:16:18.303 --> 00:16:21.033
+Old framebuffers had very few bits per pixel.
+
+172
+00:16:21.213 --> 00:16:31.496
+Indexed color makes the most of them: each pixel stores a k bit index into a color lookup table, and each table entry is a full color with m bits per component.
+
+173
+00:16:31.676 --> 00:16:37.052
+So the screen can show two to the k colors at once, chosen from a palette of two to the three m.
+
+174
+00:16:37.482 --> 00:16:40.383
+The common case is k and m both equal to eight.
+
+175
+00:16:40.563 --> 00:16:48.115
+Then you can show two hundred fifty six colors at once, chosen from two to the twenty fourth, about sixteen point seven million.
+
+176
+00:16:48.545 --> 00:16:54.796
+The table itself has two hundred fifty six rows of twenty four bits, which is seven hundred sixty eight bytes.
+
+177
+00:16:54.976 --> 00:16:55.723
+Tiny.
+
+178
+00:16:56.153 --> 00:16:57.091
+Why bother?
+
+179
+00:16:57.271 --> 00:16:58.039
+Memory.
+
+180
+00:16:58.219 --> 00:17:05.302
+A twelve eighty by ten twenty four screen in full RGB needs three bytes per pixel, almost four million bytes.
+
+181
+00:17:05.482 --> 00:17:08.917
+With eight bit indices it needs about one point three million.
+
+182
+00:17:09.097 --> 00:17:17.843
+Memory is cheap now, so RGB is the norm, but lookup tables survive as pseudocoloring, for example mapping temperatures to colors.
+
+183
+00:17:18.473 --> 00:17:21.652
+Here are the ways a WebGL program sets colors.
+
+184
+00:17:21.832 --> 00:17:31.048
+The clear color is state: gl dot clearColor only remembers the color, and nothing happens until gl dot clear with the color buffer bit is called.
+
+185
+00:17:31.228 --> 00:17:33.959
+That exact trap is a Week 1 quiz question.
+
+186
+00:17:34.139 --> 00:17:38.320
+Second, the fragment shader can simply write a constant, like opaque red.
+
+187
+00:17:38.500 --> 00:17:48.121
+Third, a uniform: one color sent by the application for a whole draw call, the same for every vertex and every fragment, so nothing is interpolated.
+
+188
+00:17:48.301 --> 00:18:01.933
+Fourth, a per vertex color attribute: a second buffer holds one color per vertex, the vertex shader reads it as an in variable and passes it on as an out variable, and the rasterizer blends it across each triangle.
+
+189
+00:18:02.113 --> 00:18:06.636
+A triangle with red, green and blue corners then shows a smooth rainbow.
+
+190
+00:18:06.816 --> 00:18:11.979
+Alpha, the fourth component, is opacity; keep it at one unless you enable blending.
+
+191
+00:18:12.609 --> 00:18:15.745
+Until Chapter 5 we use WebGL default view.
+
+192
+00:18:15.925 --> 00:18:24.522
+It is an orthographic projection: imagine a camera infinitely far away with an infinitely long lens, so all the projectors are parallel.
+
+193
+00:18:24.702 --> 00:18:29.950
+Projecting along z simply drops depth: x, y, z goes to x, y, zero.
+
+194
+00:18:30.130 --> 00:18:39.645
+The default view volume is the cube bounded by x equals plus or minus one, y equals plus or minus one, and z equals plus or minus one.
+
+195
+00:18:39.825 --> 00:18:43.345
+That is a two by two by two cube centered at the origin.
+
+196
+00:18:43.525 --> 00:18:48.751
+The default camera sits at the origin and points down the negative z axis, with y up.
+
+197
+00:18:48.931 --> 00:18:52.515
+Anything inside the cube can be seen; everything else is clipped.
+
+198
+00:18:52.695 --> 00:19:02.914
+Unlike a real camera, the orthographic view also includes things behind the camera position, which is why our flat gasket in the plane z equals zero is visible.
+
+199
+00:19:03.094 --> 00:19:11.094
+The Week 3 quiz and Exam 1 both show this cube and ask you to name the default viewing volume and the default camera orientation.
+
+200
+00:19:11.724 --> 00:19:16.993
+The canvas is the drawing surface, and its width and height are set in the HTML file.
+
+201
+00:19:17.173 --> 00:19:26.688
+The whole clipping rectangle is mapped onto a viewport, a rectangle of the canvas set with gl dot viewport x, y, w, h, all in pixels.
+
+202
+00:19:26.868 --> 00:19:39.903
+The key detail, tested on Exam 1 and Practice Exam 1, is that x and y give the lower left corner of the viewport, measured from the lower left of the canvas, because WebGL y axis points up.
+
+203
+00:19:40.083 --> 00:19:42.643
+By default the viewport is the whole canvas.
+
+204
+00:19:42.823 --> 00:19:46.023
+The aspect ratio of a rectangle is width over height.
+
+205
+00:19:46.203 --> 00:19:51.344
+If the clipping rectangle is square but the viewport is wide, the picture is stretched sideways.
+
+206
+00:19:51.524 --> 00:19:55.023
+The fix is to choose a viewport with the same aspect ratio.
+
+207
+00:19:55.203 --> 00:20:02.029
+Because the viewport is state, you can also draw, move the viewport, and draw again to get several views in one canvas.
+
+208
+00:20:02.659 --> 00:20:05.219
+The viewport mapping is a simple linear stretch.
+
+209
+00:20:05.399 --> 00:20:11.287
+Minus one maps to the left or bottom edge of the viewport, plus one maps to the right or top edge.
+
+210
+00:20:11.467 --> 00:20:18.699
+So x w equals x plus x ndc plus one, times w over two, and the same for y with h.
+
+211
+00:20:19.129 --> 00:20:27.919
+Take an eight hundred by six hundred canvas with the viewport covering all of it, and the NDC point zero point two five, zero point five.
+
+212
+00:20:28.349 --> 00:20:41.106
+x ndc plus one is one point two five, times four hundred is five hundred. y ndc plus one is one point five, times three hundred is four hundred fifty, measured from the bottom.
+
+213
+00:20:41.286 --> 00:20:44.315
+From the top that is one hundred fifty pixels down.
+
+214
+00:20:44.745 --> 00:20:53.193
+But notice the problem: the square region from minus one to one is being squeezed into a four by three rectangle, so the gasket looks stretched.
+
+215
+00:20:53.373 --> 00:21:00.371
+The largest square viewport that fits is six hundred by six hundred, and centering it leaves one hundred pixels on each side.
+
+216
+00:21:00.551 --> 00:21:07.185
+So gl dot viewport one hundred, zero, six hundred, six hundred keeps the triangle undistorted.
+
+217
+00:21:07.815 --> 00:21:09.501
+We now have every ingredient.
+
+218
+00:21:09.681 --> 00:21:13.841
+Let us assemble the complete program, file by file and line by line.
+
+219
+00:21:14.471 --> 00:21:18.801
+The program is split into an HTML file and a JavaScript file.
+
+220
+00:21:18.981 --> 00:21:22.949
+The HTML file describes the page and gathers resources.
+
+221
+00:21:23.129 --> 00:21:25.817
+The JavaScript file holds the graphics code.
+
+222
+00:21:26.247 --> 00:21:28.359
+The two shaders sit in script elements.
+
+223
+00:21:28.539 --> 00:21:38.715
+Their type is not JavaScript, so the browser does not run them; it just keeps the text, and the ids vertex shader and fragment shader let initShaders find it later.
+
+224
+00:21:39.145 --> 00:21:52.756
+Next come three ordinary scripts: initShaders dot js, which compiles and links shaders, MV dot js, with the vector and matrix helpers, and finally our application, gasket one dot js.
+
+225
+00:21:52.936 --> 00:22:01.939
+Initialization, geometry and rendering are all JavaScript; only the shaders are GLSL, which is a Week 4 quiz question.
+
+226
+00:22:02.369 --> 00:22:13.611
+The canvas element is the drawing surface, with an id so JavaScript can find it, and its size, five hundred twelve by five hundred twelve, is set right here in the HTML.
+
+227
+00:22:13.791 --> 00:22:17.802
+The text inside only appears in browsers without canvas support.
+
+228
+00:22:18.432 --> 00:22:24.704
+Browsers load files asynchronously and then run an event loop, so our code runs in response to events.
+
+229
+00:22:24.884 --> 00:22:31.561
+Window dot onload equals init registers init to run once the page, the shaders and all the scripts have loaded.
+
+230
+00:22:31.741 --> 00:22:37.160
+Inside, we look up the canvas by its id and ask it for a WebGL 2 context.
+
+231
+00:22:37.340 --> 00:22:42.865
+That context object, which we call gl, holds every WebGL function and constant.
+
+232
+00:22:43.045 --> 00:22:49.189
+Then we set two pieces of state: the viewport covers the whole canvas, and the clear color is opaque white.
+
+233
+00:22:49.619 --> 00:22:51.966
+Practice Exam 1 asks two things here.
+
+234
+00:22:52.146 --> 00:22:59.101
+The purpose of window dot onload equals init is to make the program wait until everything is loaded before running.
+
+235
+00:22:59.281 --> 00:23:03.889
+The target of the event is the window, and the callback, or event listener, is init.
+
+236
+00:23:04.319 --> 00:23:13.855
+initShaders reads the two shader texts, creates a shader object for each, compiles them, attaches them to a program object, links it and returns it.
+
+237
+00:23:14.035 --> 00:23:21.928
+Linking also assigns an index to every shader variable, which we will look up next. useProgram makes this program the current one.
+
+238
+00:23:22.558 --> 00:23:27.550
+These six calls are the heart of every WebGL program, so learn them as a story.
+
+239
+00:23:27.980 --> 00:23:40.161
+createBuffer makes an empty buffer object on the GPU and returns its identifier. bindBuffer makes it the current buffer for the target ARRAY BUFFER, which means vertex attribute data.
+
+240
+00:23:40.341 --> 00:23:50.923
+This is the Week 2 quiz answer to which function makes a buffer current. bufferData copies the flattened floats, forty thousand bytes, into whatever buffer is currently bound.
+
+241
+00:23:51.103 --> 00:23:54.921
+STATIC DRAW is a hint that we will write once and draw many times.
+
+242
+00:23:55.351 --> 00:24:16.834
+Now connect the buffer to the shader. getAttribLocation returns the index of the in variable a Position in the vertex shader, an Exam 1 question. vertexAttribPointer describes how to read the currently bound buffer: two components per vertex, 32 bit floats, not normalized, stride zero meaning tightly packed, starting at byte zero.
+
+243
+00:24:17.014 --> 00:24:23.478
+Finally enableVertexAttribArray switches that input on, so the shader actually reads from the buffer.
+
+244
+00:24:24.108 --> 00:24:25.815
+On the left, the vertex shader.
+
+245
+00:24:25.995 --> 00:24:40.651
+Every shader starts with the version line, hash version three hundred es, which selects GLSL ES three point oh, the language of WebGL 2. a Position is declared in, meaning a per vertex input from a buffer.
+
+246
+00:24:40.831 --> 00:24:49.471
+Main writes gl PointSize, the point size in pixels, and gl Position, the built in output that every vertex shader must write.
+
+247
+00:24:49.651 --> 00:24:56.883
+On the right, the fragment shader declares its own output, out vec4 f Color, and writes opaque red to every fragment.
+
+248
+00:24:57.313 --> 00:25:02.454
+Notice the buffer holds only two numbers per vertex but the shader declares a vec4.
+
+249
+00:25:02.634 --> 00:25:08.010
+The missing components are filled with defaults: z becomes zero and w becomes one.
+
+250
+00:25:08.190 --> 00:25:14.291
+So every point lands in the plane z equals zero with w equal to one, exactly as we want.
+
+251
+00:25:14.721 --> 00:25:16.300
+The precision line matters.
+
+252
+00:25:16.480 --> 00:25:22.560
+The vertex shader has a default float precision, but the fragment shader has none, so you must declare one.
+
+253
+00:25:22.740 --> 00:25:25.855
+Medium precision is guaranteed to work everywhere.
+
+254
+00:25:26.035 --> 00:25:29.064
+Forgetting it is one of the most common compile errors.
+
+255
+00:25:29.244 --> 00:25:35.089
+In older WebGL 1 code you will see attribute, varying and gl FragColor instead.
+
+256
+00:25:35.719 --> 00:25:39.730
+This is a real quiz and exam question, so try it before listening.
+
+257
+00:25:39.910 --> 00:25:57.489
+The code writes gl Position, so it must be a vertex shader. a Color and a Position come from the application, one value per vertex, so they are in variables. v Color is computed here and sent on to the rasterizer to be interpolated for every fragment, so it is an out variable.
+
+258
+00:25:57.669 --> 00:26:02.127
+The answer is B: vertex shader, out for the first blank, in for the second.
+
+259
+00:26:02.307 --> 00:26:07.769
+Answer A swaps them, and C is wrong because a fragment shader never writes gl Position.
+
+260
+00:26:07.949 --> 00:26:18.445
+A quick check is the naming convention: the letter a means an attribute coming in from the application, and the letter v means a value produced by the vertex shader and passed out.
+
+261
+00:26:19.075 --> 00:26:28.077
+Render clears the color buffer to the clear color and then calls drawArrays with mode POINTS, starting at vertex zero, for numPositions vertices.
+
+262
+00:26:28.257 --> 00:26:31.009
+That runs the vertex shader five thousand times.
+
+263
+00:26:31.189 --> 00:26:33.557
+Since the picture is static, we draw once.
+
+264
+00:26:33.737 --> 00:26:36.020
+Below is the second version of the gasket.
+
+265
+00:26:36.200 --> 00:26:44.712
+Looking at the random picture, the middle triangle formed by the side midpoints never receives a point, and the same holds inside each corner.
+
+266
+00:26:44.892 --> 00:26:52.487
+So divideTriangle splits a triangle at its midpoints, recurses on the three corner triangles, and never draws the middle one.
+
+267
+00:26:52.667 --> 00:26:55.525
+When the count reaches zero it stores the triangle.
+
+268
+00:26:55.955 --> 00:26:58.217
+Each level triples the number of triangles.
+
+269
+00:26:58.397 --> 00:27:06.866
+After n levels there are three to the n triangles, and since each is stored with its own three vertices, three to the n plus one vertices.
+
+270
+00:27:07.046 --> 00:27:15.110
+With five levels that is two hundred forty three triangles and seven hundred twenty nine vertices, drawn with gl dot TRIANGLES.
+
+271
+00:27:15.290 --> 00:27:19.642
+The buffer code is unchanged; only the geometry and the draw mode differ.
+
+272
+00:27:20.272 --> 00:27:24.261
+Going to three dimensions is mostly changing vec2 to vec3.
+
+273
+00:27:24.441 --> 00:27:29.817
+The triangle becomes a tetrahedron, and the random algorithm picks one of four vertices.
+
+274
+00:27:29.997 --> 00:27:45.336
+All points the same color make the shape hard to read, so the textbook colors each point by its position, mapping the cube from minus one to one onto the color cube from zero to one: r equals one plus x over two, and similarly for g and b.
+
+275
+00:27:45.516 --> 00:27:55.457
+The recursive version splits a tetrahedron at its six edge midpoints into four corner tetrahedra and draws each final one as four triangles in four colors.
+
+276
+00:27:55.637 --> 00:28:03.893
+But the result looks wrong: triangles are drawn in the order the recursion produced them, and each new one simply paints over what is already there.
+
+277
+00:28:04.073 --> 00:28:09.279
+Without hidden surface removal, the last object drawn wins, an Exam 1 question.
+
+278
+00:28:09.709 --> 00:28:12.674
+WebGL provides the z buffer algorithm.
+
+279
+00:28:12.854 --> 00:28:18.849
+For every pixel it remembers the depth of the closest fragment so far and rejects anything farther.
+
+280
+00:28:19.029 --> 00:28:28.629
+Two lines, a Week 4 quiz question: enable the depth test once in init, and clear the depth buffer bit together with the color buffer bit every time you render.
+
+281
+00:28:28.809 --> 00:28:31.795
+Request animation frame has nothing to do with it.
+
+282
+00:28:32.425 --> 00:28:34.537
+Here are the mistakes I see most often.
+
+283
+00:28:34.717 --> 00:28:37.213
+One: thinking clearColor clears the canvas.
+
+284
+00:28:37.393 --> 00:28:40.444
+It only sets state; gl dot clear does the work.
+
+285
+00:28:40.624 --> 00:28:45.680
+Two: thinking createBuffer or bufferData makes a buffer current. bindBuffer does.
+
+286
+00:28:45.860 --> 00:28:51.940
+Three: forgetting that vertexAttribPointer records whichever buffer is bound at the moment of the call.
+
+287
+00:28:52.120 --> 00:29:00.803
+With a position buffer and a color buffer, you must bind each one before describing its attribute, or both attributes end up reading the same buffer.
+
+288
+00:29:00.983 --> 00:29:03.905
+Four: counting strip triangles as n over three.
+
+289
+00:29:04.085 --> 00:29:06.091
+Strips and fans give n minus two.
+
+290
+00:29:06.271 --> 00:29:08.767
+Five: calling vertex colors uniforms.
+
+291
+00:29:08.947 --> 00:29:17.245
+Anything that differs per vertex is an attribute; a uniform is the same for the whole draw call and cannot be changed inside a shader.
+
+292
+00:29:17.425 --> 00:29:23.441
+Six: putting the viewport origin at the top left, and enabling the depth test without clearing the depth buffer.
+
+293
+00:29:24.071 --> 00:29:30.962
+These facts have come up repeatedly on the weekly quizzes and the practice exams, so make sure you can recall them instantly.
+
+294
+00:29:31.142 --> 00:29:36.859
+The pipeline order: vertex shader, primitive assembly and clipping, rasterizer, fragment shader.
+
+295
+00:29:37.039 --> 00:29:47.109
+The application sends data to the GPU and the GPU does the rendering, and retained mode is faster than immediate mode because it cuts bus traffic.
+
+296
+00:29:47.289 --> 00:29:56.249
+The default view volume is the two by two by two cube centered at the origin, and the default camera is at the origin looking down negative z.
+
+297
+00:29:56.429 --> 00:30:01.869
+A sphere is made of triangle strips between latitude lines and triangle fans at the poles.
+
+298
+00:30:02.049 --> 00:30:11.307
+For shader qualifiers: the same value for every vertex means uniform, per vertex input means in, and a value to be interpolated means out.
+
+299
+00:30:11.487 --> 00:30:18.271
+And window dot onload equals init makes the program wait until everything is loaded, with init as the callback.
+
+300
+00:30:18.451 --> 00:30:22.462
+None of this is guaranteed to appear, but it is the core vocabulary.
+
+301
+00:30:23.092 --> 00:30:23.945
+One more.
+
+302
+00:30:24.125 --> 00:30:27.389
+Which lines do you need to enable the z buffer algorithm?
+
+303
+00:30:27.569 --> 00:30:29.788
+The answer is B, lines one and two.
+
+304
+00:30:29.968 --> 00:30:32.976
+Line one turns on depth testing, and you do it once.
+
+305
+00:30:33.156 --> 00:30:40.324
+Line two clears the depth buffer along with the color buffer, every frame, so that old depths do not block new fragments.
+
+306
+00:30:40.504 --> 00:30:42.701
+Line three schedules animation frames.
+
+307
+00:30:42.881 --> 00:30:51.095
+It is useful for animation, which we cover in Chapter 3, but it has nothing to do with hidden surface removal, so A and C are wrong.
+
+308
+00:30:51.725 --> 00:30:52.770
+To summarize.
+
+309
+00:30:52.950 --> 00:31:05.921
+The Sierpinski gasket can be made by repeatedly moving halfway toward a random vertex, or by recursively splitting triangles and dropping the middle; both work because triangles and tetrahedra are convex.
+
+310
+00:31:06.101 --> 00:31:14.527
+WebGL is retained mode on the GPU: send the data once, then draw, and it has no viewing or input functions of its own.
+
+311
+00:31:14.707 --> 00:31:25.075
+The data path is create buffer, bind buffer, buffer data, get attribute location, vertex attribute pointer, enable vertex attribute array, and draw arrays.
+
+312
+00:31:25.255 --> 00:31:34.194
+Strips and fans make n minus two triangles, and triangles are the only fillable primitive because they are always flat, simple and convex.
+
+313
+00:31:34.374 --> 00:31:44.507
+The default view is an orthographic two by two by two cube with the camera looking down negative z, and the viewport maps it to a rectangle measured from the lower left.
+
+314
+00:31:44.687 --> 00:31:58.597
+Finally, GLSL ES three hundred shaders use in, out and uniform, write gl Position, need a precision in the fragment shader, and the 3D gasket needs the depth test plus a depth buffer clear.
+

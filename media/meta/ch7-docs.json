@@ -1,0 +1,42 @@
+[
+ {
+  "deck": "ch7",
+  "pdf": "ch7-slides.pdf",
+  "pdfSize": 5604232,
+  "pptx": "ch7-slides.pptx",
+  "pptxSize": 4124663,
+  "notes": "media/notes/ch7.md"
+ },
+ {
+  "deck": "ch7-review",
+  "pdf": "ch7-review-slides.pdf",
+  "pdfSize": 1013362,
+  "pptx": "ch7-review-slides.pptx",
+  "pptxSize": 785967,
+  "notes": "media/notes/ch7-review.md"
+ },
+ {
+  "deck": "ch7-filtering-mipmaps",
+  "pdf": "ch7-filtering-mipmaps-slides.pdf",
+  "pdfSize": 705862,
+  "pptx": "ch7-filtering-mipmaps-slides.pptx",
+  "pptxSize": 512756,
+  "notes": "media/notes/ch7-filtering-mipmaps.md"
+ },
+ {
+  "deck": "ch7-cube-maps",
+  "pdf": "ch7-cube-maps-slides.pdf",
+  "pdfSize": 528110,
+  "pptx": "ch7-cube-maps-slides.pptx",
+  "pptxSize": 419510,
+  "notes": "media/notes/ch7-cube-maps.md"
+ },
+ {
+  "deck": "ch7-bump-tangent",
+  "pdf": "ch7-bump-tangent-slides.pdf",
+  "pdfSize": 644219,
+  "pptx": "ch7-bump-tangent-slides.pptx",
+  "pptxSize": 517420,
+  "notes": "media/notes/ch7-bump-tangent.md"
+ }
+]

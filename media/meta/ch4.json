@@ -1,0 +1,435 @@
+{
+ "videos": [
+  {
+   "id": "ch4-lecture",
+   "chapter": "ch4",
+   "kind": "lecture",
+   "title": "Chapter 4: Geometric Objects and Transformations",
+   "file": "ch4-lecture.mp4",
+   "duration": 1973.5,
+   "size": 28541178,
+   "poster": "media/posters/ch4-lecture.jpg",
+   "vtt": "media/captions/ch4-lecture.vtt",
+   "transcript": "media/transcripts/ch4-lecture.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Geometric Objects and Transformations",
+     "slide": 0
+    },
+    {
+     "t": 44.38,
+     "title": "Roadmap",
+     "slide": 1
+    },
+    {
+     "t": 83.85,
+     "title": "Part 1: Points, vectors and affine space",
+     "slide": 2
+    },
+    {
+     "t": 103.36,
+     "title": "Points and vectors",
+     "slide": 3
+    },
+    {
+     "t": 147.94,
+     "title": "Affine space: the allowed operations",
+     "slide": 4
+    },
+    {
+     "t": 196.63,
+     "title": "Lines and affine sums",
+     "slide": 5
+    },
+    {
+     "t": 247.84,
+     "title": "Convexity and the convex hull",
+     "slide": 6
+    },
+    {
+     "t": 298.89,
+     "title": "Dot product and cross product",
+     "slide": 7
+    },
+    {
+     "t": 351.16,
+     "title": "Angle between two vectors",
+     "slide": 8
+    },
+    {
+     "t": 401.92,
+     "title": "A face normal with the cross product",
+     "slide": 9
+    },
+    {
+     "t": 455.11,
+     "title": "Part 2: Frames and homogeneous coordinates",
+     "slide": 10
+    },
+    {
+     "t": 473.67,
+     "title": "Coordinate system versus frame",
+     "slide": 11
+    },
+    {
+     "t": 526.51,
+     "title": "Homogeneous coordinates",
+     "slide": 12
+    },
+    {
+     "t": 584.2,
+     "title": "Translate a point and a vector",
+     "slide": 13
+    },
+    {
+     "t": 637.6,
+     "title": "Change of frame as one matrix",
+     "slide": 14
+    },
+    {
+     "t": 692.55,
+     "title": "Frames in the WebGL pipeline",
+     "slide": 15
+    },
+    {
+     "t": 749.47,
+     "title": "Part 3: Modeling the colored cube",
+     "slide": 16
+    },
+    {
+     "t": 767.01,
+     "title": "The cube: geometry and outward faces",
+     "slide": 17
+    },
+    {
+     "t": 815.5,
+     "title": "quad() and colorCube()",
+     "slide": 18
+    },
+    {
+     "t": 872.75,
+     "title": "Topology vs geometry, and drawElements",
+     "slide": 19
+    },
+    {
+     "t": 930.72,
+     "title": "Check yourself: which is more efficient?",
+     "slide": 20
+    },
+    {
+     "t": 988.43,
+     "title": "Part 4: Affine transformations",
+     "slide": 21
+    },
+    {
+     "t": 1006.1,
+     "title": "What affine transformations preserve",
+     "slide": 22
+    },
+    {
+     "t": 1063.64,
+     "title": "Translation and scaling",
+     "slide": 23
+    },
+    {
+     "t": 1121.88,
+     "title": "Rotation about the coordinate axes",
+     "slide": 24
+    },
+    {
+     "t": 1169.58,
+     "title": "Positive rotation direction",
+     "slide": 25
+    },
+    {
+     "t": 1232.43,
+     "title": "Shear",
+     "slide": 26
+    },
+    {
+     "t": 1283.7,
+     "title": "Check yourself: name the matrix",
+     "slide": 27
+    },
+    {
+     "t": 1338.29,
+     "title": "Part 5: Composing transformations",
+     "slide": 28
+    },
+    {
+     "t": 1355.19,
+     "title": "Order matters: T S versus S T",
+     "slide": 29
+    },
+    {
+     "t": 1408.3,
+     "title": "Rotation about a fixed point",
+     "slide": 30
+    },
+    {
+     "t": 1463.3,
+     "title": "The instance transformation M = TRS",
+     "slide": 31
+    },
+    {
+     "t": 1522.58,
+     "title": "General rotation and arbitrary axes",
+     "slide": 32
+    },
+    {
+     "t": 1579.72,
+     "title": "MV.js, the CTM and uniformMatrix4fv",
+     "slide": 33
+    },
+    {
+     "t": 1633.78,
+     "title": "Spinning the cube in the shader",
+     "slide": 34
+    },
+    {
+     "t": 1693.75,
+     "title": "Smooth rotation, quaternions, trackball (lighter)",
+     "slide": 35
+    },
+    {
+     "t": 1755.57,
+     "title": "Common mistakes",
+     "slide": 36
+    },
+    {
+     "t": 1815.28,
+     "title": "Exam tips",
+     "slide": 37
+    },
+    {
+     "t": 1864.41,
+     "title": "Check yourself: order of application",
+     "slide": 38
+    },
+    {
+     "t": 1911.29,
+     "title": "Summary",
+     "slide": 39
+    }
+   ]
+  },
+  {
+   "id": "ch4-review",
+   "chapter": "ch4",
+   "kind": "review",
+   "title": "Chapter 4 quick review",
+   "file": "ch4-review.mp4",
+   "duration": 397.6,
+   "size": 5715333,
+   "poster": "media/posters/ch4-review.jpg",
+   "vtt": "media/captions/ch4-review.vtt",
+   "transcript": "media/transcripts/ch4-review.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Chapter 4 quick review",
+     "slide": 0
+    },
+    {
+     "t": 16.47,
+     "title": "Points, vectors, affine space",
+     "slide": 1
+    },
+    {
+     "t": 56.23,
+     "title": "Dot, cross, normal",
+     "slide": 2
+    },
+    {
+     "t": 97.76,
+     "title": "Homogeneous coordinates",
+     "slide": 3
+    },
+    {
+     "t": 139.99,
+     "title": "Frames in WebGL",
+     "slide": 4
+    },
+    {
+     "t": 175.87,
+     "title": "The basic matrices",
+     "slide": 5
+    },
+    {
+     "t": 219.52,
+     "title": "Identify a matrix fast",
+     "slide": 6
+    },
+    {
+     "t": 263.66,
+     "title": "Order: read right to left",
+     "slide": 7
+    },
+    {
+     "t": 312.62,
+     "title": "Cube and WebGL facts",
+     "slide": 8
+    },
+    {
+     "t": 360.11,
+     "title": "Traps in the answer options",
+     "slide": 9
+    }
+   ]
+  },
+  {
+   "id": "ch4-homogeneous",
+   "chapter": "ch4",
+   "kind": "explainer",
+   "title": "Why homogeneous coordinates work",
+   "file": "ch4-homogeneous.mp4",
+   "duration": 296.4,
+   "size": 4219376,
+   "poster": "media/posters/ch4-homogeneous.jpg",
+   "vtt": "media/captions/ch4-homogeneous.vtt",
+   "transcript": "media/transcripts/ch4-homogeneous.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "The problem with three numbers",
+     "slide": 0
+    },
+    {
+     "t": 36.57,
+     "title": "Add a fourth coordinate",
+     "slide": 1
+    },
+    {
+     "t": 85.9,
+     "title": "Translation becomes a shear one dimension up",
+     "slide": 2
+    },
+    {
+     "t": 137.0,
+     "title": "Worked example: one matrix, two behaviors",
+     "slide": 3
+    },
+    {
+     "t": 184.5,
+     "title": "Change of frame: columns are axes and origin",
+     "slide": 4
+    },
+    {
+     "t": 249.96,
+     "title": "Homogeneous coordinates in one slide",
+     "slide": 5
+    }
+   ]
+  },
+  {
+   "id": "ch4-order",
+   "chapter": "ch4",
+   "kind": "explainer",
+   "title": "Reading matrix products right to left",
+   "file": "ch4-order.mp4",
+   "duration": 292.4,
+   "size": 4090134,
+   "poster": "media/posters/ch4-order.jpg",
+   "vtt": "media/captions/ch4-order.vtt",
+   "transcript": "media/transcripts/ch4-order.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Reading a matrix product",
+     "slide": 0
+    },
+    {
+     "t": 40.33,
+     "title": "Same matrices, different order",
+     "slide": 1
+    },
+    {
+     "t": 67.62,
+     "title": "Where the difference lives",
+     "slide": 2
+    },
+    {
+     "t": 104.09,
+     "title": "In code: last specified, first applied",
+     "slide": 3
+    },
+    {
+     "t": 146.88,
+     "title": "Practice Exam 1: 45\u00b0 about y, then 45\u00b0 about z",
+     "slide": 4
+    },
+    {
+     "t": 217.32,
+     "title": "When can you swap the order?",
+     "slide": 5
+    },
+    {
+     "t": 256.77,
+     "title": "Order in one slide",
+     "slide": 6
+    }
+   ]
+  },
+  {
+   "id": "ch4-fixed-point",
+   "chapter": "ch4",
+   "kind": "explainer",
+   "title": "Rotation about a fixed point and an arbitrary axis",
+   "file": "ch4-fixed-point.mp4",
+   "duration": 317.3,
+   "size": 4423962,
+   "poster": "media/posters/ch4-fixed-point.jpg",
+   "vtt": "media/captions/ch4-fixed-point.vtt",
+   "transcript": "media/transcripts/ch4-fixed-point.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "The problem: R spins about the origin",
+     "slide": 0
+    },
+    {
+     "t": 37.12,
+     "title": "Move, rotate, move back",
+     "slide": 1
+    },
+    {
+     "t": 71.73,
+     "title": "Multiplying it out",
+     "slide": 2
+    },
+    {
+     "t": 120.82,
+     "title": "Numbers: center (2, 1, 0), 90\u00b0",
+     "slide": 3
+    },
+    {
+     "t": 167.74,
+     "title": "Same pattern: scaling about a point",
+     "slide": 4
+    },
+    {
+     "t": 208.74,
+     "title": "Rotation about an arbitrary axis",
+     "slide": 5
+    },
+    {
+     "t": 282.82,
+     "title": "Fixed points in one slide",
+     "slide": 6
+    }
+   ]
+  }
+ ],
+ "audio": [
+  {
+   "id": "ch4-podcast",
+   "chapter": "ch4",
+   "title": "Chapter 4 podcast: Geometric Objects and Transformations",
+   "file": "ch4-podcast.mp3",
+   "duration": 1062.2,
+   "size": 8498271,
+   "transcript": "media/transcripts/ch4-podcast.json"
+  }
+ ]
+}

@@ -1,0 +1,218 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:04.247
+This is the quick review of Chapter 3, interaction and animation.
+
+2
+00:00:04.427 --> 00:00:12.107
+We will go through the key formulas, the points that are easy to confuse, and the traps that have appeared in the weekly quizzes and exams.
+
+3
+00:00:12.737 --> 00:00:14.316
+Animation in one breath.
+
+4
+00:00:14.496 --> 00:00:16.459
+Put the geometry in a buffer once.
+
+5
+00:00:16.639 --> 00:00:23.380
+Carry the changing parameter, such as the angle, in a uniform variable, because it is the same for every vertex.
+
+6
+00:00:23.560 --> 00:00:30.365
+Look up its location once with get uniform location, and send the value every frame with uniform one f.
+
+7
+00:00:30.545 --> 00:00:36.455
+And end the render function with request animation frame of render, never with a direct call to render.
+
+8
+00:00:37.085 --> 00:00:38.173
+Double buffering.
+
+9
+00:00:38.353 --> 00:00:42.043
+The front buffer is displayed and the program never draws into it.
+
+10
+00:00:42.223 --> 00:00:45.594
+The back buffer is where the program draws, hidden until the swap.
+
+11
+00:00:45.774 --> 00:00:48.654
+The quiz trap reverses these, so read carefully.
+
+12
+00:00:48.834 --> 00:00:54.167
+In WebGL there is no swap function: the browser swaps after your callback returns.
+
+13
+00:00:54.347 --> 00:00:59.254
+Double buffering prevents partial frames and flicker; it does not make rendering faster.
+
+14
+00:00:59.884 --> 00:01:07.607
+Request animation frame runs your callback before the next repaint, synchronized with the display, about sixty frames per second.
+
+15
+00:01:07.787 --> 00:01:12.352
+Set interval calls render repeatedly on a timer that is not synchronized.
+
+16
+00:01:12.532 --> 00:01:24.244
+A set timeout of one hundred milliseconds wrapped around request animation frame slows the animation to about ten frames per second; that is the quiz answer for why set timeout is there.
+
+17
+00:01:24.424 --> 00:01:32.915
+For numbers: frame time is one thousand over the frame rate in milliseconds, and the spin speed is the per frame increment times the frame rate.
+
+18
+00:01:33.545 --> 00:01:34.462
+Devices.
+
+19
+00:01:34.642 --> 00:01:43.346
+Mouse and trackball are relative, the data tablet is absolute, and the course key also calls the data tablet the predecessor of touch screens.
+
+20
+00:01:43.526 --> 00:01:54.171
+The six logical classes are string, locator, pick, choice, valuator and stroke; a slider is a valuator, and an on-screen keyboard is still a logical keyboard.
+
+21
+00:01:54.351 --> 00:01:57.871
+Every device has a measure, the data, and a trigger, the signal.
+
+22
+00:01:58.051 --> 00:02:04.963
+Request mode waits for one trigger, sample mode reads immediately, and event mode queues events and calls callbacks.
+
+23
+00:02:05.143 --> 00:02:07.639
+Event mode scales to many quiet devices.
+
+24
+00:02:08.269 --> 00:02:09.379
+Browser events.
+
+25
+00:02:09.559 --> 00:02:15.105
+Window onload equals init runs init after the page loads; target window, callback init.
+
+26
+00:02:15.285 --> 00:02:23.392
+Buttons and menus need an id so get element by id can find them, while the keyboard handler is attached to the window with no id.
+
+27
+00:02:23.572 --> 00:02:27.945
+A menu is a select element with options, and you read selected index.
+
+28
+00:02:28.125 --> 00:02:33.757
+Key code is a number, forty nine for the one key, so compare numbers or use event dot key.
+
+29
+00:02:33.937 --> 00:02:38.012
+A slider's value is a string, so convert it before doing arithmetic.
+
+30
+00:02:38.642 --> 00:02:49.735
+The one formula to memorize. x equals minus one plus two x w over w. y equals minus one plus two times h minus y w, over h.
+
+31
+00:02:49.915 --> 00:03:00.753
+Window coordinates have their origin at the top left with y down; clip coordinates have their origin at the center with y up, which is why y needs the h minus y flip.
+
+32
+00:03:00.933 --> 00:03:09.253
+If the canvas is not at the corner of the page, subtract the bounding rectangle's left and top first, and divide by its displayed size.
+
+33
+00:03:09.433 --> 00:03:12.910
+Quick check: the canvas center always maps to zero, zero.
+
+34
+00:03:13.540 --> 00:03:22.863
+Picking with color draws each object in a unique flat color into a hidden buffer, then reads the pixel under the mouse with read pixels and looks the color up.
+
+35
+00:03:23.043 --> 00:03:28.120
+Read pixels counts y from the bottom and is slow because it runs against the pipeline.
+
+36
+00:03:28.300 --> 00:03:37.089
+For interactive models, buffer data with a byte count reserves space, and buffer sub data with a byte offset updates part of the existing buffer.
+
+37
+00:03:37.269 --> 00:03:43.243
+A vec two is eight bytes, a vec four sixteen, so vertex i sits at eight i or sixteen i.
+
+38
+00:03:43.873 --> 00:03:44.918
+Rapid fire.
+
+39
+00:03:45.098 --> 00:03:46.698
+Answer each before I do.
+
+40
+00:03:46.878 --> 00:03:49.075
+One: the display reads the back buffer.
+
+41
+00:03:49.255 --> 00:03:51.111
+False, it reads the front buffer.
+
+42
+00:03:51.291 --> 00:03:54.086
+Two: which device returns absolute position?
+
+43
+00:03:54.266 --> 00:03:55.418
+The data tablet.
+
+44
+00:03:55.598 --> 00:04:00.291
+Three: a click at three hundred, three hundred on a six hundred by six hundred canvas.
+
+45
+00:04:00.471 --> 00:04:02.711
+That is the center, so zero, zero.
+
+46
+00:04:02.891 --> 00:04:08.353
+Four: the offset of vertex three in a vec two buffer is three times eight, twenty four bytes.
+
+47
+00:04:08.533 --> 00:04:13.354
+If you missed any of these, revisit the matching section of the lecture before the exam.
+
+48
+00:04:13.984 --> 00:04:15.435
+Five things to remember.
+
+49
+00:04:15.615 --> 00:04:18.367
+Send geometry once and a uniform per frame.
+
+50
+00:04:18.547 --> 00:04:24.051
+The front buffer is shown, the back buffer is drawn, and the browser swaps when your callback returns.
+
+51
+00:04:24.231 --> 00:04:26.940
+Event mode scales, and key code is numeric.
+
+52
+00:04:27.120 --> 00:04:30.320
+Flip y with h minus y when converting a click.
+
+53
+00:04:30.500 --> 00:04:32.292
+And buffer offsets are in bytes.
+
+54
+00:04:32.472 --> 00:04:33.304
+Good luck.
+

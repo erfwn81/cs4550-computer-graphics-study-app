@@ -1,0 +1,445 @@
+{
+ "videos": [
+  {
+   "id": "ch5-lecture",
+   "chapter": "ch5",
+   "kind": "lecture",
+   "title": "Chapter 5: Viewing",
+   "file": "ch5-lecture.mp4",
+   "duration": 1888.7,
+   "size": 27494434,
+   "poster": "media/posters/ch5-lecture.jpg",
+   "vtt": "media/captions/ch5-lecture.vtt",
+   "transcript": "media/transcripts/ch5-lecture.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Viewing",
+     "slide": 0
+    },
+    {
+     "t": 42.05,
+     "title": "Roadmap",
+     "slide": 1
+    },
+    {
+     "t": 87.67,
+     "title": "Classical viewing",
+     "slide": 2
+    },
+    {
+     "t": 105.33,
+     "title": "Projectors meet at a point, or run parallel",
+     "slide": 3
+    },
+    {
+     "t": 148.28,
+     "title": "The family tree of planar projections",
+     "slide": 4
+    },
+    {
+     "t": 196.1,
+     "title": "Axonometric views: count the equal angles",
+     "slide": 5
+    },
+    {
+     "t": 243.35,
+     "title": "Perspective: vanishing points",
+     "slide": 6
+    },
+    {
+     "t": 288.46,
+     "title": "Check yourself: which view?",
+     "slide": 7
+    },
+    {
+     "t": 333.44,
+     "title": "Positioning the camera",
+     "slide": 8
+    },
+    {
+     "t": 347.17,
+     "title": "Two matrices, then fixed hardware",
+     "slide": 9
+    },
+    {
+     "t": 392.08,
+     "title": "Moving the camera = moving the world the other way",
+     "slide": 10
+    },
+    {
+     "t": 443.12,
+     "title": "lookAt(eye, at, up) builds the camera frame",
+     "slide": 11
+    },
+    {
+     "t": 490.59,
+     "title": "The camera frame for eye (3, 0, 4)",
+     "slide": 12
+    },
+    {
+     "t": 532.86,
+     "title": "Worked example: lookAt basis",
+     "slide": 13
+    },
+    {
+     "t": 608.31,
+     "title": "Worked example: the view matrix",
+     "slide": 14
+    },
+    {
+     "t": 677.87,
+     "title": "Two conventions for n: know which one you face",
+     "slide": 15
+    },
+    {
+     "t": 721.39,
+     "title": "The up vector, and other camera APIs",
+     "slide": 16
+    },
+    {
+     "t": 768.26,
+     "title": "Projections",
+     "slide": 17
+    },
+    {
+     "t": 783.33,
+     "title": "Every view volume becomes the canonical cube",
+     "slide": 18
+    },
+    {
+     "t": 831.18,
+     "title": "ortho(l, r, b, t, n, f): translate, then scale",
+     "slide": 19
+    },
+    {
+     "t": 879.13,
+     "title": "Worked example: ortho to NDC",
+     "slide": 20
+    },
+    {
+     "t": 943.6,
+     "title": "Oblique projection = shear, then orthographic",
+     "slide": 21
+    },
+    {
+     "t": 994.04,
+     "title": "Simple perspective: divide by z",
+     "slide": 22
+    },
+    {
+     "t": 1045.95,
+     "title": "Worked example: simple perspective",
+     "slide": 23
+    },
+    {
+     "t": 1102.21,
+     "title": "frustum and perspective",
+     "slide": 24
+    },
+    {
+     "t": 1149.92,
+     "title": "Worked example: fovy to frustum and back",
+     "slide": 25
+    },
+    {
+     "t": 1207.33,
+     "title": "The WebGL perspective matrix",
+     "slide": 26
+    },
+    {
+     "t": 1255.28,
+     "title": "Perspective depth is nonlinear",
+     "slide": 27
+    },
+    {
+     "t": 1302.02,
+     "title": "Worked example: from eye space to the pixel",
+     "slide": 28
+    },
+    {
+     "t": 1380.75,
+     "title": "Check yourself: the near plane",
+     "slide": 29
+    },
+    {
+     "t": 1423.53,
+     "title": "Hidden-surface removal",
+     "slide": 30
+    },
+    {
+     "t": 1447.03,
+     "title": "Back-face culling",
+     "slide": 31
+    },
+    {
+     "t": 1497.1,
+     "title": "The z-buffer: keep the nearest depth per pixel",
+     "slide": 32
+    },
+    {
+     "t": 1545.57,
+     "title": "The z-buffer in WebGL: two calls, both needed",
+     "slide": 33
+    },
+    {
+     "t": 1595.05,
+     "title": "Painter's algorithm vs z-buffer",
+     "slide": 34
+    },
+    {
+     "t": 1641.75,
+     "title": "Meshes: lines over hidden fills, plus polygon offset",
+     "slide": 35
+    },
+    {
+     "t": 1691.14,
+     "title": "Shadows are projections from the light",
+     "slide": 36
+    },
+    {
+     "t": 1738.35,
+     "title": "Common mistakes",
+     "slide": 37
+    },
+    {
+     "t": 1785.04,
+     "title": "Exam tips",
+     "slide": 38
+    },
+    {
+     "t": 1836.61,
+     "title": "Summary",
+     "slide": 39
+    }
+   ]
+  },
+  {
+   "id": "ch5-review",
+   "chapter": "ch5",
+   "kind": "review",
+   "title": "Chapter 5 quick review",
+   "file": "ch5-review.mp4",
+   "duration": 349.6,
+   "size": 4850459,
+   "poster": "media/posters/ch5-review.jpg",
+   "vtt": "media/captions/ch5-review.vtt",
+   "transcript": "media/transcripts/ch5-review.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Viewing: quick review",
+     "slide": 0
+    },
+    {
+     "t": 24.88,
+     "title": "Name that view",
+     "slide": 1
+    },
+    {
+     "t": 64.32,
+     "title": "lookAt",
+     "slide": 2
+    },
+    {
+     "t": 100.22,
+     "title": "Trap: the sign of n",
+     "slide": 3
+    },
+    {
+     "t": 126.68,
+     "title": "ortho",
+     "slide": 4
+    },
+    {
+     "t": 157.71,
+     "title": "Perspective essentials",
+     "slide": 5
+    },
+    {
+     "t": 184.69,
+     "title": "Frequently confused",
+     "slide": 6
+    },
+    {
+     "t": 215.63,
+     "title": "Hidden surfaces",
+     "slide": 7
+    },
+    {
+     "t": 247.76,
+     "title": "Traps from the quizzes",
+     "slide": 8
+    },
+    {
+     "t": 280.31,
+     "title": "Numbers to rehearse",
+     "slide": 9
+    },
+    {
+     "t": 327.39,
+     "title": "One-line recap",
+     "slide": 10
+    }
+   ]
+  },
+  {
+   "id": "ch5-lookat",
+   "chapter": "ch5",
+   "kind": "explainer",
+   "title": "lookAt and the camera frame",
+   "file": "ch5-lookat.mp4",
+   "duration": 278.5,
+   "size": 3883393,
+   "poster": "media/posters/ch5-lookat.jpg",
+   "vtt": "media/captions/ch5-lookat.vtt",
+   "transcript": "media/transcripts/ch5-lookat.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "lookAt and the camera frame",
+     "slide": 0
+    },
+    {
+     "t": 12.37,
+     "title": "The idea: the world moves, the camera does not",
+     "slide": 1
+    },
+    {
+     "t": 43.55,
+     "title": "Step 1: the three axes",
+     "slide": 2
+    },
+    {
+     "t": 115.33,
+     "title": "Step 2: the matrix",
+     "slide": 3
+    },
+    {
+     "t": 152.05,
+     "title": "Step 3: test it on points",
+     "slide": 4
+    },
+    {
+     "t": 203.26,
+     "title": "The other convention",
+     "slide": 5
+    },
+    {
+     "t": 245.9,
+     "title": "What up really does",
+     "slide": 6
+    }
+   ]
+  },
+  {
+   "id": "ch5-perspective-matrix",
+   "chapter": "ch5",
+   "kind": "explainer",
+   "title": "Where the perspective matrix comes from, and why depth is nonlinear",
+   "file": "ch5-perspective-matrix.mp4",
+   "duration": 247.3,
+   "size": 3458452,
+   "poster": "media/posters/ch5-perspective-matrix.jpg",
+   "vtt": "media/captions/ch5-perspective-matrix.vtt",
+   "transcript": "media/transcripts/ch5-perspective-matrix.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "Where the perspective matrix comes from",
+     "slide": 0
+    },
+    {
+     "t": 13.39,
+     "title": "Start: divide by z using w",
+     "slide": 1
+    },
+    {
+     "t": 44.63,
+     "title": "Fix: give z its own row",
+     "slide": 2
+    },
+    {
+     "t": 73.09,
+     "title": "Solve for alpha and beta",
+     "slide": 3
+    },
+    {
+     "t": 125.2,
+     "title": "From the 90 degree frustum to any frustum",
+     "slide": 4
+    },
+    {
+     "t": 163.21,
+     "title": "Why depth is nonlinear",
+     "slide": 5
+    },
+    {
+     "t": 198.95,
+     "title": "Numbers: how near controls precision",
+     "slide": 6
+    }
+   ]
+  },
+  {
+   "id": "ch5-zbuffer-painter",
+   "chapter": "ch5",
+   "kind": "explainer",
+   "title": "The z-buffer vs the painter's algorithm",
+   "file": "ch5-zbuffer-painter.mp4",
+   "duration": 207.3,
+   "size": 2950896,
+   "poster": "media/posters/ch5-zbuffer-painter.jpg",
+   "vtt": "media/captions/ch5-zbuffer-painter.vtt",
+   "transcript": "media/transcripts/ch5-zbuffer-painter.txt",
+   "chapters": [
+    {
+     "t": 0.0,
+     "title": "The z-buffer vs the painter's algorithm",
+     "slide": 0
+    },
+    {
+     "t": 12.44,
+     "title": "The problem",
+     "slide": 1
+    },
+    {
+     "t": 39.62,
+     "title": "Painter's algorithm",
+     "slide": 2
+    },
+    {
+     "t": 70.66,
+     "title": "Where sorting breaks",
+     "slide": 3
+    },
+    {
+     "t": 94.39,
+     "title": "z-buffer trace at one pixel",
+     "slide": 4
+    },
+    {
+     "t": 140.37,
+     "title": "Side by side",
+     "slide": 5
+    },
+    {
+     "t": 173.79,
+     "title": "Using it correctly in WebGL",
+     "slide": 6
+    }
+   ]
+  }
+ ],
+ "audio": [
+  {
+   "id": "ch5-podcast",
+   "chapter": "ch5",
+   "title": "Chapter 5 podcast: Viewing",
+   "file": "ch5-podcast.mp3",
+   "duration": 957.8,
+   "size": 7663041,
+   "transcript": "media/transcripts/ch5-podcast.json"
+  }
+ ]
+}

@@ -1,0 +1,292 @@
+[
+{
+"t": 0.4,
+"speaker": "Teacher",
+"text": "Welcome to the Chapter 1 episode. This is the chapter that gives you the map of computer graphics: what a graphics system is, how images are formed, and how that leads to the pipeline inside every GPU."
+},
+{
+"t": 14.85,
+"speaker": "Student",
+"text": "Great, because honestly the first week felt like a pile of vocabulary. Framebuffer, rasterizer, fragment. Can we start with what a graphics system actually is?"
+},
+{
+"t": 24.63,
+"speaker": "Teacher",
+"text": "Sure. The textbook lists six parts: input devices, the CPU, the GPU, memory, the framebuffer, and output devices. Picture a row of boxes. Input devices feed the CPU, where your program runs. The CPU sends data to the GPU. The GPU turns that data into colored dots and writes them into the framebuffer. And the display reads the framebuffer over and over to light the screen."
+},
+{
+"t": 53.79,
+"speaker": "Student",
+"text": "So what exactly is the framebuffer? Is it a chip?"
+},
+{
+"t": 57.32,
+"speaker": "Teacher",
+"text": "It is a block of memory. The course definition, which showed up on the Week 1 quiz and again on the midterm, is the area of memory whose contents are ready to be displayed. The image is a grid of pixels, short for picture elements, and the framebuffer stores one value per pixel."
+},
+{
+"t": 76.15,
+"speaker": "Student",
+"text": "And resolution and depth are properties of that grid?"
+},
+{
+"t": 79.44,
+"speaker": "Teacher",
+"text": "Right. Resolution is how many pixels there are, like nineteen twenty by ten eighty, and it determines how much detail you can see. Depth, also called precision, is how many bits each pixel gets, and it determines how many colors are possible. With k bits you get two to the k colors. One bit gives two colors, eight bits give two hundred fifty-six, and twenty-four bits, eight each for red, green and blue, give about sixteen point seven million."
+},
+{
+"t": 110.43,
+"speaker": "Student",
+"text": "Can we do a memory calculation? Those always trip me up."
+},
+{
+"t": 114.43,
+"speaker": "Teacher",
+"text": "Let's. Full HD is nineteen twenty times ten eighty, which is about two point zero seven million pixels. At twenty-four bits per pixel, that is three bytes each. So one color buffer is about six point two million bytes, roughly six megabytes. The trap is forgetting to divide bits by eight. If you multiply by twenty-four and stop, you get an answer in bits that is eight times too big."
+},
+{
+"t": 141.41,
+"speaker": "Student",
+"text": "Okay. And rasterization is turning shapes into pixels?"
+},
+{
+"t": 145.87,
+"speaker": "Teacher",
+"text": "Exactly. The program describes geometry, say a triangle by its three corners. Someone has to decide which pixels best represent that triangle and what colors they get. Converting geometric entities into pixel colors and locations in the framebuffer is rasterization, also called scan conversion. On the Week 1 quiz there was a picture of a triangle drawn as a block of square pixels. That picture is rasterization. Next to it was a smoothly lit donut shape, a torus, and that one illustrates shading."
+},
+{
+"t": 181.51,
+"speaker": "Student",
+"text": "Here is something I got wrong. The quiz said, in video games, reducing computation time is not the primary goal, realism is. I said true."
+},
+{
+"t": 191.17,
+"speaker": "Teacher",
+"text": "A very common mistake. Think about what a game must do. It has to produce a new frame every sixtieth of a second or so while you are pressing buttons. If a frame is late, the game stutters. So for games, reducing computation time is the primary goal. Movies are the opposite. Their frames are computed ahead of time, offline, often on a render farm, and a single frame can take hours. So for movies, realism and detail come first. The statement about games is false, and the matching statement about movies is true."
+},
+{
+"t": 227.11,
+"speaker": "Student",
+"text": "That makes sense. What about displays? The book spends a while on old CRTs."
+},
+{
+"t": 232.43,
+"speaker": "Teacher",
+"text": "It does, because the vocabulary survives. A cathode-ray tube fires an electron beam at a phosphor-coated screen, and the phosphor glows where the beam hits. There were two ways to steer the beam. A vector display, also called random scan or calligraphic, moves the beam directly along each line segment, like drawing with a pen. A raster display sweeps the beam across every row, top to bottom, and sets each pixel's brightness from the framebuffer."
+},
+{
+"t": 262.93,
+"speaker": "Student",
+"text": "And refresh rate is how often the sweep repeats?"
+},
+{
+"t": 266.07,
+"speaker": "Teacher",
+"text": "Yes. Phosphor only glows for a few milliseconds, so the picture must be redrawn constantly, or you see flicker. Old systems used sixty hertz in the United States and fifty in much of the world. Now, interlacing. An interlaced display draws the odd rows on one pass and the even rows on the next. At sixty hertz, how many times per second is the complete picture redrawn?"
+},
+{
+"t": 292.58,
+"speaker": "Student",
+"text": "Sixty?"
+},
+{
+"t": 293.93,
+"speaker": "Teacher",
+"text": "That is the trap. Each pass only covers half the rows, so the complete picture is redrawn thirty times per second. The eye is fooled into seeing sixty because every region of the screen is touched every sixtieth of a second. A noninterlaced display draws every row every pass, so it has to process pixels twice as fast."
+},
+{
+"t": 316.43,
+"speaker": "Student",
+"text": "And flat panels? There was a quiz question with a picture and four technologies."
+},
+{
+"t": 321.52,
+"speaker": "Teacher",
+"text": "Imagine three layers. The front and back plates each have parallel wires, horizontal on one and vertical on the other. The middle layer holds the light elements. Send a signal down one horizontal and one vertical wire, and the element at their crossing switches. LED panels put diodes in the middle, LCD panels put liquid crystals that change polarization, and plasma panels put a gas that glows. So that picture represents three technologies: plasma, LCD and LED. A color CRT is different. It uses three electron guns, red, green and blue phosphor triads, and a metal shadow mask."
+},
+{
+"t": 363.71,
+"speaker": "Student",
+"text": "So the answer was three, not four. Got it. Then there was double buffering."
+},
+{
+"t": 368.86,
+"speaker": "Teacher",
+"text": "If your program drew straight into the buffer being displayed, the viewer would sometimes see a half-finished frame, which shows up as flicker or tearing. Double buffering uses two framebuffers. You draw into the hidden back buffer while the front buffer is on screen, then swap. WebGL does this for you."
+},
+{
+"t": 388.67,
+"speaker": "Student",
+"text": "Let's move to cameras. Why does a graphics book talk about pinhole cameras at all?"
+},
+{
+"t": 393.76,
+"speaker": "Teacher",
+"text": "Because the book's main argument is that computer images should be made the way real images are made, by cameras and eyes. The pinhole camera is the simplest example. Picture a closed box with a tiny hole in the front and film on the back wall. The hole is so small that from each point in the scene, only one ray gets through, so each point lands on exactly one spot on the film."
+},
+{
+"t": 419.11,
+"speaker": "Student",
+"text": "And that is where the projection formula comes from."
+},
+{
+"t": 422.28,
+"speaker": "Teacher",
+"text": "Right. Put the pinhole at the origin and point the camera along the z axis. The film sits a distance d behind the hole, at z equals minus d. Now look at the camera from the side. A point at height y and depth z sends a ray through the hole down to the film. That ray makes two right triangles: a big one outside the camera with legs y and z, and a small one inside with legs d and the image height. They share the angle at the pinhole, so they are similar triangles, and their sides are proportional. Image height over d equals y over z."
+},
+{
+"t": 459.43,
+"speaker": "Student",
+"text": "So the image height is y times d over z."
+},
+{
+"t": 462.58,
+"speaker": "Teacher",
+"text": "And since the image lands on the other side of the axis, we add a minus sign. Slowly: y p equals minus y, divided by z over d. Same for x: x p equals minus x, divided by z over d. And z p equals minus d. The key idea is that projection divides by depth. Far objects make small images. That is perspective."
+},
+{
+"t": 488.51,
+"speaker": "Student",
+"text": "The Week 2 quiz had d equals one and the answer was x over z, y over z, one, with no minus signs. Why?"
+},
+{
+"t": 496.89,
+"speaker": "Teacher",
+"text": "Good catch. Strictly, with the film behind the hole, you get minus signs. But the synthetic camera uses a trick: it puts the image plane in front of the pinhole instead of behind it. Then the image is upright and the formula is x times d over z, y times d over z, d. With d equal to one, that is exactly the quiz answer. The wrong choices multiplied by z or swapped x and y. The idea being tested is division by z."
+},
+{
+"t": 527.36,
+"speaker": "Student",
+"text": "And the field of view?"
+},
+{
+"t": 529.08,
+"speaker": "Teacher",
+"text": "The film has some height, call it h. The widest rays the camera can capture hit the top and bottom edges of the film. The angle between those two rays is the field of view, theta. Cut that angle in half along the axis, and you get a right triangle with opposite side h over two and adjacent side d. So tangent of theta over two equals h over two d, and theta equals two times the inverse tangent of h over two d."
+},
+{
+"t": 559.15,
+"speaker": "Student",
+"text": "Can you give me numbers?"
+},
+{
+"t": 560.93,
+"speaker": "Teacher",
+"text": "Film height two at distance one: the inverse tangent of one is forty-five degrees, so the field of view is ninety degrees. Move the film to distance two, and it drops to about fifty-three degrees. That is why the quiz statement, the focal length determines the portion of the world that the camera sees, is true. Longer focal length, narrower view."
+},
+{
+"t": 584.28,
+"speaker": "Student",
+"text": "What about the human eye? Is that just a camera?"
+},
+{
+"t": 587.53,
+"speaker": "Teacher",
+"text": "Optically, yes. The cornea and lens focus light, the iris acts like an aperture, and the image forms on the retina. The retina has rods, which work in dim light and do not see color, and cones, which do see color. There are three types of cones. Because our color vision comes from just three responses, a display only needs to mix three primaries to match almost any color we can see. That is tristimulus theory, and it is why each pixel stores red, green and blue."
+},
+{
+"t": 619.52,
+"speaker": "Student",
+"text": "And printers use different colors?"
+},
+{
+"t": 621.84,
+"speaker": "Teacher",
+"text": "Screens emit light, so they mix additively: red plus green gives yellow, and all three give white. Ink absorbs light, so printing mixes subtractively with cyan, magenta and yellow. Cyan absorbs red, magenta absorbs green, yellow absorbs blue, and all three together ideally give black. Printers add real black ink, which is the K in C M Y K."
+},
+{
+"t": 647.17,
+"speaker": "Student",
+"text": "Now the synthetic camera model. What does it add beyond the pinhole?"
+},
+{
+"t": 651.34,
+"speaker": "Teacher",
+"text": "Four principles. One, objects and the viewer are specified independently, so a graphics library has separate functions for each. Two, images are computed with geometry: draw a line, called a projector, from each point to the center of projection, the C O P, which is the center of the lens. Three, put the projection plane in front of the C O P so the image is upright. Four, place a clipping window on that plane. Think of it as a window frame you look through. Anything outside the pyramid of rays through the window is clipped. Also from Week 2: the camera location is the center of the lens."
+},
+{
+"t": 691.29,
+"speaker": "Student",
+"text": "Then how does this turn into hardware?"
+},
+{
+"t": 693.77,
+"speaker": "Teacher",
+"text": "History helps. The earliest systems made the main computer redraw a vector display continuously, which overwhelmed it. Display processors took over that job by storing the drawing instructions in their own memory as a display list and replaying it. Then custom chips allowed pipelines. Picture an assembly line. The book's example computes a plus b times c with a multiplier feeding an adder. For one calculation, it is no faster. But with many, the multiplier starts the next product while the adder finishes the previous sum, so results come out twice as fast."
+},
+{
+"t": 731.08,
+"speaker": "Student",
+"text": "So that is throughput versus latency."
+},
+{
+"t": 733.69,
+"speaker": "Teacher",
+"text": "Exactly. Throughput is how many results come out per second. Latency is how long one item takes to travel through. More stages raise throughput but also raise latency. Graphics is perfect for pipelining, because we apply the same operations to millions of vertices and pixels."
+},
+{
+"t": 753.42,
+"speaker": "Student",
+"text": "Okay, walk me through the four stages slowly."
+},
+{
+"t": 756.52,
+"speaker": "Teacher",
+"text": "Stage one, vertex processing. Each vertex is handled on its own, mainly to transform its coordinates with four by four matrices, from the model, through the camera, to a projection. It can also compute a color. In WebGL this is the vertex shader. Stage two, clipping and primitive assembly. Vertices are grouped into lines and triangles, then anything outside the view volume is clipped. Stage three, rasterization. The rasterizer finds the pixels each primitive covers and makes a fragment for each one. Stage four, fragment processing. It decides the final color of each fragment, maybe using a texture, and throws away fragments hidden behind others. In WebGL that is the fragment shader. Survivors go into the framebuffer."
+},
+{
+"t": 807.73,
+"speaker": "Student",
+"text": "Why must assembly happen before clipping? Couldn't you just throw away vertices that are off screen?"
+},
+{
+"t": 813.23,
+"speaker": "Teacher",
+"text": "No, and this is a great question. Imagine a huge triangle whose three corners are all outside the screen, but whose middle passes right across it. If you discarded vertices one by one, you would lose a triangle that should be visible. So clipping has to work on whole primitives, which means you assemble first. The midterm asked what the primitive assembler does. The answer: it creates lines and polygons from vertices."
+},
+{
+"t": 841.29,
+"speaker": "Student",
+"text": "And a fragment is just a pixel?"
+},
+{
+"t": 843.71,
+"speaker": "Teacher",
+"text": "A potential pixel. It carries a location, a color and a depth. That trio was a Week 2 question. A fragment might be discarded because something closer already covers that pixel, or blended with what is there. Only survivors become pixels. Also, only the vertex and fragment stages are programmable. Clipping, assembly and rasterization are fixed hardware."
+},
+{
+"t": 868.73,
+"speaker": "Student",
+"text": "One more quiz thing: immediate mode versus retained mode."
+},
+{
+"t": 872.47,
+"speaker": "Teacher",
+"text": "In immediate mode, the old OpenGL way, each vertex is sent to the GPU the moment the program specifies it, and nothing is kept. Redrawing means sending everything again. In retained mode, you build all your vertices in an array and move the whole array to the GPU once, where it stays. Retained mode is much faster and cuts traffic on the bus between CPU and GPU. WebGL is retained. So the statement immediate mode is more advanced is false."
+},
+{
+"t": 905.57,
+"speaker": "Student",
+"text": "Last question. If ray tracing looks so realistic, why not use it for everything?"
+},
+{
+"t": 911.09,
+"speaker": "Teacher",
+"text": "Because the pipeline's strength is that it handles each primitive independently, so everything runs in parallel and in real time. The cost is that lighting is local: a surface sees the lights but not the other objects, so shadows and reflections between objects need extra tricks. Ray tracing and radiosity are global. They follow light around the whole scene and get those effects naturally, but they are expensive and traditionally run offline, though modern hardware brings ray tracing closer to real time."
+},
+{
+"t": 945.68,
+"speaker": "Student",
+"text": "Can you give me the exam-focused summary?"
+},
+{
+"t": 948.25,
+"speaker": "Teacher",
+"text": "Here it is. The framebuffer is memory whose contents are ready to be displayed. Resolution sets detail, depth sets colors, two to the k. Memory is width times height times bits, over eight. Games prioritize speed, movies realism. Interlaced at sixty hertz redraws the full frame thirty times a second. LCD, LED and plasma share the grid design, so that figure shows three. Double buffering uses two framebuffers. Pinhole projection divides by z, and the field of view is two times the inverse tangent of h over two d. The camera location is the center of the lens. Fragments carry color, location and depth. The pipeline is vertex shader, primitive assembly and clipping, rasterizer, fragment shader. Retained mode beats immediate mode. And GPUs are not always faster than CPUs. I cannot tell you what will be on any exam, but every one of those has been tested before."
+},
+{
+"t": 1011.26,
+"speaker": "Student",
+"text": "That is a lot clearer than my notes. Thanks."
+}
+]
